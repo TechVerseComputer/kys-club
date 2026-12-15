@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+
+const features = [
+  { n: '01', t: 'Register & pay online', d: 'Sign up in a minute. Pay fees by UPI — zero gateway charges.' },
+  { n: '02', t: 'Get graded A / B / C', d: 'Selectors rate you at trials. Your group shows on your player card.' },
+  { n: '03', t: 'Build your team', d: 'Captains register teams, add players and pay the entry fee online.' },
+  { n: '04', t: 'Every ball, live', d: 'Ball-by-ball scores, scorecards, NRR points table and leaderboards.' },
+];
+const groups = [
+  { g: 'A', name: 'Elite', d: 'Top performers. Capped per team to keep tournaments fair.', c: 'var(--grade-a)' },
+  { g: 'B', name: 'Contender', d: 'Solid, match-ready players pushing for the top group.', c: 'var(--grade-b)' },
+  { g: 'C', name: 'Rising', d: 'Developing players. Play, improve, get re-graded.', c: 'var(--grade-c)' },
+];
+const balls = ['1', '4', '•', 'W', '6', 'Wd'];
+const ticker = ['Registrations opening soon', 'T20', 'Box cricket', 'Live scores', 'Group A · B · C', 'UPI payments'];
+---
+<Base>
+  <header class="wrap top">
+    <a href="/" class="logo display">KYS<span>Club</span></a>
+    <span class="pill"><i class="dot" aria-hidden="true"></i> Season 2027</span>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="wrap hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Cricket club &amp; tournaments · fully online</p>
+        <h1>Play.<br /><span class="stroke">Compete.</span><br /><span class="accent">Rise.</span></h1>
+        <p class="lead muted">Register, get graded, build your team and follow every ball live — all in one place.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#features">What's coming <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#groups">How grading works</a>
+        </div>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <div class="pcard" data-tilt>
+          <div class="pcard-bg"></div>
+          <span class="pcard-grade display">A</span>
+          <svg class="stumps" viewBox="0 0 120 170">
+            <g class="bails"><rect x="16" y="6" width="42" height="7" rx="3" /><rect x="62" y="6" width="42" height="7" rx="3" /></g>
+            <rect x="18" y="16" width="12" height="150" rx="5" /><rect x="54" y="16" width="12" height="150" rx="5" /><rect x="90" y="16" width="12" height="150" rx="5" />
+          </svg>
+          <div class="pcard-info">
+            <p class="display pcard-name">Your name here</p>
+            <p class="pcard-role">Group A · All-rounder</p>
+            <dl class="pcard-stats num">
+              <div><dt>SR</dt><dd>—</dd></div><div><dt>AVG</dt><dd>—</dd></div><div><dt>WKTS</dt><dd>—</dd></div>
+            </dl>
+          </div>
+          <svg class="ball" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="leather" cx="35%" cy="30%" r="75%">
+                <stop offset="0" stop-color="#ff5a4f" /><stop offset=".55" stop-color="#c8102e" /><stop offset="1" stop-color="#5c0714" />
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="48" fill="url(#leather)" />
+            <path d="M30 6c14 24 14 64 0 88M70 6c-14 24-14 64 0 88" fill="none" stroke="#f6e7c8" stroke-width="2.5" stroke-dasharray="3 3.5" />
+            <path d="M34 6c14 24 14 64 0 88M66 6c-14 24-14 64 0 88" fill="none" stroke="#f6e7c8" stroke-opacity=".5" stroke-width="1.2" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track display">
+        {[0, 1].map(() => ticker.map((t) => <span>{t} <b>✦</b></span>))}
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <section id="features" class="wrap section">
+      <h2 class="reveal">Everything your club needs.<br /><span class="muted">Nothing it doesn't.</span></h2>
+      <div class="grid4">
+        {features.map((f) => (
+          <article class="card feature reveal">
+            <span class="display feature-n">{f.n}</span>
+            <h3>{f.t}</h3>
+            <p class="muted">{f.d}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- LIVE DEMO -->
+    <section class="wrap section live">
+      <div class="reveal">
+        <p class="eyebrow">Live scoring</p>
+        <h2>Every ball.<br /><span class="accent">Live.</span></h2>
+        <p class="muted lead">The scorer taps once per ball. Everyone else sees it on their phone in under a second — no refresh.</p>
+      </div>
+      <div class="card board reveal" role="img" aria-label="Example scoreboard: Tigers 142 for 6 in 18.2 overs chasing 160">
+        <div class="board-head"><span class="live-badge">Live</span><span class="muted">Demo · League R1</span></div>
+        <div class="board-row"><span class="display team">Lions</span><span class="display num">160/7 <small>(20)</small></span></div>
+        <div class="board-row bat"><span class="display team">Tigers</span><span class="display num">142/6 <small>(18.2)</small></span></div>
+        <p class="need">Need <b>19</b> off <b>10</b> balls · RRR 11.40</p>
+        <ol class="over" aria-label="This over">
+          {balls.map((b, i) => <li class={`chip chip-${b === '•' ? 'dot' : b}`} style={`--i:${i}`}>{b}</li>)}
+        </ol>
+      </div>
+    </section>
+
+    <!-- GROUPS -->
+    <section id="groups" class="wrap section">
+      <p class="eyebrow reveal">Player selection</p>
+      <h2 class="reveal">Three groups.<br /><span class="muted">One fair game.</span></h2>
+      <div class="grid3">
+        {groups.map((x) => (
+          <article class="card group reveal" style={`--c:${x.c}`}>
+            <span class="display group-letter">{x.g}</span>
+            <h3>Group {x.g} · {x.name}</h3>
+            <p class="muted">{x.d}</p>
+          </article>
+        ))}
+      </div>
+      <p class="muted small reveal">Rating = 60% best skill (batting, bowling or keeping) + 20% fielding + 20% fitness.</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span class="display logo small">KYS<span>Club</span></span>
+    <span class="muted">Registrations open soon · © {new Date().getFullYear()} KYS Club</span>
+  </footer>
+</Base>
+
+<script>
+  // 3D tilt on pointer devices only; touch devices get the CSS idle float instead.
+  const card = document.querySelector<HTMLElement>('[data-tilt]');
+  if (card && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    const set = (x: number, y: number) => {
+      card.style.setProperty('--ry', `${x * 22}deg`);
+      card.style.setProperty('--rx', `${y * -22}deg`);
+    };
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      set((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
+    });
+    card.addEventListener('pointerleave', () => set(0, 0));
+  }
+
+  // Play the "this over" ball chips when the scoreboard scrolls into view.
+  const board = document.querySelector('.board');
+  if (board) new IntersectionObserver(([e], io) => {
+    if (e.isIntersecting) { board.classList.add('play'); io.disconnect(); }
+  }, { threshold: 0.6 }).observe(board);
+</script>
+
+<style>
+  .top { display: flex; justify-content: space-between; align-items: center; padding-block: 1.25rem; }
+  .logo { font-size: 1.6rem; text-decoration: none; letter-spacing: .04em; }
+  .logo span { color: var(--accent); margin-left: .25rem; }
+  .logo.small { font-size: 1.2rem; }
+  .pill { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: 999px; font-size: .85rem; background: #ffffff06; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #c6ff0088; animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px #c6ff0000; } }
+
+  .eyebrow { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; margin: 0 0 1rem; }
+  .accent { color: var(--accent); }
+  .stroke { color: transparent; -webkit-text-stroke: 2px var(--text); }
+  .lead { font-size: 1.1rem; max-width: 34ch; }
+  .small { font-size: .85rem; }
+
+  /* HERO */
+  .hero { display: grid; gap: 2.5rem; align-items: center; padding-block: 2rem 4rem; min-height: min(88vh, 820px); }
+  h1 { font-size: clamp(3.6rem, 13vw, 7.5rem); }
+  .hero-copy > * { animation: in .8s var(--ease) both; }
+  .hero-copy > :nth-child(2) { animation-delay: .08s; }
+  .hero-copy > :nth-child(3) { animation-delay: .16s; }
+  .hero-copy > :nth-child(4) { animation-delay: .24s; }
+  @keyframes in { from { opacity: 0; transform: translateY(24px); } }
+  .ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+
+  .stage { perspective: 1000px; display: grid; place-items: center; padding: 3rem 1rem 1rem; }
+  .pcard {
+    --rx: 0deg; --ry: 0deg;
+    position: relative; width: min(300px, 78vw); aspect-ratio: 3 / 4.2;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .25s var(--ease);
+    animation: float 6s ease-in-out infinite;
+  }
+  .pcard:hover { animation-play-state: paused; }
+  @keyframes float { 50% { translate: 0 -12px; } }
+  .pcard-bg {
+    position: absolute; inset: 0; border-radius: 22px; clip-path: var(--cut);
+    background:
+      repeating-linear-gradient(115deg, #ffffff07 0 14px, transparent 14px 28px),
+      linear-gradient(160deg, #2a2410, #12161c 60%);
+    border: 2px solid var(--grade-a);
+    box-shadow: 0 30px 80px -20px #ffc83d55, inset 0 0 60px #ffc83d1a;
+  }
+  .pcard-bg::after { /* shine sweep */
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 35%, #ffffff22 50%, transparent 65%);
+    background-size: 250% 100%; animation: shine 5s ease-in-out infinite;
+  }
+  @keyframes shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  .pcard-grade { position: absolute; top: 1rem; left: 1.2rem; font-size: 4.5rem; color: var(--grade-a); transform: translateZ(40px); text-shadow: 0 6px 30px #ffc83d66; }
+  .stumps { position: absolute; width: 42%; right: 12%; top: 13%; fill: #e9d3a3; transform: translateZ(25px); filter: drop-shadow(0 10px 18px #0008); }
+  .bails { transform-origin: 60px 10px; animation: bails 1s .9s var(--ease) both; }
+  @keyframes bails { 0% { transform: none; } 40% { transform: translate(14px, -34px) rotate(28deg); opacity: 1; } 100% { transform: translate(26px, -10px) rotate(70deg); opacity: 0; } }
+  .ball {
+    position: absolute; width: 34%; right: -9%; top: -8%;
+    transform: translateZ(90px);
+    filter: drop-shadow(0 18px 24px #000a);
+    animation: ball-in .9s var(--ease) both, spin 9s 1s linear infinite;
+  }
+  @keyframes ball-in { from { translate: 180px -160px; scale: .3; } }
+  @keyframes spin { to { rotate: 360deg; } }
+  .pcard-info { position: absolute; inset: auto 1.2rem 1.2rem; transform: translateZ(50px); }
+  .pcard-name { font-size: 1.7rem; margin: 0; }
+  .pcard-role { margin: .1rem 0 .8rem; color: var(--grade-a); font-weight: 600; font-size: .9rem; }
+  .pcard-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid #ffc83d44; padding-top: .7rem; }
+  .pcard-stats dt { font-size: .7rem; color: var(--muted); letter-spacing: .1em; }
+  .pcard-stats dd { margin: 0; font-family: var(--display); font-size: 1.3rem; }
+
+  /* TICKER */
+  .ticker { overflow: hidden; background: var(--accent); color: #0b0f14; transform: rotate(-2deg) scale(1.03); padding-block: .7rem; }
+  .ticker-track { display: flex; width: max-content; gap: 2rem; font-size: 1.4rem; animation: marquee 28s linear infinite; }
+  .ticker-track span { white-space: nowrap; }
+  .ticker-track b { font-weight: 400; margin-left: 2rem; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* SECTIONS */
+  .section { padding-block: 6rem 2rem; }
+  h2 { font-size: clamp(2.4rem, 7vw, 4.5rem); margin-bottom: 2.5rem; }
+  .grid4, .grid3 { display: grid; gap: 1rem; }
+  .feature { padding: 1.6rem 1.4rem 2.2rem; transition: transform .3s var(--ease), border-color .3s; }
+  .feature:hover { transform: translateY(-6px); border-color: var(--accent); }
+  .feature-n { font-size: 2.6rem; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+  h3 { font-family: system-ui, sans-serif; text-transform: none; font-size: 1.15rem; font-weight: 700; margin: .8rem 0 .3rem; line-height: 1.3; }
+  .feature p, .group p { margin: 0; }
+
+  /* LIVE */
+  .live { display: grid; gap: 2rem; align-items: center; }
+  .board { padding: 1.4rem 1.4rem 2rem; max-width: 520px; width: 100%; justify-self: center; }
+  .board-head { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; margin-bottom: 1rem; }
+  .live-badge { background: var(--accent-2); color: #0b0f14; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; padding: .25rem .6rem; border-radius: 6px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px #ff4d2e00, 0 0 18px #ff4d2e99; } }
+  .board-row { display: flex; justify-content: space-between; font-size: clamp(1.6rem, 6vw, 2.2rem); padding-block: .3rem; color: var(--muted); }
+  .board-row.bat { color: var(--text); }
+  .board-row small { font-size: .55em; color: var(--muted); }
+  .need { margin: .6rem 0 1.2rem; color: var(--muted); }
+  .need b { color: var(--accent); }
+  .over { list-style: none; padding: 0; margin: 0; display: flex; gap: .5rem; flex-wrap: wrap; }
+  .chip { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #ffffff0d; border: 1px solid var(--line); }
+  :global(.js) .chip { opacity: 0; }
+  .board:global(.play) .chip { opacity: 1; animation: pop .5s var(--ease) both; animation-delay: calc(var(--i) * .35s); }
+  .chip-4, .chip-6 { background: var(--accent); color: #0b0f14; border-color: transparent; }
+  .chip-6 { box-shadow: 0 0 22px #c6ff0088; }
+  .chip-W { background: var(--accent-2); color: #0b0f14; border-color: transparent; }
+  .chip-Wd { background: transparent; border: 2px dashed var(--muted); font-size: .85rem; }
+  @keyframes pop { from { opacity: 0; transform: scale(.3) translateY(10px); } }
+
+  /* GROUPS */
+  .group { position: relative; padding: 1.6rem 1.4rem 2.2rem; overflow: hidden; border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+  .group::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--c) 22%, transparent), transparent 60%); }
+  .group-letter { position: relative; font-size: 4rem; color: var(--c); text-shadow: 0 0 30px color-mix(in srgb, var(--c) 50%, transparent); }
+  .group h3 { position: relative; }
+
+  .foot { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding-block: 5rem 2rem; border-top: 1px solid var(--line); margin-top: 5rem; font-size: .9rem; }
+
+  @media (min-width: 640px) {
+    .grid4 { grid-template-columns: repeat(2, 1fr); }
+    .grid3 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .hero { grid-template-columns: 1.15fr 1fr; }
+    .grid4 { grid-template-columns: repeat(4, 1fr); }
+    .live { grid-template-columns: 1fr 1fr; }
+  }
+</style>

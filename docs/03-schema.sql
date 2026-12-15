@@ -1,0 +1,535 @@
+-- KYS Club (cricket) — Supabase schema. Paste into Supabase → SQL Editor → Run (fresh project).
+-- Security model: RLS on every table. Privileged changes go through SECURITY DEFINER RPCs that check role.
+-- Roles: player < selector / scorer < admin (admin passes every has_role check).
+
+-- ───────────────────────── Profiles, roles, settings ─────────────────────────
+create table profiles (
+  id            uuid primary key references auth.users on delete cascade,
+  full_name     text not null default '' check (length(full_name) <= 80),
+  phone         text check (phone ~ '^\+?[0-9]{10,15}$'),
+  dob           date,
+  photo_url     text,
+  playing_role  text check (playing_role in ('batter','bowler','all_rounder','wicket_keeper')),
+  batting_hand  text check (batting_hand in ('right','left')),
+  bowling_style text check (length(bowling_style) <= 40),   -- 'right-arm fast', 'left-arm spin'…
+  role          text not null default 'player' check (role in ('player','selector','scorer','admin')),
+  grade         text check (grade in ('A','B','C')),          -- confirmed by admin
+  reg_paid      boolean not null default false,
+  created_at    timestamptz not null default now()
+);
+
+create function has_role(r text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = auth.uid() and (role = r or role = 'admin'))
+$$;
+
+create function handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into profiles (id, full_name) values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''));
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function handle_new_user();
+
+create table club_settings (
+  id        int primary key default 1 check (id = 1),         -- single row
+  club_name text not null default 'KYS Club',
+  upi_vpa   text not null default 'change-me@upi',            -- UPI ID payments go to
+  reg_fee   numeric(10,2) not null default 0 check (reg_fee >= 0)
+);
+insert into club_settings default values;
+
+-- ───────────────────────── Tournaments & teams ─────────────────────────
+create table tournaments (
+  id               bigint generated always as identity primary key,
+  name             text not null,
+  format           text not null check (format in ('league','knockout','groups_knockout')),
+  venue            text,
+  starts_on        date not null,
+  ends_on          date not null check (ends_on >= starts_on),
+  reg_closes_at    timestamptz not null,
+  overs            int not null default 20 check (overs between 1 and 50),
+  players_per_side int not null default 11 check (players_per_side between 2 and 11),  -- all out = this − 1 wickets
+  entry_fee        numeric(10,2) not null default 0 check (entry_fee >= 0),
+  max_teams        int not null check (max_teams > 1),
+  min_squad        int not null default 11 check (min_squad > 0),
+  max_squad        int not null default 15 check (max_squad >= min_squad),
+  max_grade_a      int check (max_grade_a >= 0),              -- null = no cap on Group A players per team
+  grade_only       text check (grade_only in ('A','B','C')),  -- null = open to all groups
+  status           text not null default 'draft' check (status in ('draft','open','closed','live','completed')),
+  created_at       timestamptz not null default now()
+);
+
+create table teams (
+  id            bigint generated always as identity primary key,
+  tournament_id bigint not null references tournaments on delete cascade,
+  name          text not null check (length(name) between 2 and 40),
+  logo_url      text,
+  captain_id    uuid not null default auth.uid() references profiles,
+  status        text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at    timestamptz not null default now(),
+  unique (tournament_id, name),
+  unique (id, tournament_id)                                  -- target for team_players composite FK
+);
+
+create table team_players (
+  team_id       bigint not null,
+  tournament_id bigint not null,
+  player_id     uuid not null references profiles on delete cascade,
+  primary key (team_id, player_id),
+  unique (tournament_id, player_id),                          -- one team per player per tournament
+  foreign key (team_id, tournament_id) references teams (id, tournament_id) on delete cascade
+);
+
+create function check_team() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare t tournaments;
+begin
+  select * into t from tournaments where id = new.tournament_id;
+  if t.status <> 'open' or now() > t.reg_closes_at then raise exception 'Registration is closed'; end if;
+  if (select count(*) from teams where tournament_id = t.id and status <> 'rejected') >= t.max_teams then
+    raise exception 'Tournament is full';
+  end if;
+  return new;
+end $$;
+create trigger teams_check before insert on teams for each row execute function check_team();
+
+-- shortcut: two captains adding at the same instant can exceed a cap by one; add `for update` locking if that ever matters.
+create function check_squad() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare t tournaments; g text;
+begin
+  select * into t from tournaments where id = new.tournament_id;
+  if now() > t.reg_closes_at then raise exception 'Registration is closed'; end if;
+  if (select count(*) from team_players where team_id = new.team_id) >= t.max_squad then
+    raise exception 'Squad is full (max %)', t.max_squad;
+  end if;
+  select grade into g from profiles where id = new.player_id;
+  if t.grade_only is not null and g is distinct from t.grade_only then
+    raise exception 'Only Group % players can play this tournament', t.grade_only;
+  end if;
+  if t.max_grade_a is not null and g = 'A' and (
+       select count(*) from team_players tp join profiles p on p.id = tp.player_id
+       where tp.team_id = new.team_id and p.grade = 'A') >= t.max_grade_a then
+    raise exception 'Max % Group A players per team', t.max_grade_a;
+  end if;
+  return new;
+end $$;
+create trigger team_players_check before insert on team_players for each row execute function check_squad();
+
+-- ───────────────────────── Selection (Group A/B/C) ─────────────────────────
+-- Overall = 60% best primary skill (batting / bowling / keeping) + 20% fielding + 20% fitness,
+-- so a pure batter or pure bowler isn't dragged down by the skill they don't do.
+create table player_assessments (
+  id              bigint generated always as identity primary key,
+  player_id       uuid not null references profiles on delete cascade,
+  assessor_id     uuid not null references profiles,
+  scores          jsonb not null,                             -- {"batting":8,"bowling":4,"keeping":null,"fielding":7,"fitness":6}
+  overall         numeric(4,2) not null check (overall between 1 and 10),
+  suggested_grade text generated always as
+                  (case when overall >= 7.5 then 'A' when overall >= 5 then 'B' else 'C' end) stored,
+  created_at      timestamptz not null default now()
+);
+
+create function assess_player(p_player uuid, p_scores jsonb) returns text
+language plpgsql security definer set search_path = public as $$
+declare lo numeric; hi numeric; best numeric; o numeric; g text;
+begin
+  if not has_role('selector') then raise exception 'Selectors only'; end if;
+  if not p_scores ?& array['batting','bowling','fielding','fitness'] then
+    raise exception 'batting, bowling, fielding and fitness scores are required';
+  end if;
+  select min(v), max(v) into lo, hi
+    from (select value::numeric v from jsonb_each_text(p_scores) where value is not null) s;
+  if lo < 1 or hi > 10 then raise exception 'Each score must be 1–10'; end if;
+  best := greatest((p_scores->>'batting')::numeric, (p_scores->>'bowling')::numeric, (p_scores->>'keeping')::numeric);
+  o := 0.6 * best + 0.2 * (p_scores->>'fielding')::numeric + 0.2 * (p_scores->>'fitness')::numeric;
+  insert into player_assessments (player_id, assessor_id, scores, overall)
+    values (p_player, auth.uid(), p_scores, round(o, 2)) returning suggested_grade into g;
+  return g;
+end $$;
+
+create function set_grade(p_player uuid, p_grade text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_role('admin') then raise exception 'Admins only'; end if;
+  update profiles set grade = p_grade where id = p_player;
+end $$;
+
+create function set_role(p_user uuid, p_role text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_role('admin') then raise exception 'Admins only'; end if;
+  update profiles set role = p_role where id = p_user;
+end $$;
+
+create function set_team_status(p_team bigint, p_status text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_role('admin') then raise exception 'Admins only'; end if;
+  update teams set status = p_status where id = p_team;
+end $$;
+
+-- ───────────────────────── Payments ─────────────────────────
+create table payments (
+  id          bigint generated always as identity primary key,  -- UPI note/reference = 'KYS-' || id
+  payer_id    uuid not null default auth.uid() references profiles,
+  purpose     text not null check (purpose in ('player_registration','team_entry')),
+  team_id     bigint references teams on delete set null,
+  amount      numeric(10,2) not null check (amount > 0),       -- set by trigger, never trusted from client
+  method      text not null default 'upi_manual' check (method in ('upi_manual','razorpay','cash')),
+  utr         text check (utr ~ '^[A-Za-z0-9]{6,35}$'),
+  proof_path  text,                                            -- Storage path in 'proofs' bucket
+  status      text not null default 'pending' check (status in ('pending','verified','rejected')),
+  verified_by uuid references profiles,
+  verified_at timestamptz,
+  note        text,
+  created_at  timestamptz not null default now(),
+  unique (method, utr),                                        -- same UTR can't be claimed twice
+  check (purpose <> 'team_entry' or team_id is not null)
+);
+-- one open/paid payment per team and per player registration
+create unique index payments_one_team on payments (team_id)
+  where purpose = 'team_entry' and status <> 'rejected';
+create unique index payments_one_reg on payments (payer_id)
+  where purpose = 'player_registration' and status <> 'rejected';
+
+create function set_payment_amount() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.purpose = 'team_entry' then
+    select tr.entry_fee into new.amount
+      from teams t join tournaments tr on tr.id = t.tournament_id
+      where t.id = new.team_id and t.captain_id = new.payer_id;
+    if not found then raise exception 'Only the team captain can pay the entry fee'; end if;
+  else
+    select reg_fee into new.amount from club_settings where id = 1;
+  end if;
+  return new;
+end $$;
+create trigger payments_amount before insert on payments for each row execute function set_payment_amount();
+
+create function verify_payment(p_id bigint, p_ok boolean, p_note text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare p payments;
+begin
+  if not has_role('admin') then raise exception 'Admins only'; end if;
+  update payments
+     set status = case when p_ok then 'verified' else 'rejected' end,
+         verified_by = auth.uid(), verified_at = now(), note = p_note
+   where id = p_id and status = 'pending'
+   returning * into p;
+  if not found then raise exception 'Payment % is not pending', p_id; end if;
+  if p_ok then
+    if p.purpose = 'team_entry' then update teams set status = 'approved' where id = p.team_id;
+    else update profiles set reg_paid = true where id = p.payer_id;
+    end if;
+  end if;
+end $$;
+
+-- ───────────────────────── Matches & ball-by-ball scoring ─────────────────────────
+create table matches (
+  id              bigint generated always as identity primary key,
+  tournament_id   bigint not null references tournaments on delete cascade,
+  round           text,                                       -- 'League R1', 'Semi-final'…
+  team_a          bigint not null references teams,
+  team_b          bigint not null references teams,
+  starts_at       timestamptz,
+  venue           text,
+  overs           int not null check (overs between 1 and 50), -- copied from tournament; lower it for rain-shortened games
+  toss_winner     bigint references teams,
+  toss_decision   text check (toss_decision in ('bat','bowl')),
+  batting_first   bigint references teams,
+  current_innings smallint not null default 1 check (current_innings in (1, 2)),
+  status          text not null default 'scheduled' check (status in ('scheduled','live','completed','abandoned')),
+  -- totals below are maintained only by recalc_match()
+  runs_a int not null default 0, wkts_a int not null default 0, balls_a int not null default 0,
+  runs_b int not null default 0, wkts_b int not null default 0, balls_b int not null default 0,
+  winner          bigint references teams,                    -- null + completed = tie
+  result          text,                                       -- 'Tigers won by 4 wickets'
+  check (team_a <> team_b),
+  check (winner is null or winner in (team_a, team_b)),
+  check (batting_first is null or batting_first in (team_a, team_b))
+);
+
+create function match_defaults() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.overs is null then select overs into new.overs from tournaments where id = new.tournament_id; end if;
+  return new;
+end $$;
+create trigger matches_defaults before insert on matches for each row execute function match_defaults();
+
+create table deliveries (
+  id           bigint generated always as identity primary key,
+  match_id     bigint not null references matches on delete cascade,
+  innings      smallint not null check (innings in (1, 2)),
+  over_no      int not null,                                  -- 0-based over, set by record_ball()
+  ball_no      int not null,                                  -- 1..6 legal ball in over (extras repeat the number)
+  striker      uuid not null references profiles,
+  non_striker  uuid not null references profiles,
+  bowler       uuid not null references profiles,
+  runs_bat     int not null default 0 check (runs_bat between 0 and 7),
+  extra_type   text check (extra_type in ('wide','noball','bye','legbye')),
+  extras       int not null default 0 check (extras between 0 and 7),
+  wicket_type  text check (wicket_type in ('bowled','caught','lbw','stumped','hit_wicket','run_out','retired_hurt','retired_out','obstructing')),
+  dismissed    uuid references profiles,
+  fielder      uuid references profiles,                      -- catcher / run-out fielder / keeper
+  created_by   uuid default auth.uid(),
+  created_at   timestamptz not null default now(),
+  check ((extra_type is null) = (extras = 0)),
+  check (extra_type is distinct from 'wide' or runs_bat = 0),
+  check (extra_type not in ('bye','legbye') or runs_bat = 0),
+  check ((wicket_type is null) = (dismissed is null)),
+  check (dismissed is null or dismissed in (striker, non_striker))
+);
+create index on deliveries (match_id, innings, id);
+create index on matches (tournament_id, starts_at);
+
+-- Recomputes totals, innings and result from the deliveries. Called after every ball and every undo.
+create function recalc_match(p_match bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare m matches; ao int; mx int; bat2 bigint;
+        r1 int; w1 int; b1 int; r2 int; w2 int; b2 int; win bigint; res text;
+begin
+  select * into m from matches where id = p_match;
+  select players_per_side - 1 into ao from tournaments where id = m.tournament_id;
+  mx := m.overs * 6;
+  bat2 := case when m.batting_first = m.team_a then m.team_b else m.team_a end;
+  select coalesce(sum(runs_bat + extras) filter (where innings = 1), 0),
+         count(*) filter (where innings = 1 and wicket_type is not null and wicket_type <> 'retired_hurt'),
+         count(*) filter (where innings = 1 and (extra_type is null or extra_type in ('bye','legbye'))),
+         coalesce(sum(runs_bat + extras) filter (where innings = 2), 0),
+         count(*) filter (where innings = 2 and wicket_type is not null and wicket_type <> 'retired_hurt'),
+         count(*) filter (where innings = 2 and (extra_type is null or extra_type in ('bye','legbye')))
+    into r1, w1, b1, r2, w2, b2
+    from deliveries where match_id = p_match;
+
+  if r2 > r1 then
+    win := bat2;
+    res := (select name from teams where id = bat2) || ' won by ' || (ao - w2) || ' wicket' || case when ao - w2 = 1 then '' else 's' end;
+  elsif w2 >= ao or b2 >= mx then
+    if r1 > r2 then
+      win := m.batting_first;
+      res := (select name from teams where id = m.batting_first) || ' won by ' || (r1 - r2) || ' run' || case when r1 - r2 = 1 then '' else 's' end;
+    else
+      res := 'Match tied';
+    end if;
+  end if;
+
+  update matches set
+    current_innings = case when w1 >= ao or b1 >= mx then 2 else 1 end,
+    status = case when res is null then 'live' else 'completed' end,
+    winner = win, result = res,
+    runs_a  = case when batting_first = team_a then r1 else r2 end,
+    wkts_a  = case when batting_first = team_a then w1 else w2 end,
+    balls_a = case when batting_first = team_a then b1 else b2 end,
+    runs_b  = case when batting_first = team_b then r1 else r2 end,
+    wkts_b  = case when batting_first = team_b then w1 else w2 end,
+    balls_b = case when batting_first = team_b then b1 else b2 end
+  where id = p_match;
+end $$;
+revoke execute on function recalc_match(bigint) from public, anon, authenticated;
+
+create function start_match(p_match bigint, p_toss_winner bigint, p_decision text) returns void
+language plpgsql security definer set search_path = public as $$
+declare m matches;
+begin
+  if not has_role('scorer') then raise exception 'Scorers only'; end if;
+  select * into m from matches where id = p_match for update;
+  if not found or m.status <> 'scheduled' then raise exception 'Match is not scheduled'; end if;
+  if p_toss_winner not in (m.team_a, m.team_b) then raise exception 'Toss winner must be one of the two teams'; end if;
+  update matches set toss_winner = p_toss_winner, toss_decision = p_decision, status = 'live',
+    batting_first = case when p_decision = 'bat' then p_toss_winner
+                         when p_toss_winner = team_a then team_b else team_a end
+  where id = p_match;
+end $$;
+
+create function record_ball(p_match bigint, p_striker uuid, p_non_striker uuid, p_bowler uuid,
+                            p_runs_bat int default 0, p_extra_type text default null, p_extras int default 0,
+                            p_wicket_type text default null, p_dismissed uuid default null, p_fielder uuid default null)
+returns bigint
+language plpgsql security definer set search_path = public as $$
+declare m matches; bat bigint; bowl bigint; n int; did bigint;
+begin
+  if not has_role('scorer') then raise exception 'Scorers only'; end if;
+  select * into m from matches where id = p_match for update;
+  if not found or m.status <> 'live' then raise exception 'Match is not live'; end if;
+  bat  := case when m.current_innings = 1 then m.batting_first
+               when m.batting_first = m.team_a then m.team_b else m.team_a end;
+  bowl := case when bat = m.team_a then m.team_b else m.team_a end;
+  if p_striker = p_non_striker or (select count(*) from team_players
+       where team_id = bat and player_id in (p_striker, p_non_striker)) <> 2 then
+    raise exception 'Striker and non-striker must be two players of the batting team';
+  end if;
+  if not exists (select 1 from team_players where team_id = bowl and player_id = p_bowler) then
+    raise exception 'Bowler must be in the bowling team';
+  end if;
+  select count(*) into n from deliveries
+   where match_id = p_match and innings = m.current_innings and (extra_type is null or extra_type in ('bye','legbye'));
+  insert into deliveries (match_id, innings, over_no, ball_no, striker, non_striker, bowler,
+                          runs_bat, extra_type, extras, wicket_type, dismissed, fielder)
+  values (p_match, m.current_innings, n / 6, n % 6 + 1, p_striker, p_non_striker, p_bowler,
+          p_runs_bat, p_extra_type, p_extras, p_wicket_type,
+          case when p_wicket_type is not null then coalesce(p_dismissed, p_striker) end, p_fielder)
+  returning id into did;
+  perform recalc_match(p_match);
+  return did;
+end $$;
+
+create function undo_last_ball(p_match bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_role('scorer') then raise exception 'Scorers only'; end if;
+  perform 1 from matches where id = p_match and status in ('live','completed') for update;
+  if not found then raise exception 'Match is not live'; end if;
+  delete from deliveries where id = (select max(id) from deliveries where match_id = p_match);
+  perform recalc_match(p_match);
+end $$;
+
+-- ───────────────────────── Public views (scorecards, stats, points table) ─────────────────────────
+-- Owner-rights view on purpose: exposes only safe columns of profiles (no phone/DOB).
+create view public_players as
+  select id, full_name, photo_url, playing_role, batting_hand, bowling_style, grade from profiles;
+
+-- shortcut: every 4/6 off the bat counts as a boundary (an all-run 4 is rare); add a boundary flag if it matters.
+create view batting_card with (security_invoker = true) as
+  select match_id, innings, player_id,
+         sum(runs) as runs, sum(balls) as balls, sum(fours) as fours, sum(sixes) as sixes, bool_or(out) as out
+  from (
+    select match_id, innings, striker as player_id, runs_bat as runs,
+           (extra_type is distinct from 'wide')::int as balls,
+           (runs_bat = 4)::int as fours, (runs_bat = 6)::int as sixes, false as out
+    from deliveries
+    union all
+    select match_id, innings, dismissed, 0, 0, 0, 0, true
+    from deliveries where wicket_type is not null and wicket_type <> 'retired_hurt'
+  ) x
+  group by match_id, innings, player_id;
+
+create view bowling_card with (security_invoker = true) as
+  select match_id, innings, bowler as player_id,
+         count(*) filter (where extra_type is null or extra_type in ('bye','legbye'))           as balls,
+         sum(runs_bat + case when extra_type in ('wide','noball') then extras else 0 end)       as runs,
+         count(*) filter (where wicket_type in ('bowled','caught','lbw','stumped','hit_wicket')) as wickets,
+         count(*) filter (where extra_type = 'wide')   as wides,
+         count(*) filter (where extra_type = 'noball') as noballs
+  from deliveries
+  group by match_id, innings, bowler;
+
+create view batting_stats with (security_invoker = true) as
+  select m.tournament_id, c.player_id,
+         count(*) as innings, sum(c.runs) as runs, sum(c.balls) as balls,
+         sum(c.fours) as fours, sum(c.sixes) as sixes, max(c.runs) as highest,
+         count(*) filter (where c.out) as outs,
+         round(100.0 * sum(c.runs) / nullif(sum(c.balls), 0), 2)                 as strike_rate,
+         round(sum(c.runs)::numeric / nullif(count(*) filter (where c.out), 0), 2) as average
+  from batting_card c join matches m on m.id = c.match_id
+  group by m.tournament_id, c.player_id;
+
+create view bowling_stats with (security_invoker = true) as
+  select m.tournament_id, c.player_id,
+         (sum(c.balls)::int / 6) || '.' || (sum(c.balls)::int % 6) as overs,   -- 23 balls -> '3.5'
+         sum(c.runs) as runs, sum(c.wickets) as wickets,
+         round(6.0 * sum(c.runs) / nullif(sum(c.balls), 0), 2) as economy
+  from bowling_card c join matches m on m.id = c.match_id
+  group by m.tournament_id, c.player_id;
+
+-- Points: win 2, tie / no result 1. NRR: a team bowled out counts as having faced its full overs (ICC rule).
+create view standings with (security_invoker = true) as
+  with r as (
+    select m.tournament_id, m.status, m.winner, m.overs, tr.players_per_side - 1 as ao, x.*
+    from matches m
+    join tournaments tr on tr.id = m.tournament_id
+    cross join lateral (values
+      (m.team_a, m.runs_a, m.wkts_a, m.balls_a, m.runs_b, m.wkts_b, m.balls_b),
+      (m.team_b, m.runs_b, m.wkts_b, m.balls_b, m.runs_a, m.wkts_a, m.balls_a)
+    ) x(team_id, rf, wf, bf, ra, wa, ba)
+    where m.status in ('completed', 'abandoned')
+  )
+  select t.tournament_id, t.id as team_id, t.name,
+         count(r.team_id)                                                     as played,
+         count(*) filter (where r.winner = t.id)                              as won,
+         count(*) filter (where r.winner <> t.id)                             as lost,
+         count(*) filter (where r.status = 'completed' and r.winner is null)  as tied,
+         count(*) filter (where r.status = 'abandoned')                       as no_result,
+         2 * count(*) filter (where r.winner = t.id)
+           + count(*) filter (where r.team_id is not null and r.winner is null) as pts,
+         round(
+             6.0 * sum(r.rf) filter (where r.status = 'completed')
+               / nullif(sum(case when r.wf >= r.ao then r.overs * 6 else r.bf end) filter (where r.status = 'completed'), 0)
+           - 6.0 * sum(r.ra) filter (where r.status = 'completed')
+               / nullif(sum(case when r.wa >= r.ao then r.overs * 6 else r.ba end) filter (where r.status = 'completed'), 0)
+         , 3) as nrr
+  from teams t
+  left join r on r.team_id = t.id
+  where t.status = 'approved'
+  group by t.tournament_id, t.id, t.name;
+
+-- ───────────────────────── Row Level Security ─────────────────────────
+alter table profiles           enable row level security;
+alter table club_settings      enable row level security;
+alter table tournaments        enable row level security;
+alter table teams              enable row level security;
+alter table team_players       enable row level security;
+alter table player_assessments enable row level security;
+alter table payments           enable row level security;
+alter table matches            enable row level security;
+alter table deliveries         enable row level security;
+
+create policy "self or admin read"  on profiles for select using (id = auth.uid() or has_role('admin'));
+create policy "self update"         on profiles for update using (id = auth.uid());
+-- users may edit only these columns; role/grade/reg_paid change only via RPCs above
+revoke update on profiles from anon, authenticated;
+grant update (full_name, phone, dob, photo_url, playing_role, batting_hand, bowling_style) on profiles to authenticated;
+
+create policy "public read"  on club_settings for select using (true);
+create policy "admin write"  on club_settings for update using (has_role('admin'));
+
+create policy "public read"  on tournaments for select using (status <> 'draft' or has_role('admin'));
+create policy "admin write"  on tournaments for all using (has_role('admin')) with check (has_role('admin'));
+
+create policy "public read"     on teams for select using (true);
+create policy "captain create"  on teams for insert with check (captain_id = auth.uid() and status = 'pending');
+create policy "captain edit"    on teams for update using (captain_id = auth.uid() and status = 'pending');
+create policy "captain delete"  on teams for delete using ((captain_id = auth.uid() and status = 'pending') or has_role('admin'));
+revoke update on teams from anon, authenticated;
+grant update (name, logo_url) on teams to authenticated;      -- status only via set_team_status / verify_payment
+
+create policy "public read" on team_players for select using (true);
+create policy "captain manage" on team_players for all
+  using      (has_role('admin') or exists (select 1 from teams t where t.id = team_id and t.captain_id = auth.uid() and t.status = 'pending'))
+  with check (has_role('admin') or exists (select 1 from teams t where t.id = team_id and t.captain_id = auth.uid() and t.status = 'pending'));
+
+create policy "own or selector read" on player_assessments for select
+  using (player_id = auth.uid() or has_role('selector'));     -- writes only via assess_player()
+
+create policy "own or admin read" on payments for select using (payer_id = auth.uid() or has_role('admin'));
+create policy "own create"        on payments for insert
+  with check (payer_id = auth.uid() and status = 'pending' and verified_by is null and method <> 'cash');
+create policy "own submit utr"    on payments for update using (payer_id = auth.uid() and status = 'pending');
+revoke update on payments from anon, authenticated;
+grant update (utr, proof_path) on payments to authenticated;  -- verification only via verify_payment()
+
+-- Admin creates fixtures / abandons matches; live scoring only via start_match / record_ball / undo_last_ball.
+create policy "public read" on matches    for select using (true);
+create policy "admin write" on matches    for all using (has_role('admin')) with check (has_role('admin'));
+create policy "public read" on deliveries for select using (true);
+
+-- ───────────────────────── Realtime & Storage ─────────────────────────
+alter publication supabase_realtime add table matches, deliveries;
+
+insert into storage.buckets (id, name, public) values ('avatars', 'avatars', true), ('proofs', 'proofs', false);
+-- files go under '<user id>/...'
+create policy "avatar own write"  on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "avatar own update" on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "proof own write"   on storage.objects for insert to authenticated
+  with check (bucket_id = 'proofs' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "proof own/admin read" on storage.objects for select to authenticated
+  using (bucket_id = 'proofs' and ((storage.foldername(name))[1] = auth.uid()::text or public.has_role('admin')));
+
+-- First admin: after signing up, run once in SQL editor:
+--   update profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');

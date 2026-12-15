@@ -1,0 +1,93 @@
+// Smoke test for docs/03-schema.sql in in-memory Postgres (Supabase parts stubbed). RLS is NOT exercised (runs as superuser).
+// Run: npm i -D @electric-sql/pglite && node tests/schema.test.mjs
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'fs';
+const db = new PGlite();
+await db.exec(`
+create role anon; create role authenticated;
+create schema auth;
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
+create schema storage;
+create table storage.buckets (id text primary key, name text, public bool);
+create table storage.objects (id serial, bucket_id text, name text);
+create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
+create publication supabase_realtime;`);
+await db.exec(readFileSync(new URL('../docs/03-schema.sql', import.meta.url), 'utf8'));
+let fails = 0;
+const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
+const q = (s) => db.query(s).then(r => r.rows);
+const one = async (s) => (await q(s))[0];
+const as = (u) => db.exec(`select set_config('app.uid', '${u}', false)`);
+const expectErr = async (s, msg) => { try { await db.exec(s); ok(false, 'expected error: ' + msg); } catch (e) { ok(e.message.includes(msg), msg + ' / got: ' + e.message); } };
+const u = (n) => `00000000-0000-0000-0000-0000000000${String(n).padStart(2,'0')}`;
+const [A, C, P1, P2, Q1, Q2, G] = [1,2,3,4,5,6,7].map(u);
+await db.exec(`insert into auth.users(id,email) select id::uuid, id from unnest(array['${[A,C,P1,P2,Q1,Q2,G].join("','")}']) id;
+  update profiles set role='admin' where id='${A}'; update club_settings set reg_fee=100;`);
+
+// grading: specialist batter 9 bat / 2 bowl, 6 field, 7 fit -> 0.6*9+1.2+1.4 = 8.0 -> A
+await as(A);
+ok((await one(`select assess_player('${G}', '{"batting":9,"bowling":2,"fielding":6,"fitness":7}') g`)).g === 'A', 'specialist batter = A');
+ok((await one(`select assess_player('${P1}', '{"batting":5,"bowling":4,"fielding":5,"fitness":5}') g`)).g === 'B', '5.0 = B'); ok((await one(`select assess_player('${P2}', '{"batting":4,"bowling":3,"fielding":5,"fitness":5}') g`)).g === 'C', '4.4 = C');
+await expectErr(`select assess_player('${G}', '{"batting":11,"bowling":2,"fielding":6,"fitness":7}')`, '1–10');
+await expectErr(`select assess_player('${G}', '{"batting":5}')`, 'required');
+await db.exec(`select set_grade('${G}','A')`);
+await as(C); await expectErr(`select assess_player('${G}', '{"batting":5,"bowling":5,"fielding":5,"fitness":5}')`, 'Selectors only');
+
+// tournament: 1 over, 3-a-side (all out = 2 wickets), no Group A allowed
+await as(A);
+await db.exec(`insert into tournaments(name,format,starts_on,ends_on,reg_closes_at,overs,players_per_side,entry_fee,max_teams,min_squad,max_squad,max_grade_a,status)
+  values ('Cup','league',current_date,current_date+5,now()+interval '1 day',1,3,500,2,3,5,0,'open')`);
+await as(C);
+await db.exec(`insert into teams(tournament_id,name) values (1,'Tigers')`);
+await expectErr(`insert into team_players values (1,1,'${G}')`, 'Group A');
+await db.exec(`insert into team_players values (1,1,'${C}'),(1,1,'${P1}'),(1,1,'${P2}')`);
+await db.exec(`insert into payments(purpose,team_id,amount) values ('team_entry',1,1)`);
+ok(Number((await one(`select amount from payments`)).amount) === 500, 'fee from DB');
+await expectErr(`insert into payments(purpose,team_id,amount) values ('team_entry',1,1)`, 'payments_one_team');
+await db.exec(`update payments set utr='UTR123456' where id=1`);
+await as(A); await db.exec(`select verify_payment(1,true)`);
+ok((await one(`select status from teams where id=1`)).status === 'approved', 'team approved');
+await expectErr(`select verify_payment(1,true)`, 'not pending');
+await db.exec(`insert into teams(tournament_id,name) values (1,'Lions'); select set_team_status(2,'approved');
+  insert into team_players values (2,1,'${A}'),(2,1,'${Q1}'),(2,1,'${Q2}');`);
+await expectErr(`insert into teams(tournament_id,name) values (1,'Bears')`, 'full');
+
+// match
+await db.exec(`insert into matches(tournament_id,team_a,team_b) values (1,1,2)`);
+ok((await one(`select overs from matches`)).overs === 1, 'overs copied');
+await expectErr(`select record_ball(1,'${C}','${P1}','${Q1}',4)`, 'not live');
+await db.exec(`select start_match(1, 2, 'bowl')`);          // Lions win toss, bowl -> Tigers bat
+ok((await one(`select batting_first from matches`)).batting_first == 1, 'Tigers bat first');
+await expectErr(`select record_ball(1,'${Q1}','${P1}','${Q1}',4)`, 'batting team');
+await expectErr(`select record_ball(1,'${C}','${P1}','${P2}',4)`, 'bowling team');
+const ball = (args) => db.exec(`select record_ball(1,${args})`);
+const bat = `'${C}','${P1}','${Q1}'`;
+await ball(`${bat},4`); await ball(`${bat},0,'wide',1`); await ball(`${bat},6`);
+await ball(`${bat},0,null,0,'bowled'`);
+await ball(`'${P2}','${P1}','${Q1}',1`); await ball(`'${P1}','${P2}','${Q1}',0`);
+ok((await one(`select current_innings from matches`)).current_innings === 1, 'still innings 1 after 5 legal');
+await ball(`'${P1}','${P2}','${Q1}',2`);
+let m = await one(`select * from matches`);
+ok(m.current_innings === 2 && m.runs_a === 14 && m.wkts_a === 1 && m.balls_a === 6, 'innings 1 total ' + JSON.stringify(m));
+const wide = await one(`select over_no, ball_no from deliveries where extra_type='wide'`);
+ok(wide.over_no === 0 && wide.ball_no === 2, 'wide numbering');
+// chase
+const bat2 = `'${A}','${Q1}','${C}'`;
+await ball(`${bat2},6`); await ball(`${bat2},6`); await ball(`${bat2},3`);
+m = await one(`select * from matches`);
+ok(m.status === 'completed' && m.winner == 2 && m.result === 'Lions won by 2 wickets', 'result ' + m.result);
+await db.exec(`select undo_last_ball(1)`);
+m = await one(`select * from matches`);
+ok(m.status === 'live' && m.winner === null && m.runs_b === 12, 'undo reopens');
+await ball(`${bat2},3`);
+
+const bc = await one(`select * from batting_card where player_id='${C}'`);
+ok(Number(bc.runs) === 10 && Number(bc.balls) === 3 && bc.out === true && Number(bc.sixes) === 1, 'batting card ' + JSON.stringify(bc));
+const bw = await one(`select * from bowling_card where player_id='${Q1}'`);
+ok(Number(bw.balls) === 6 && Number(bw.runs) === 14 && Number(bw.wickets) === 1 && Number(bw.wides) === 1, 'bowling card ' + JSON.stringify(bw));
+const bs = await one(`select * from bowling_stats where player_id='${Q1}'`);
+ok(bs.overs === '1.0' && Number(bs.economy) === 14, 'bowling stats ' + JSON.stringify(bs));
+const st = await q(`select name, played, won, lost, pts, nrr from standings order by pts desc`);
+ok(st[0].name === 'Lions' && st[0].pts == 2 && Number(st[0].nrr) === 16 && Number(st[1].nrr) === -16, 'standings ' + JSON.stringify(st));
+console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

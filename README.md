@@ -1,0 +1,56 @@
+# KYS Club — Sports Club & Tournament Platform
+
+Fully online club + tournament platform: player registration, skill grading (Group A/B/C),
+team registration with entry fees, online money collection, fixtures, live scores and stats.
+
+**Constraints:** $0 running cost · first load under 2 seconds · modern sporty look with motion and 3D cutouts.
+
+## The plan in one page
+
+| Area | Decision | Why |
+|---|---|---|
+| Frontend | **Astro** (static HTML, near-zero JS) + small vanilla-TS islands | Fastest way to hit < 2 s; only interactive bits ship JS |
+| Hosting | **Cloudflare Pages** (free, unlimited bandwidth, global CDN) | $0, fast everywhere |
+| Backend / DB / Auth / Files | **Supabase free tier** (Postgres + Auth + Storage + Realtime) | One free service covers everything; Row Level Security does the access control |
+| Live score | **Ball-by-ball cricket scoring** pushed by **Supabase Realtime** (`matches` / `deliveries`) | Push updates, no polling, no server to run |
+| Money collection | **Phase 1: UPI QR / deep link + UTR verification by admin (0% fee)**. Phase 2 (optional): Razorpay (~2% per payment, no monthly fee) | Only truly $0 option; gateway added when volume justifies it |
+| Login | Email magic link / OTP + Google sign-in | Free (SMS OTP costs money) |
+| Motion / 3D | CSS 3D transforms, layered WebP cutouts, scroll-driven CSS animations, View Transitions | Rich feel without Three.js/heavy libraries |
+
+The only cost that may appear: a custom domain (~$10/yr). `kysclub.pages.dev` is free.
+
+## Run locally
+
+```
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # static site → dist/
+npm run test:db    # database logic tests (in-memory Postgres)
+```
+
+## One-time setup (accounts — all free)
+
+1. **GitHub:** create a private repo `kys-club`, push this folder.
+2. **Supabase:** new project (region nearest your players, e.g. Mumbai) → SQL Editor → paste & run `docs/03-schema.sql`.
+   Sign up on the site later, then make yourself admin (last line of the schema file).
+   Copy *Project URL* and *anon key* (Project Settings → API) into `.env` (see `.env.example`).
+3. **Cloudflare Pages:** Workers & Pages → Create → Pages → connect the GitHub repo.
+   Framework preset **Astro**, build command `npm run build`, output `dist`. Add the two `PUBLIC_SUPABASE_*` variables.
+   Every push to `main` now deploys to `https://<project>.pages.dev`.
+4. **Keep-alive:** GitHub repo → Settings → Secrets → Actions: add `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+   `.github/workflows/keepalive.yml` then pings Supabase daily so the free project never pauses.
+
+## Docs
+
+1. [Product requirements](docs/01-PRD.md) — users, roles, features, flows
+2. [Architecture & $0 stack](docs/02-ARCHITECTURE.md) — services, free-tier limits, payments, live score, performance budget
+3. [Database schema](docs/03-schema.sql) — tables, Row Level Security, RPCs (run in Supabase SQL editor). Logic tested by [tests/schema.test.mjs](tests/schema.test.mjs)
+4. [Design system & motion](docs/04-DESIGN.md) — theme, type, colours, animation rules, 3D cutouts
+5. [Roadmap](docs/05-ROADMAP.md) — phased build plan with done-criteria
+
+## Open questions (answers change the build)
+
+1. ~~Which sport?~~ **Cricket** (decided). Default format T20, 11-a-side; overs and players-per-side are set per tournament (box/tape-ball cricket works too).
+2. **Country / currency?** Docs assume **India / INR / UPI**. If not, payments change (e.g. Stripe links).
+3. **Grading formula** — proposed: 60% best of batting/bowling/keeping + 20% fielding + 20% fitness (see PRD). OK?
+4. Do players pay an individual **registration fee**, or only teams pay **entry fees** — or both?
