@@ -1,0 +1,78 @@
+---
+const groups = [
+  { g: 'A', name: 'Elite', min: '7.5+', d: 'Top performers. Capped per team so no side stacks all the stars.' },
+  { g: 'B', name: 'Contender', min: '5.0 – 7.4', d: 'Solid, match-ready players pushing for the top group.' },
+  { g: 'C', name: 'Rising', min: 'Under 5.0', d: 'Developing players. Play more, improve, get re-graded.' },
+];
+const formula = [
+  { w: 60, t: 'Best skill', s: 'batting, bowling or keeping' },
+  { w: 20, t: 'Fielding', s: '' },
+  { w: 20, t: 'Fitness', s: '' },
+];
+---
+<section id="groups" class="wrap section">
+  <div class="section-head reveal">
+    <p class="eyebrow">Player selection</p>
+    <h2>Three groups.<br /><span class="muted">One fair game.</span></h2>
+    <p class="muted">Every player is rated at trials and placed in a group. Tournaments can be open, group-only, or cap Group A players per team.</p>
+  </div>
+
+  <div class="grid">
+    {groups.map((x) => (
+      <article class="group reveal" style={`--c: var(--grade-${x.g.toLowerCase()})`} data-spotlight>
+        <span class="letter display">{x.g}</span>
+        <div>
+          <h3>Group {x.g} · {x.name}</h3>
+          <p class="range num">Rating {x.min}</p>
+          <p class="muted">{x.d}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="formula reveal">
+    <p class="f-title">How the rating works</p>
+    <div class="f-bar">
+      {formula.map((f) => (
+        <div class="seg" style={`flex:${f.w}`}>
+          <b class="display num">{f.w}%</b>
+          <span>{f.t}{f.s && <small class="muted"> · {f.s}</small>}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; gap: 1rem; }
+  .group {
+    position: relative; overflow: hidden; display: flex; gap: 1.4rem; align-items: flex-start;
+    padding: 1.8rem 1.6rem; border-radius: 22px;
+    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, #141b23), #0f1419);
+    transition: transform .4s var(--ease), border-color .3s;
+  }
+  .group::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c) 18%, transparent), transparent 50%); }
+  .group:hover { border-color: var(--c); }
+  .group:hover::before { opacity: 1; }
+  .letter { position: relative; font-size: 5rem; line-height: .8; color: var(--c); text-shadow: 0 0 40px color-mix(in srgb, var(--c) 55%, transparent); }
+  .group > div { position: relative; }
+  .group h3 { margin: 0; }
+  .range { margin: .2rem 0 .6rem; color: var(--c); font-weight: 700; font-size: .85rem; }
+  .group p:last-child { margin: 0; }
+
+  .formula { margin-top: 2rem; padding: 1.6rem; border-radius: 22px; border: 1px solid var(--line); background: #0f141a; }
+  .f-title { margin: 0 0 1rem; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .f-bar { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg { min-width: 7rem; display: grid; gap: .3rem; padding: .9rem 1rem; border-radius: 12px; background: #ffffff08; border-top: 3px solid var(--accent); }
+  .seg:nth-child(2) { border-top-color: var(--grade-b); }
+  .seg:nth-child(3) { border-top-color: var(--grade-c); }
+  .seg b { font-size: 1.8rem; font-weight: 400; }
+  .seg span { font-weight: 600; font-size: .9rem; }
+
+  @media (min-width: 860px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    .group { flex-direction: column; }
+  }
+</style>

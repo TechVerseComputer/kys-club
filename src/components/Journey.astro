@@ -1,0 +1,185 @@
+---
+// Decorative QR-style pattern (not scannable), generated at build time.
+const N = 21;
+let seed = 7;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const finder = (x: number, y: number) =>
+  [[0, 0], [N - 7, 0], [0, N - 7]].some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
+const cells: [number, number][] = [];
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!finder(x, y) && rnd() > 0.52) cells.push([x, y]);
+
+const skills = [
+  { k: 'Batting', v: 9 }, { k: 'Bowling', v: 4 }, { k: 'Fielding', v: 7 }, { k: 'Fitness', v: 8 },
+];
+// 60% best primary skill + 20% fielding + 20% fitness (docs/01-PRD.md)
+const overall = (0.6 * 9 + 0.2 * 7 + 0.2 * 8).toFixed(1);
+const squad = [
+  { i: 'RK', g: 'a' }, { i: 'AS', g: 'a' }, { i: 'VM', g: 'b' }, { i: 'JD', g: 'b' }, { i: 'PT', g: 'c' }, { i: 'NS', g: 'b' },
+];
+const table = [
+  { t: 'Tigers', p: 4, w: 4, pts: 8, nrr: '+1.842' },
+  { t: 'Lions', p: 4, w: 3, pts: 6, nrr: '+0.615' },
+  { t: 'Hawks', p: 4, w: 1, pts: 2, nrr: '-0.904' },
+  { t: 'Kings', p: 4, w: 0, pts: 0, nrr: '-1.377' },
+];
+---
+<section id="journey" class="wrap section">
+  <div class="section-head reveal">
+    <p class="eyebrow">How it works</p>
+    <h2>From sign-up to<br /><span class="accent">final over.</span></h2>
+    <p class="muted">Five steps, all online. <span class="tag">Previews use demo data</span></p>
+  </div>
+
+  <div class="bento">
+    <!-- 01 Register -->
+    <article class="cell c-reg reveal" data-spotlight>
+      <header><span class="step">01</span><h3>Register in a minute</h3><p class="muted">Sign in with email or Google. Tell us how you play.</p></header>
+      <div class="ui form" aria-hidden="true">
+        <div class="field"><span>Full name</span><b>Your name<i class="caret"></i></b></div>
+        <div class="chips"><span>Batter</span><span>Bowler</span><span class="on">All-rounder</span><span>Keeper</span></div>
+        <div class="row2"><div class="field"><span>Bats</span><b>Right</b></div><div class="field"><span>Bowls</span><b>Off-spin</b></div></div>
+      </div>
+    </article>
+
+    <!-- 02 Pay -->
+    <article class="cell c-pay reveal" data-spotlight data-play>
+      <header><span class="step">02</span><h3>Pay by UPI. Zero fees.</h3><p class="muted">Scan, pay from any UPI app, enter your UTR. Admin verifies in seconds.</p></header>
+      <div class="ui pay" aria-hidden="true">
+        <svg class="qr" viewBox={`-1 -1 ${N + 2} ${N + 2}`}>
+          <rect x="-1" y="-1" width={N + 2} height={N + 2} rx="1.5" fill="#f2f5f7" />
+          {[[0, 0], [N - 7, 0], [0, N - 7]].map(([x, y]) => (
+            <g><rect x={x} y={y} width="7" height="7" fill="#0b0f14" /><rect x={x + 1} y={y + 1} width="5" height="5" fill="#f2f5f7" /><rect x={x + 2} y={y + 2} width="3" height="3" fill="#0b0f14" /></g>
+          ))}
+          <path fill="#0b0f14" d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('')} />
+        </svg>
+        <div class="pay-side">
+          <span class="muted small">Team entry fee</span>
+          <b class="display amount num">₹500</b>
+          <span class="muted small num">Ref KYS-T1-0042</span>
+          <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="tick" d="M5 12.5l4.5 4.5L19 7.5" /></svg>UTR verified</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 03 Graded -->
+    <article class="cell c-grade reveal" data-spotlight data-play>
+      <header><span class="step">03</span><h3>Get graded A / B / C</h3><p class="muted">Selectors rate you at trials. Specialists are judged on their best skill.</p></header>
+      <div class="ui bars" aria-hidden="true">
+        {skills.map((s, i) => (
+          <div class="bar" style={`--v:${s.v / 10}; --i:${i}`}><span>{s.k}</span><i></i><b class="num">{s.v}</b></div>
+        ))}
+        <p class="overall">Overall <b class="num">{overall}</b> <span class="grade-pill">Group A</span></p>
+      </div>
+    </article>
+
+    <!-- 04 Squad -->
+    <article class="cell c-squad reveal" data-spotlight>
+      <header><span class="step">04</span><h3>Build your squad</h3><p class="muted">Captains add players and pay the entry fee. Fair caps on Group A.</p></header>
+      <div class="ui squad" aria-hidden="true">
+        <div class="avatars">
+          {squad.map((p) => <span class={`av g-${p.g}`}>{p.i}</span>)}
+          <span class="av more">+5</span>
+        </div>
+        <div class="meter"><i style="--v:.733"></i></div>
+        <p class="small muted"><b class="num">11 / 15</b> players · Group A <b class="num">3 / 3</b></p>
+      </div>
+    </article>
+
+    <!-- 05 Table -->
+    <article class="cell c-table reveal" data-spotlight>
+      <header><span class="step">05</span><h3>Fixtures &amp; points table</h3><p class="muted">League or knockout. NRR worked out for you.</p></header>
+      <table class="ui pts num" aria-label="Example points table">
+        <thead><tr><th>Team</th><th>P</th><th>W</th><th>Pts</th><th>NRR</th></tr></thead>
+        <tbody>{table.map((r, i) => <tr class={i < 2 ? 'q' : ''}><td>{r.t}</td><td>{r.p}</td><td>{r.w}</td><td>{r.pts}</td><td>{r.nrr}</td></tr>)}</tbody>
+      </table>
+    </article>
+  </div>
+</section>
+
+<style>
+  .bento { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  .cell {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 1.6rem;
+    padding: 1.6rem; border-radius: 22px; border: 1px solid var(--line);
+    background: linear-gradient(160deg, #161e27, #10161d);
+    transition: border-color .3s, transform .4s var(--ease);
+  }
+  .cell::before { /* cursor spotlight */
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), #c6ff0014, transparent 45%);
+  }
+  .cell:hover { border-color: #c6ff0040; }
+  .cell:hover::before { opacity: 1; }
+  .cell header { position: relative; }
+  .cell h3 { margin: .6rem 0 .3rem; font-size: 1.25rem; }
+  .cell header p { margin: 0; font-size: .95rem; max-width: 40ch; }
+  .step { font-family: var(--display); font-size: 1rem; color: var(--accent); letter-spacing: .1em; }
+  .small { font-size: .82rem; }
+  .ui { position: relative; }
+
+  /* register */
+  .form { display: grid; gap: .7rem; }
+  .field { display: grid; gap: .15rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: #0b0f1499; }
+  .field span { font-size: .7rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .field b { font-weight: 600; display: flex; align-items: center; }
+  .caret { width: 2px; height: 1.1em; background: var(--accent); margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .chips span { font-size: .8rem; font-weight: 600; padding: .4rem .75rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .chips .on { background: var(--accent); color: var(--bg); border-color: transparent; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+
+  /* pay */
+  .pay { display: flex; gap: 1.4rem; align-items: center; }
+  .qr { width: 132px; flex: none; border-radius: 10px; box-shadow: 0 20px 40px -20px #000; }
+  .pay-side { display: grid; gap: .25rem; }
+  .amount { font-size: 2.6rem; line-height: 1; }
+  .verified { display: inline-flex; align-items: center; gap: .4rem; margin-top: .5rem; padding: .35rem .7rem; border-radius: 999px; background: #c6ff0018; color: var(--accent); font-size: .82rem; font-weight: 700; width: max-content; }
+  .verified svg { width: 16px; }
+  .tick { stroke-dasharray: 22; stroke-dashoffset: 0; }
+  :global(.js) .c-pay .tick { stroke-dashoffset: 22; }
+  .c-pay:global(.play) .tick { stroke-dashoffset: 0; transition: stroke-dashoffset .6s .4s var(--ease); }
+
+  /* grade */
+  .bars { display: grid; gap: .55rem; }
+  .bar { display: grid; grid-template-columns: 4.6rem 1fr 1.4rem; align-items: center; gap: .7rem; font-size: .85rem; color: var(--muted); }
+  .bar i { height: 8px; border-radius: 99px; background: #ffffff10; position: relative; overflow: hidden; }
+  .bar i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--grade-b), var(--accent)); transform-origin: left; transform: scaleX(var(--v)); }
+  :global(.js) .c-grade .bar i::after { transform: scaleX(0); }
+  .c-grade:global(.play) .bar i::after { transform: scaleX(var(--v)); transition: transform 1s calc(var(--i) * .12s + .2s) var(--ease); }
+  .bar b { color: var(--text); text-align: right; }
+  .overall { margin: .5rem 0 0; display: flex; align-items: center; gap: .6rem; font-weight: 600; }
+  .overall b { font-family: var(--display); font-size: 1.6rem; font-weight: 400; }
+  .grade-pill { background: var(--grade-a); color: var(--bg); font-size: .75rem; font-weight: 800; padding: .25rem .6rem; border-radius: 999px; }
+
+  /* squad */
+  .avatars { display: flex; }
+  .av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; font-weight: 800; background: #1d2630; border: 2px solid var(--g, var(--line)); margin-left: -10px; box-shadow: 0 0 0 3px #10161d; transition: transform .3s var(--ease); }
+  .av:first-child { margin-left: 0; }
+  .c-squad:hover .av { transform: translateY(-4px); }
+  .c-squad:hover .av:nth-child(even) { transform: translateY(2px); }
+  .g-a { --g: var(--grade-a); } .g-b { --g: var(--grade-b); } .g-c { --g: var(--grade-c); }
+  .more { color: var(--muted); }
+  .meter { height: 8px; border-radius: 99px; background: #ffffff10; margin: 1rem 0 .6rem; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--v)); border-radius: inherit; }
+  .squad p { margin: 0; }
+  .squad b { color: var(--text); }
+
+  /* table */
+  .pts { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .pts th { text-align: left; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 0 .4rem .5rem; }
+  .pts td { padding: .5rem .4rem; border-top: 1px solid var(--line); }
+  .pts td:first-child { font-weight: 700; }
+  .pts tr.q td:first-child { box-shadow: inset 3px 0 var(--accent); padding-left: .7rem; }
+  .pts th:not(:first-child), .pts td:not(:first-child) { text-align: right; }
+
+  @media (min-width: 720px) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .c-table { grid-column: span 2; }
+  }
+  @media (min-width: 1080px) {
+    .bento { grid-template-columns: repeat(6, 1fr); }
+    .c-reg, .c-pay { grid-column: span 3; }
+    .c-grade, .c-squad, .c-table { grid-column: span 2; }
+  }
+</style>

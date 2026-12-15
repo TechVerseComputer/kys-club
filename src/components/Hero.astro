@@ -1,0 +1,150 @@
+---
+import PlayerCard from './PlayerCard.astro';
+const trust = ['₹0 payment gateway fees', 'Ball-by-ball live scores', 'Fair A / B / C groups'];
+---
+<section class="hero">
+  <div class="scene" aria-hidden="true">
+    <div class="beam beam-l"></div>
+    <div class="beam beam-r"></div>
+    <span class="watermark display">KYS</span>
+    <div class="pitch"><i class="crease c1"></i><i class="crease c2"></i><i class="strip"></i></div>
+  </div>
+
+  <div class="wrap hero-grid">
+    <div class="copy">
+      <p class="badge"><i class="dot"></i> Season 2027 · Registrations opening soon</p>
+      <h1>
+        <span class="line"><span>Play.</span></span>
+        <span class="line"><span class="stroke">Compete.</span></span>
+        <span class="line"><span class="accent">Rise.</span></span>
+      </h1>
+      <p class="lead">The cricket club that runs itself online — register, get graded, build your team and follow every ball live.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#join" data-magnetic>
+          Join the season
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+        <a class="btn btn-ghost" href="#journey">See how it works</a>
+      </div>
+      <ul class="trust">
+        {trust.map((t) => (
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t}</li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div class="fan" data-tilt>
+        <PlayerCard grade="C" name="The Spinner" role="Bowler" class="card-c" />
+        <PlayerCard grade="B" name="The Opener" role="Batter" class="card-b" />
+        <PlayerCard grade="A" name="Your name here" role="All-rounder" class="card-a">
+          <svg class="stumps" viewBox="0 0 120 170">
+            <g class="bails"><rect x="16" y="6" width="42" height="7" rx="3" /><rect x="62" y="6" width="42" height="7" rx="3" /></g>
+            <rect x="18" y="16" width="12" height="150" rx="5" /><rect x="54" y="16" width="12" height="150" rx="5" /><rect x="90" y="16" width="12" height="150" rx="5" />
+          </svg>
+        </PlayerCard>
+        <svg class="ball" viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="leather" cx="35%" cy="30%" r="75%">
+              <stop offset="0" stop-color="#ff6a5f" /><stop offset=".55" stop-color="#c8102e" /><stop offset="1" stop-color="#4a0510" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="48" fill="url(#leather)" />
+          <path d="M30 6c14 24 14 64 0 88M70 6c-14 24-14 64 0 88" fill="none" stroke="#f6e7c8" stroke-width="2.5" stroke-dasharray="3 3.5" />
+          <path d="M34 6c14 24 14 64 0 88M66 6c-14 24-14 64 0 88" fill="none" stroke="#f6e7c8" stroke-opacity=".5" stroke-width="1.2" />
+          <ellipse cx="34" cy="28" rx="12" ry="7" fill="#fff" opacity=".18" transform="rotate(-30 34 28)" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <a href="#journey" class="cue" aria-label="Scroll to how it works"><span></span></a>
+</section>
+
+<style>
+  .hero { position: relative; isolation: isolate; overflow: clip; padding: 120px 0 5rem; min-height: min(100svh, 920px); display: grid; align-items: center; }
+
+  /* ── Scene ── */
+  .scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .beam { position: absolute; top: -10%; width: 60vw; height: 120%; opacity: .55;
+    background: linear-gradient(180deg, #e9ffd033, transparent 75%);
+    clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); transform-origin: 50% 0; }
+  .beam-l { left: -18vw; rotate: -24deg; animation: sway 9s ease-in-out infinite alternate; }
+  .beam-r { right: -18vw; rotate: 24deg; animation: sway 11s ease-in-out infinite alternate-reverse; }
+  @keyframes sway { to { transform: rotate(6deg); } }
+  .watermark { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font-size: 42vw; line-height: .8; color: transparent; -webkit-text-stroke: 1px #ffffff0c; white-space: nowrap; }
+  .pitch {
+    position: absolute; left: 50%; bottom: -8%; width: 170vw; height: 62%;
+    transform: translateX(-50%) perspective(700px) rotateX(64deg);
+    transform-origin: 50% 100%;
+    background:
+      repeating-linear-gradient(90deg, #c6ff000a 0 7vw, transparent 7vw 14vw),
+      linear-gradient(to top, #2d4a1255, transparent 85%);
+    -webkit-mask-image: linear-gradient(to top, #000 25%, transparent 90%);
+    mask-image: linear-gradient(to top, #000 25%, transparent 90%);
+  }
+  .strip { position: absolute; left: 50%; bottom: 0; width: 9vw; height: 100%; translate: -50% 0; background: linear-gradient(to top, #d9c08a30, #d9c08a08); }
+  .crease { position: absolute; left: 50%; translate: -50% 0; width: 18vw; height: 3px; background: #ffffff55; }
+  .c1 { bottom: 18%; } .c2 { bottom: 70%; width: 14vw; opacity: .6; }
+
+  /* ── Copy ── */
+  .hero-grid { display: grid; gap: 3rem; align-items: center; }
+  .badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 0 1.6rem; padding: .45rem 1rem .45rem .8rem; border: 1px solid #ffffff1f; border-radius: 999px; background: #ffffff08; backdrop-filter: blur(8px); font-size: .85rem; font-weight: 550; animation: fade .8s var(--ease) both; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #c6ff0088; animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 9px #c6ff0000; } }
+  h1 { font-size: clamp(4rem, 14vw, 8.6rem); line-height: .9; }
+  .line { display: block; overflow: hidden; padding-bottom: .04em; }
+  .line > span { display: block; animation: up 1s var(--ease) both; }
+  .line:nth-child(2) > span { animation-delay: .08s; }
+  .line:nth-child(3) > span { animation-delay: .16s; }
+  @keyframes up { from { transform: translateY(105%); } }
+  .stroke { color: transparent; -webkit-text-stroke: 2px var(--text); }
+  .accent { text-shadow: 0 0 60px #c6ff0055; }
+  .lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: #b4c0cc; max-width: 36ch; margin: 1.6rem 0 0; animation: fade .8s .3s var(--ease) both; }
+  .ctas { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; animation: fade .8s .4s var(--ease) both; }
+  .trust { list-style: none; padding: 0; margin: 2.2rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; font-size: .88rem; color: var(--muted); animation: fade .8s .5s var(--ease) both; }
+  .trust li { display: inline-flex; align-items: center; gap: .45rem; }
+  .trust svg { width: 16px; height: 16px; color: var(--accent); }
+  @keyframes fade { from { opacity: 0; transform: translateY(16px); } }
+
+  /* ── 3D card fan ── */
+  .stage { perspective: 1100px; display: grid; place-items: center; padding: 2rem 14% 1rem; }
+  .fan {
+    --rx: 0deg; --ry: 0deg;
+    position: relative; width: min(270px, 62vw); aspect-ratio: 3 / 4.2;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .3s var(--ease);
+    animation: float 7s ease-in-out infinite;
+  }
+  .fan:hover { animation-play-state: paused; }
+  @keyframes float { 50% { translate: 0 -14px; } }
+  .fan :global(.card-c) { transform: translate3d(-28%, 4%, -120px) rotate(-13deg); opacity: .8; animation: deal-c 1s .2s var(--ease) both; }
+  .fan :global(.card-b) { transform: translate3d(28%, 4%, -80px) rotate(11deg); opacity: .9; animation: deal-b 1s .3s var(--ease) both; }
+  .fan :global(.card-a) { transform: translateZ(0); animation: deal-a 1s var(--ease) both; }
+  @keyframes deal-c { from { transform: translate3d(0, 10%, -120px) rotate(0); opacity: 0; } }
+  @keyframes deal-b { from { transform: translate3d(0, 10%, -80px) rotate(0); opacity: 0; } }
+  @keyframes deal-a { from { transform: translate3d(0, 12%, -60px); opacity: 0; } }
+  .stumps { position: absolute; width: 40%; right: 12%; top: 18%; fill: #e9d3a3; transform: translateZ(25px); filter: drop-shadow(0 10px 18px #0009); }
+  .bails { transform-origin: 60px 10px; animation: bails 1s 1.1s var(--ease) both; }
+  @keyframes bails { 40% { transform: translate(14px, -34px) rotate(28deg); opacity: 1; } 100% { transform: translate(26px, -10px) rotate(70deg); opacity: 0; } }
+  .ball {
+    position: absolute; width: 32%; right: -12%; top: -10%;
+    transform: translateZ(110px);
+    filter: drop-shadow(0 20px 26px #000b);
+    animation: ball-in 1.1s .2s var(--ease) both, spin 10s 1.3s linear infinite;
+  }
+  @keyframes ball-in { from { translate: 220px -200px; scale: .25; } }
+  @keyframes spin { to { rotate: 360deg; } }
+
+  /* ── Scroll cue ── */
+  .cue { position: absolute; left: 50%; bottom: 1.6rem; translate: -50% 0; width: 26px; height: 42px; border: 2px solid #ffffff40; border-radius: 14px; display: none; }
+  .cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--accent); animation: wheel 1.8s ease-in-out infinite; }
+  @keyframes wheel { 60% { transform: translateY(12px); opacity: 0; } }
+
+  @media (min-width: 1024px) {
+    .hero-grid { grid-template-columns: 1.1fr 1fr; }
+    .fan { width: 300px; }
+    .cue { display: block; }
+  }
+</style>

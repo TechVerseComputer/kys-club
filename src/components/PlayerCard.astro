@@ -1,0 +1,52 @@
+---
+// Holographic player card. Foil follows --hx (set by the tilt script on the parent).
+interface Props { grade: 'A' | 'B' | 'C'; name: string; role: string; class?: string }
+const { grade, name, role, class: cls = '' } = Astro.props;
+const label = { A: 'Elite', B: 'Contender', C: 'Rising' }[grade];
+---
+<div class:list={['pc', cls]} style={`--c: var(--grade-${grade.toLowerCase()})`}>
+  <div class="pc-face">
+    <span class="pc-grade display">{grade}</span>
+    <span class="pc-tier">{label}</span>
+    <slot />
+    <div class="pc-info">
+      <p class="display pc-name">{name}</p>
+      <p class="pc-role">Group {grade} · {role}</p>
+      <dl class="pc-stats num">
+        <div><dt>SR</dt><dd>—</dd></div><div><dt>AVG</dt><dd>—</dd></div><div><dt>WKTS</dt><dd>—</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pc { position: absolute; width: 100%; aspect-ratio: 3 / 4.2; transform-style: preserve-3d; }
+  .pc-face {
+    position: absolute; inset: 0; border-radius: 22px; clip-path: var(--cut);
+    background:
+      repeating-linear-gradient(115deg, #ffffff06 0 14px, transparent 14px 28px),
+      radial-gradient(120% 70% at 80% 0%, color-mix(in srgb, var(--c) 28%, transparent), transparent 60%),
+      linear-gradient(165deg, #1d232c, #0f1318 70%);
+    border: 1.5px solid var(--c);
+    box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 60px color-mix(in srgb, var(--c) 12%, transparent);
+    transform-style: preserve-3d;
+  }
+  /* holographic foil */
+  .pc-face::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .55;
+    background: linear-gradient(115deg,
+      transparent 20%, #ffffff30 34%, transparent 42%,
+      color-mix(in srgb, var(--c) 35%, transparent) 55%, #3dd9ff22 62%, transparent 74%);
+    background-size: 250% 100%;
+    background-position: var(--hx, 50%) 0;
+    transition: background-position .3s var(--ease);
+  }
+  .pc-grade { position: absolute; top: .9rem; left: 1.1rem; font-size: 4.4rem; color: var(--c); transform: translateZ(40px); text-shadow: 0 6px 30px color-mix(in srgb, var(--c) 50%, transparent); }
+  .pc-tier { position: absolute; top: 1.4rem; right: 1.1rem; font-size: .66rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--c); border: 1px solid currentColor; border-radius: 999px; padding: .2rem .55rem; transform: translateZ(30px); }
+  .pc-info { position: absolute; inset: auto 1.1rem 1.1rem; transform: translateZ(50px); }
+  .pc-name { font-size: 1.6rem; margin: 0; }
+  .pc-role { margin: .1rem 0 .7rem; color: var(--c); font-weight: 650; font-size: .85rem; }
+  .pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid color-mix(in srgb, var(--c) 35%, transparent); padding-top: .6rem; }
+  .pc-stats dt { font-size: .66rem; color: var(--muted); letter-spacing: .12em; }
+  .pc-stats dd { margin: 0; font-family: var(--display); font-size: 1.25rem; }
+</style>

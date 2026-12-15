@@ -1,0 +1,41 @@
+---
+const links = [
+  { href: '#journey', label: 'How it works' },
+  { href: '#live', label: 'Live scoring' },
+  { href: '#groups', label: 'Groups' },
+  { href: '#faq', label: 'FAQ' },
+];
+---
+<header class="nav">
+  <nav class="wrap nav-in" aria-label="Main">
+    <a href="/" class="logo display">KYS<span>Club</span></a>
+    <ul class="links">
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+    <a href="#join" class="btn btn-primary nav-cta">Join the season</a>
+  </nav>
+</header>
+
+<style>
+  .nav { position: fixed; inset: 0 0 auto; z-index: 50; }
+  /* background fades in as you scroll (CSS scroll timeline, no JS) */
+  .nav::before {
+    content: ''; position: absolute; inset: 0;
+    background: #0b0f14d9; backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid #ffffff10;
+  }
+  @supports (animation-timeline: scroll()) {
+    .nav::before { animation: navbg linear both; animation-timeline: scroll(); animation-range: 0 140px; }
+  }
+  @keyframes navbg { from { opacity: 0; } }
+  .nav-in { position: relative; display: flex; align-items: center; gap: 2rem; height: 72px; }
+  .logo { font-size: 1.55rem; text-decoration: none; letter-spacing: .04em; margin-right: auto; }
+  .logo span { color: var(--accent); margin-left: .25rem; }
+  .links { display: none; list-style: none; gap: 2rem; margin: 0; padding: 0; }
+  .links a { text-decoration: none; color: var(--muted); font-weight: 550; font-size: .95rem; padding-block: .75rem; transition: color .2s; position: relative; }
+  .links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: .4rem; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
+  .links a:hover { color: var(--text); }
+  .links a:hover::after { transform: scaleX(1); }
+  .nav-cta { padding: .7rem 1.1rem; min-height: 44px; font-size: .92rem; }
+  @media (min-width: 900px) { .links { display: flex; } }
+</style>

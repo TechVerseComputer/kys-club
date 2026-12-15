@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "project": {
+    "name": "kys-club",
+    "productType": "sports club & tournament platform (cricket)",
+    "stack": [
+      "astro"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/styles/global.css"
+    ],
+    "components": [],
+    "assets": [],
+    "instructions": [
+      "docs/04-DESIGN.md"
+    ]
+  },
+  "design": {
+    "colorMode": "dark",
+    "colors": {
+      "bg": "#0b0f14",
+      "surface": "#131a22",
+      "line": "#22303d",
+      "text": "#f2f5f7",
+      "muted": "#8a9aa9",
+      "accent": "#c6ff00",
+      "live": "#ff4d2e",
+      "gradeA": "#ffc83d",
+      "gradeB": "#3dd9ff",
+      "gradeC": "#b39dff"
+    },
+    "typography": {
+      "display": "Anton (self-hosted, uppercase)",
+      "body": "system-ui stack"
+    },
+    "spacing": {},
+    "radius": {
+      "card": "14-22px with cut corner clip-path",
+      "pill": "999px"
+    },
+    "shadows": {},
+    "motion": {
+      "easing": "cubic-bezier(.2,.8,.2,1)",
+      "rules": "transform/opacity only; CSS scroll-driven; reduced-motion final states"
+    },
+    "density": "spacious"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "First load < 2 s on 4G (Lighthouse mobile >= 90)",
+      "No React/Three.js/GSAP on public pages",
+      "WCAG AA contrast, visible focus, 44px targets",
+      "prefers-reduced-motion respected; pause control on auto-moving content",
+      "Demo data clearly labelled"
+    ],
+    "avoid": [
+      "Heavy JS libraries",
+      "Emoji as icons",
+      "Video backgrounds",
+      "Fake stats presented as real"
+    ]
+  },
+  "decisions": [
+    {
+      "date": "2026-12-15",
+      "decision": "Floodlit Championship direction: cinematic dark hero with 3D pitch plane, floodlight beams, holographic player-card fan, bento journey with mini product UIs, 3D phone live-score showcase, grain texture, spotlight + magnetic hovers.",
+      "source": "user request: million dollar website (21st + ui-ux-pro-max)"
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "project.stack:astro",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-15T05:35:48.706Z"
+}

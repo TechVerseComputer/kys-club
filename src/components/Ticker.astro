@@ -1,0 +1,26 @@
+---
+const items = ['Registrations opening soon', 'T20', 'Box cricket', 'Ball-by-ball live', 'Group A · B · C', '₹0 gateway fees', 'Points table + NRR'];
+---
+<div class="ticker">
+  <div class="track display" aria-hidden="true">
+    {[0, 1].map(() => items.map((t) => <span>{t}<b>✦</b></span>))}
+  </div>
+  <p class="sr-only">{items.join(', ')}</p>
+  <button class="pause" type="button" aria-pressed="false" aria-label="Pause scrolling text" data-pause>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5h3v14H8zM13 5h3v14h-3z" /><path class="i-play" d="M8 5l11 7-11 7z" /></svg>
+  </button>
+</div>
+
+<style>
+  .ticker { position: relative; overflow: hidden; background: var(--accent); color: var(--bg); transform: rotate(-2deg) scale(1.04); padding-block: .8rem; box-shadow: 0 20px 60px -20px #c6ff0066; }
+  .track { display: flex; width: max-content; font-size: clamp(1.2rem, 2.4vw, 1.6rem); animation: marquee 32s linear infinite; }
+  .track span { white-space: nowrap; display: inline-flex; align-items: center; }
+  .track b { font-weight: 400; margin-inline: 1.6rem; font-size: .7em; }
+  :global(.paused) > .track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .pause { position: absolute; right: max(1rem, 3vw); top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--bg); color: var(--accent); display: grid; place-items: center; cursor: pointer; }
+  .pause svg { width: 16px; fill: currentColor; }
+  .i-play { display: none; }
+  .pause[aria-pressed='true'] .i-pause { display: none; }
+  .pause[aria-pressed='true'] .i-play { display: block; }
+</style>

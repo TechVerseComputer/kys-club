@@ -1,0 +1,42 @@
+---
+const faqs = [
+  { q: 'How do I pay fees?', a: 'By UPI. Scan the QR or tap “Pay with UPI app” — the amount and reference are filled in for you. Then enter the UTR (transaction ID) from your UPI app, and an admin confirms the payment. No gateway charges.' },
+  { q: 'How are Groups A, B and C decided?', a: 'Selectors rate every player 1–10 at trials. Your rating is 60% your best skill (batting, bowling or keeping), 20% fielding and 20% fitness. 7.5+ is Group A, 5.0–7.4 is Group B, below 5.0 is Group C. An admin confirms each group.' },
+  { q: 'Can I register a whole team?', a: 'Yes. A captain creates the team for a tournament, adds registered players and pays the entry fee. Once the payment is verified, the team is approved.' },
+  { q: 'Which formats do you run?', a: 'T20 by default. Each tournament sets its own overs and players per side, so shorter games and box cricket work too.' },
+  { q: 'How do I follow a match live?', a: 'Open the match page on any phone or laptop. The score updates ball by ball on its own — no refresh and no app needed.' },
+];
+---
+<section id="faq" class="wrap section faq">
+  <div class="section-head reveal">
+    <p class="eyebrow">FAQ</p>
+    <h2>Good<br /><span class="accent">questions.</span></h2>
+  </div>
+  <div class="list reveal">
+    {faqs.map((f) => (
+      <details>
+        <summary>{f.q}<i aria-hidden="true"></i></summary>
+        <p class="muted">{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq { display: grid; gap: 1rem; }
+  .list { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1.4rem 0; min-height: 44px; font-weight: 650; font-size: 1.1rem; transition: color .2s;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--accent); }
+  summary i { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); transition: transform .35s var(--ease), background .2s; }
+  summary i::before, summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; translate: -50% -50%; background: currentColor; }
+  summary i::after { rotate: 90deg; transition: rotate .35s var(--ease); }
+  details[open] summary i { transform: rotate(180deg); background: var(--accent); color: var(--bg); border-color: transparent; }
+  details[open] summary i::after { rotate: 0deg; }
+  details p { margin: 0 0 1.5rem; max-width: 62ch; }
+  @media (min-width: 900px) { .faq { grid-template-columns: 1fr 1.6fr; align-items: start; } }
+</style>

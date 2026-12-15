@@ -1,0 +1,48 @@
+---
+const paths = [
+  { t: 'Players', d: 'Create your profile, pay the registration fee and get graded at trials.' },
+  { t: 'Captains', d: 'Register your team, add your squad and pay the entry fee online.' },
+  { t: 'Selectors & scorers', d: 'Rate players at trials and run live scoring from your phone.' },
+];
+---
+<section id="join" class="join">
+  <div class="wrap">
+    <div class="panel reveal">
+      <p class="eyebrow">Season 2027</p>
+      <h2 class="big">Your season<br /><span class="stroke">starts</span> <span class="accent">here.</span></h2>
+      <p class="lead">Registrations open soon. Here's what you'll be able to do on day one.</p>
+      <div class="paths">
+        {paths.map((p, i) => (
+          <div class="path"><span class="display n">0{i + 1}</span><h3>{p.t}</h3><p>{p.d}</p></div>
+        ))}
+      </div>
+      <a href="#journey" class="btn btn-dark" data-magnetic>See how it works</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .join { padding-block: clamp(5rem, 12vw, 9rem) 0; }
+  .panel {
+    position: relative; overflow: hidden; border-radius: 32px; padding: clamp(2rem, 6vw, 4.5rem);
+    background:
+      repeating-linear-gradient(115deg, #0000000d 0 18px, transparent 18px 36px),
+      radial-gradient(80% 120% at 100% 0%, #e8ff8a, transparent 60%),
+      var(--accent);
+    color: var(--bg);
+  }
+  .panel .eyebrow { color: var(--bg); }
+  .big { font-size: clamp(3rem, 10vw, 7rem); line-height: .9; }
+  .stroke { color: transparent; -webkit-text-stroke: 2px var(--bg); }
+  .panel .accent { color: var(--bg); text-shadow: none; }
+  .lead { font-size: 1.15rem; font-weight: 550; max-width: 40ch; margin: 1.4rem 0 2.4rem; }
+  .paths { display: grid; gap: 1rem; margin-bottom: 2.4rem; }
+  .path { padding: 1.3rem; border-radius: 18px; background: #0b0f140f; border: 1px solid #0b0f1426; }
+  .path h3 { margin: .3rem 0 .3rem; }
+  .path p { margin: 0; font-size: .95rem; }
+  .n { font-size: 1.1rem; opacity: .6; }
+  .btn-dark { background: var(--bg); color: var(--text); border-color: transparent; }
+  .btn-dark:hover { box-shadow: 0 16px 40px -12px #0b0f14aa; }
+  .btn-dark:focus-visible { outline-color: var(--bg); }
+  @media (min-width: 860px) { .paths { grid-template-columns: repeat(3, 1fr); } }
+</style>

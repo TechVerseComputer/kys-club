@@ -1,0 +1,100 @@
+---
+const balls = ['1', '4', '•', 'W', '6', 'Wd'];
+const batters = [
+  { n: 'Opener', r: 58, b: 34, s: true },
+  { n: 'No. 7', r: 12, b: 8, s: false },
+];
+const points = [
+  'Ball-by-ball scoring from one phone',
+  'Batting & bowling scorecards',
+  'Required run rate and target, live',
+  'Most runs / most wickets leaderboards',
+];
+---
+<section id="live" class="wrap section live">
+  <div class="copy reveal">
+    <p class="eyebrow">Live scoring</p>
+    <h2>Every ball.<br /><span class="accent">Live.</span></h2>
+    <p class="muted lead">The scorer taps once per ball. Everyone else sees it on their phone in about a second — no refresh, no app to install.</p>
+    <ul class="points">
+      {points.map((p) => (
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{p}</li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="phone-stage">
+    <div class="phone" role="img" aria-label="Example live scoreboard on a phone: Tigers 142 for 6 in 18.2 overs, need 19 off 10 balls">
+      <div class="screen" aria-hidden="true" data-play>
+        <div class="notch"></div>
+        <div class="head"><span class="live-badge">Live</span><span class="muted">Demo · League R1</span></div>
+        <div class="row dim"><span class="display">Lions</span><span class="display num">160/7 <small>(20)</small></span></div>
+        <div class="row"><span class="display">Tigers</span><span class="display num">142/6 <small>(18.2)</small></span></div>
+        <p class="need">Need <b>19</b> off <b>10</b> · RRR <b class="num">11.40</b></p>
+        <p class="label">This over</p>
+        <ol class="over">
+          {balls.map((b, i) => <li class={`chip chip-${b === '•' ? 'dot' : b}`} style={`--i:${i}`}>{b}</li>)}
+        </ol>
+        <table class="bat num">
+          <thead><tr><th>Batter</th><th>R</th><th>B</th><th>SR</th></tr></thead>
+          <tbody>{batters.map((x) => <tr><td>{x.n}{x.s && <i>*</i>}</td><td>{x.r}</td><td>{x.b}</td><td>{(100 * x.r / x.b).toFixed(1)}</td></tr>)}</tbody>
+        </table>
+        <span class="splash display">Six!</span>
+      </div>
+    </div>
+    <div class="glow" aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+  .live { display: grid; gap: 3rem; align-items: center; }
+  .lead { font-size: 1.1rem; max-width: 40ch; }
+  .points { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: .8rem; }
+  .points li { display: flex; gap: .7rem; align-items: center; font-weight: 550; }
+  .points svg { width: 20px; height: 20px; flex: none; color: var(--bg); background: var(--accent); border-radius: 50%; padding: 3px; }
+
+  .phone-stage { position: relative; perspective: 1400px; display: grid; place-items: center; padding-block: 1rem; }
+  .glow { position: absolute; inset: 15% 10%; z-index: -1; background: radial-gradient(closest-side, #ff4d2e40, transparent); filter: blur(10px); }
+  .phone {
+    width: min(320px, 86vw); padding: 12px; border-radius: 46px;
+    background: linear-gradient(145deg, #2a333d, #0d1116);
+    box-shadow: 0 0 0 1.5px #3a4552, 0 60px 120px -40px #000, inset 0 0 0 2px #0006;
+    transform: rotateY(-14deg) rotateX(6deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .phone { animation: phone linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+    }
+  }
+  @keyframes phone { from { transform: rotateY(-38deg) rotateX(18deg) translateY(80px) scale(.9); } }
+  .screen { position: relative; overflow: hidden; border-radius: 36px; background: #0b0f14; padding: 2.6rem 1.2rem 1.4rem; min-height: 560px; }
+  .notch { position: absolute; top: 10px; left: 50%; translate: -50% 0; width: 92px; height: 24px; border-radius: 20px; background: #000; }
+  .head { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; margin: .6rem 0 1.1rem; }
+  .live-badge { background: var(--accent-2); color: var(--bg); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: .68rem; padding: .25rem .55rem; border-radius: 6px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 18px #ff4d2e99; } }
+  .row { display: flex; justify-content: space-between; font-size: 1.9rem; padding-block: .15rem; }
+  .row.dim { color: var(--muted); }
+  .row small { font-size: .5em; color: var(--muted); }
+  .need { margin: .7rem 0 1.4rem; color: var(--muted); font-size: .9rem; }
+  .need b { color: var(--accent); }
+  .label { margin: 0 0 .6rem; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .over { list-style: none; padding: 0; margin: 0 0 1.4rem; display: flex; gap: .4rem; }
+  .chip { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .9rem; background: #ffffff0d; border: 1px solid var(--line); }
+  .chip-4, .chip-6 { background: var(--accent); color: var(--bg); border-color: transparent; }
+  .chip-6 { box-shadow: 0 0 22px #c6ff0088; }
+  .chip-W { background: var(--accent-2); color: var(--bg); border-color: transparent; }
+  .chip-Wd { background: transparent; border: 2px dashed var(--muted); font-size: .72rem; }
+  :global(.js) .chip { opacity: 0; }
+  .screen:global(.play) .chip { opacity: 1; animation: pop .5s var(--ease) both; animation-delay: calc(var(--i) * .3s); }
+  @keyframes pop { from { opacity: 0; transform: scale(.3) translateY(10px); } }
+  .bat { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .bat th { text-align: left; color: var(--muted); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; padding-bottom: .4rem; }
+  .bat td { padding: .45rem 0; border-top: 1px solid var(--line); }
+  .bat th:not(:first-child), .bat td:not(:first-child) { text-align: right; }
+  .bat i { color: var(--accent); font-style: normal; }
+  .splash { position: absolute; left: 50%; top: 44%; translate: -50% -50%; font-size: 5rem; color: var(--accent); text-shadow: 0 0 40px #c6ff00aa; opacity: 0; pointer-events: none; }
+  .screen:global(.play) .splash { animation: splash 1.1s 1.6s var(--ease) both; }
+  @keyframes splash { 0% { opacity: 0; scale: .4; rotate: -8deg; } 35% { opacity: 1; scale: 1.1; rotate: -4deg; } 100% { opacity: 0; scale: 1.5; rotate: 0deg; } }
+
+  @media (min-width: 1024px) { .live { grid-template-columns: 1fr 1fr; } }
+</style>
