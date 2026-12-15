@@ -65,7 +65,10 @@ create table tournaments (
   venue            text,
   starts_on        date not null,
   ends_on          date not null check (ends_on >= starts_on),
-  reg_closes_at    timestamptz not null,
+  reg_closes_at    timestamptz not null,                      -- last moment to register (create a team / choose player)
+  pay_closes_at    timestamptz,                               -- last moment to submit a payment (UTR); null = no limit
+  selection_at     timestamptz,                               -- captains' rating meeting + lucky draw
+  selection_venue  text check (length(selection_venue) <= 120),
   overs            int not null default 20 check (overs between 1 and 50),
   players_per_side int not null default 11 check (players_per_side between 2 and 11),  -- all out = this − 1 wickets
   entry_fee        numeric(10,2) not null default 999 check (entry_fee >= 0),  -- captain pays per team, non-refundable
@@ -125,7 +128,8 @@ language plpgsql security definer set search_path = public as $$
 declare t tournaments; g text;
 begin
   select * into t from tournaments where id = new.tournament_id;
-  if now() > t.reg_closes_at then raise exception 'Registration is closed'; end if;
+  -- the lucky draw happens after registration closes, so admins aren't held to the deadline
+  if now() > t.reg_closes_at and not has_role('admin') then raise exception 'Registration is closed'; end if;
   if (select count(*) from team_players where team_id = new.team_id) >= t.max_squad then
     raise exception 'Squad is full (max %)', t.max_squad;
   end if;
@@ -220,11 +224,24 @@ create unique index payments_one_team on payments (team_id)
 create unique index payments_one_reg on payments (payer_id)
   where purpose = 'player_registration' and status <> 'rejected';
 
+-- The season in progress (one at a time): newest tournament that isn't a draft.
+create function current_season() returns tournaments
+language sql stable security definer set search_path = public as $$
+  select * from tournaments where status <> 'draft' order by starts_on desc, id desc limit 1
+$$;
+
 create function set_payment_amount() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare s tournaments := current_season();
 begin
   if not profile_complete(new.payer_id) then
     raise exception 'Complete your profile (name, contact, photo, flat no., T-shirt size) and accept the T&C first';
+  end if;
+  if new.purpose = 'player_registration' and now() > s.reg_closes_at then
+    raise exception 'Registration closed on %', to_char(s.reg_closes_at at time zone 'Asia/Kolkata', 'DD Mon');
+  end if;
+  if now() > s.pay_closes_at then
+    raise exception 'The payment deadline (%) has passed', to_char(s.pay_closes_at at time zone 'Asia/Kolkata', 'DD Mon');
   end if;
   if new.purpose = 'team_entry' then
     select tr.entry_fee into new.amount
@@ -241,6 +258,18 @@ begin
   return new;
 end $$;
 create trigger payments_amount before insert on payments for each row execute function set_payment_amount();
+
+-- UTRs can be submitted until the payment deadline (admin can extend it).
+create function check_pay_deadline() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare s tournaments := current_season();
+begin
+  if new.utr is distinct from old.utr and now() > s.pay_closes_at then
+    raise exception 'The payment deadline (%) has passed', to_char(s.pay_closes_at at time zone 'Asia/Kolkata', 'DD Mon');
+  end if;
+  return new;
+end $$;
+create trigger payments_deadline before update on payments for each row execute function check_pay_deadline();
 
 create function verify_payment(p_id bigint, p_ok boolean, p_note text default null) returns void
 language plpgsql security definer set search_path = public as $$

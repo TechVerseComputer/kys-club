@@ -5,7 +5,11 @@ export const SEASON = {
   startLabel: '26 Jan 2027',
   startDay: 'Tuesday · Republic Day',
   format: 'One-day tournament', // all matches on 26 Jan
-  teams: '3–4 teams',
+  teams: '3 teams',
+  // Defaults shown on the public pages. The live values are in the admin dashboard → Settings.
+  regBy: '5 Jan',
+  payBy: '10 Jan',
+  selection: 'Sun 24 Jan, 7 PM',
   squad: '7–8 players each',
   captainFee: 999, // per team, paid by the captain, non-refundable
   playerFee: 299, // per player, includes T-shirt, non-refundable

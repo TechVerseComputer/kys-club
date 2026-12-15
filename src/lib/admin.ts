@@ -23,3 +23,10 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
   };
   return '﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n');
 }
+
+/** ISO time → value for <input type="datetime-local">, always in India time (IST). */
+export const toIstInput = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }).slice(0, 16).replace(' ', 'T') : '';
+
+/** <input type="datetime-local"> value (IST) → ISO string, or null when empty. */
+export const fromIstInput = (v: string) => (v ? new Date(`${v}:00+05:30`).toISOString() : null);

@@ -71,6 +71,15 @@ await expectErr(`select verify_payment((select id from payments where purpose='t
 await db.exec(`insert into teams(tournament_id,name) values (1,'Lions'); select set_team_status(2,'approved');
   insert into team_players values (2,1,'${A}'),(2,1,'${Q1}'),(2,1,'${Q2}');`);
 await expectErr(`insert into teams(tournament_id,name) values (1,'Bears')`, 'full');
+// deadlines: registration (new player payments) and payment (UTR) — admin can move them
+await as(A); await db.exec(`update tournaments set reg_closes_at = now() - interval '1 hour' where id=1`);
+await as(Q1); await db.exec(`update profiles set full_name='Late', phone='+919876500001', photo_url='x', flat_no='C-1', tshirt_size='S', terms_accepted_at=now() where id='${Q1}'`);
+await expectErr(`insert into payments(purpose,amount) values ('player_registration',1)`, 'Registration closed');
+await as(A); await db.exec(`update tournaments set reg_closes_at = now() + interval '1 day', pay_closes_at = now() + interval '1 day' where id=1`);
+await as(Q1); await db.exec(`insert into payments(purpose,amount) values ('player_registration',1)`);
+await as(A); await db.exec(`update tournaments set pay_closes_at = now() - interval '1 hour' where id=1`);
+await as(Q1); await expectErr(`update payments set utr='LATE123456' where payer_id='${Q1}'`, 'payment deadline');
+await as(A); await db.exec(`update tournaments set pay_closes_at = null where id=1; delete from payments where payer_id='${Q1}'`);
 await db.exec(`update tournaments set max_teams=10 where id=1`);
 await as(C); await expectErr(`insert into teams(tournament_id,name) values (1,'Second')`, 'already have a team');
 await as(P1); await expectErr(`insert into teams(tournament_id,name) values (1,'Sneaky')`, 'already registered as a player');

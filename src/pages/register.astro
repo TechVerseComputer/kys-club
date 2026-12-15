@@ -98,6 +98,7 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
     <form class="panel" data-view="choose" id="choose-form" novalidate hidden>
       <h2>How are you joining?</h2>
       <p class="muted">Pick one. A player can't also be a captain.</p>
+      <p class="note" data-deadlines hidden></p>
       <fieldset class="choices">
         <legend class="sr-only">Join as</legend>
         <label class="choice">
@@ -128,6 +129,7 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
       <h2>Pay ₹<span data-amount>{SEASON.playerFee}</span></h2>
       <p class="muted"><span data-pay-for></span> Non-refundable · <a href="/terms">T&amp;C</a></p>
       <p class="note warn" id="rejected" hidden></p>
+      <p class="note" data-deadlines hidden></p>
       <div class="pay-grid">
         <div class="qr" id="qr" role="img" aria-label="UPI QR code for this payment"></div>
         <div>
@@ -157,6 +159,7 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
       <h2>Payment submitted</h2>
       <p class="muted">UTR <b data-utr></b> is with the organisers. You're confirmed once they verify the payment and your flat number — usually within a day.</p>
       <button type="button" class="link" id="edit-utr">Entered the wrong UTR?</button>
+      <p class="note" data-selection hidden></p>
     </section>
 
     <!-- Blocked (payments not set up / captain) -->
@@ -173,6 +176,7 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
         <p class="done-meta"><span data-role-line>Registered</span> · {SEASON.name} · T-shirt <b data-size></b></p>
       </div>
       <h2>You're in! <span class="accent">See you on {SEASON.startLabel}.</span></h2>
+      <p class="note" data-selection hidden></p>
       <p class="muted" data-done-next>Your team is decided by the lucky draw. Fixtures will show up here soon.</p>
     </section>
 

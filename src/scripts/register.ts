@@ -3,7 +3,7 @@
 import qrcode from 'qrcode-generator';
 import { sb } from '../lib/supabase';
 import { compressPhoto } from '../lib/photo';
-import { normalizePhone, normalizeUtr, payRef, profileComplete, upiLink } from '../lib/register';
+import { istWhen, normalizePhone, normalizeUtr, payRef, profileComplete, upiLink } from '../lib/register';
 
 type Row = Record<string, any>;
 const STEP = { loading: 0, signin: 0, profile: 1, choose: 2, pay: 2, wait: 2, blocked: 2, done: 3 } as const;
@@ -20,7 +20,7 @@ if (new URLSearchParams(location.search).get('as') === 'captain') sessionStorage
 let uid = '';
 let profile: Row = {};
 let settings: Row = {};
-let tournament: Row | null = null; // the open season, needed to create a team
+let tournament: Row | null = null; // the current season: deadlines, selection day, needed to create a team
 let team: Row | null = null;       // set when this user is a captain
 let payment: Row | null = null;
 let newPhoto: Blob | null = null;
@@ -72,7 +72,7 @@ async function route() {
   const [p, s, t, tm] = await Promise.all([
     sb.from('profiles').select('*').eq('id', uid).single(),
     sb.from('club_settings').select('club_name, upi_vpa').single(),
-    sb.from('tournaments').select('id, name').eq('status', 'open').order('starts_on').limit(1).maybeSingle(),
+    sb.from('tournaments').select('id, name, status, reg_closes_at, pay_closes_at, selection_at, selection_venue').neq('status', 'draft').order('starts_on', { ascending: false }).limit(1).maybeSingle(),
     sb.from('teams').select('*').eq('captain_id', uid).neq('status', 'rejected').order('id', { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (p.error || !p.data) { say('Could not load your profile. Please refresh the page.'); return show('signin'); }
@@ -81,6 +81,7 @@ async function route() {
   tournament = t.data;
   team = tm.data;
   setText('[data-email]', profile.email);
+  showSeasonNotes();
 
   if (profile.reg_paid) return showDone();
   if (!profileComplete(profile)) return showProfile();
@@ -90,9 +91,29 @@ async function route() {
   const open = pays?.find((x) => x.status !== 'rejected') ?? null;
   const rejected = pays?.find((x) => x.status === 'rejected');
   if (open?.utr) return showWait(open);
-  if (!team && !open && !rejected) return showChoose();
+  if (!team && !open && !rejected) {
+    if (!tournament || tournament.status !== 'open' || closed(tournament.reg_closes_at)) {
+      return blocked('Registration is closed', 'Registration for this season has closed. Please contact the organisers.');
+    }
+    return showChoose();
+  }
+  if (!open?.utr && closed(tournament?.pay_closes_at)) {
+    return blocked('Payment deadline has passed', 'Please contact the organisers if you still want to join, they can extend the deadline.');
+  }
   return showPay(open, rejected);
 }
+
+// Deadlines (choose + pay screens) and the selection meeting (waiting + done screens), from the admin's settings.
+function showSeasonNotes() {
+  const t = tournament;
+  const dl = t ? [`Register by ${istWhen(t.reg_closes_at)}`, t.pay_closes_at && `pay by ${istWhen(t.pay_closes_at)}`].filter(Boolean).join(' · ') : '';
+  document.querySelectorAll<HTMLElement>('[data-deadlines]').forEach((el) => { el.hidden = !dl; el.textContent = dl; });
+  const sel = t?.selection_at
+    ? `Player selection (captains' rating + lucky draw): ${istWhen(t.selection_at)} · Venue: ${t.selection_venue || 'to be announced'}`
+    : '';
+  document.querySelectorAll<HTMLElement>('[data-selection]').forEach((el) => { el.hidden = !sel; el.textContent = sel; });
+}
+const closed = (iso?: string | null) => !!iso && Date.now() > Date.parse(iso);
 
 // ── 1 · Sign in ──
 $('#google').addEventListener('click', async () => {

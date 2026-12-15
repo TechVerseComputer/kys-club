@@ -24,3 +24,7 @@ export function upiLink(vpa: string, name: string, amount: number, note: string)
 /** A profile can pay once every required field and the T&C are in (mirrors profile_complete() in SQL). */
 export const profileComplete = (p: Record<string, unknown>) =>
   ['full_name', 'phone', 'photo_url', 'flat_no', 'tshirt_size', 'terms_accepted_at'].every((k) => !!p[k]);
+
+/** A moment shown in India time, e.g. "Sun, 24 Jan, 7:00 pm". */
+export const istWhen = (iso: string) =>
+  new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

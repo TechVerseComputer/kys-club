@@ -1,7 +1,7 @@
 // Admin dashboard: verify UPI payments, see players and teams. Access is enforced by RLS + verify_payment() (admins only).
 import { sb } from '../lib/supabase';
-import { payRef } from '../lib/register';
-import { playerStatus, toCsv } from '../lib/admin';
+import { istWhen, payRef } from '../lib/register';
+import { fromIstInput, playerStatus, toCsv, toIstInput } from '../lib/admin';
 
 type Row = Record<string, any>;
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -11,6 +11,7 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'nume
 let profiles: Row[] = [];
 let payments: Row[] = [];
 let teams: Row[] = [];
+let season: Row | null = null; // current tournament (Season 2)
 const byId = (id: string) => profiles.find((p) => p.id === id) ?? {};
 
 function show(view: 'loading' | 'signin' | 'denied' | 'main') {
@@ -36,17 +37,20 @@ async function start() {
 
 async function load() {
   say(null);
-  const [p, pay, t] = await Promise.all([
+  const [p, pay, t, tr] = await Promise.all([
     sb.from('profiles').select('*').order('created_at'),
     sb.from('payments').select('*').order('id', { ascending: false }),
     sb.from('teams').select('*').order('created_at'),
+    sb.from('tournaments').select('*').neq('status', 'draft').order('starts_on', { ascending: false }).limit(1).maybeSingle(),
   ]);
-  const err = p.error ?? pay.error ?? t.error;
+  const err = p.error ?? pay.error ?? t.error ?? tr.error;
   if (err) return say(`Could not load data: ${err.message}`);
   profiles = p.data!;
   payments = pay.data!;
   teams = t.data!;
+  season = tr.data;
   render();
+  fillSettings();
 }
 
 function render() {
@@ -166,6 +170,42 @@ $('#csv').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 $('#refresh').addEventListener('click', load);
+
+// ── Settings: team limit, deadlines, selection day (all in India time) ──
+const input = (k: string) => $<HTMLInputElement>(`#s-${k}`);
+function fillSettings() {
+  if (!season) return;
+  input('max_teams').value = season.max_teams;
+  ['reg_closes_at', 'pay_closes_at', 'selection_at'].forEach((k) => (input(k).value = toIstInput(season![k])));
+  input('selection_venue').value = season.selection_venue ?? '';
+}
+$<HTMLFormElement>('#settings').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!season) return say('No tournament found. Run docs/migrations/003-captain-signup.sql first.');
+  const max = Number(input('max_teams').value);
+  const approvedOrPending = teams.filter((t) => t.status !== 'rejected').length;
+  if (!(max >= 2)) return say('Maximum teams must be at least 2.');
+  if (max < approvedOrPending) return say(`There are already ${approvedOrPending} teams, so the maximum can't be lower than that.`);
+  if (!input('reg_closes_at').value) return say('Set when registration closes.');
+  const row: Row = { max_teams: max, selection_venue: input('selection_venue').value.trim() || null };
+  ['reg_closes_at', 'pay_closes_at', 'selection_at'].forEach((k) => (row[k] = fromIstInput(input(k).value)));
+  const btn = $<HTMLButtonElement>('#s-save');
+  btn.disabled = true;
+  const { data, error } = await sb.from('tournaments').update(row).eq('id', season.id).select().single();
+  btn.disabled = false;
+  if (error) return say(error.message);
+  say(null);
+  season = data;
+  $('#s-msg').textContent = 'Saved.';
+  setTimeout(() => ($('#s-msg').textContent = ''), 3000);
+});
+// Ready-made announcement for the society WhatsApp group.
+$('#s-copy').addEventListener('click', async () => {
+  if (!season?.selection_at) return say('Set the player selection date and time first.');
+  const msg = `KYS Club ${season.name}: player selection (captains' rating + lucky draw) on ${istWhen(season.selection_at)}${season.selection_venue ? ` at ${season.selection_venue}` : ' (venue to be announced)'}. All registered players and captains, please be there.`;
+  await navigator.clipboard.writeText(msg);
+  $('#s-msg').textContent = 'Message copied.';
+});
 $('#google').addEventListener('click', () =>
   sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/admin/`, queryParams: { prompt: 'select_account' } } }));
 $('[data-signout]').addEventListener('click', async () => { await sb.auth.signOut(); show('signin'); $('[data-signout]').hidden = true; });
