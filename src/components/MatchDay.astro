@@ -1,11 +1,10 @@
 ---
 import { langOf, t } from '../i18n';
-import { roundRobin } from '../lib/admin';
 const T = t(langOf(Astro.currentLocale)).matchday;
-// Same plan the admin "Create league fixtures" button uses: 8 AM, 75 min apart, final 90 min after the last league start.
+// Same plan the admin "Create fixtures" button uses: Group A at 8 AM, Group B 75 min later, final 90 min after that.
 const clock = (min: number) => new Date(Date.UTC(2000, 0, 1, 8, min)).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
-const league = roundRobin(['1', '2', '3', '4']).map(([a, b], i) => [a, b, clock(i * 75)]);
-const finalAt = clock((league.length - 1) * 75 + 90);
+const groups = [[T.groupA, '1', '2', clock(0)], [T.groupB, '3', '4', clock(75)]];
+const finalAt = clock(75 + 90);
 ---
 <section id="matchday" class="wrap section">
   <div class="section-head reveal">
@@ -17,11 +16,11 @@ const finalAt = clock((league.length - 1) * 75 + 90);
   <ol class="flow reveal">
     <li class="stage">
       <h3>{T.league}</h3>
-      {league.map(([a, b, time], i) => (
+      {groups.map(([g, a, b, time]) => (
         <div class="m">
           <span class="time num">{time}</span>
           <span class="vs"><b class={`t t${a}`}>{T.team} {a}</b><small>v</small><b class={`t t${b}`}>{T.team} {b}</b></span>
-          <span class="no num">M{i + 1}</span>
+          <span class="no">{g}</span>
         </div>
       ))}
     </li>

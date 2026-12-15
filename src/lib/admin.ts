@@ -62,8 +62,8 @@ export function flowStages(x: {
     ['pay', 'Payments', x.toVerify ? `${x.toVerify} to verify` : 'All checked', past(x.payCloses ?? x.regCloses) && !x.toVerify],
     ['select', 'Player selection', x.selectionAt ? `Rating + lucky draw${x.venue ? ` · ${x.venue}` : ''}` : 'Date not set', past(x.selectionAt)],
     ['squads', 'Squads', `${x.placed} players placed`, x.squadsReady],
-    ['league', 'League matches', x.league.total ? `${x.league.done} of ${x.league.total} played` : 'Fixtures not created', !!x.league.total && x.league.done === x.league.total],
-    ['final', 'Final', x.final.exists ? (x.final.result ?? 'Top 2 teams') : 'Top 2 of the league', x.final.done],
+    ['league', 'Group stage', x.league.total ? `${x.league.done} of ${x.league.total} played` : 'Fixtures not created', !!x.league.total && x.league.done === x.league.total],
+    ['final', 'Final', x.final.exists ? (x.final.result ?? 'Group winners') : 'Group winners', x.final.done],
     ['champion', 'Champion', x.champion ?? 'To be decided', !!x.champion],
   ];
   const firstOpen = raw.findIndex((r) => !r[3]);

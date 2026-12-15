@@ -23,6 +23,15 @@ export const isLegal = (b: Ball) => b.extra_type === null || b.extra_type === 'b
 export const isOut = (b: Ball) => !!b.wicket_type && b.wicket_type !== 'retired_hurt';
 export const total = (b: Ball) => b.runs_bat + b.extras;
 /** Legal balls → "3.4" overs. */
+/** Who goes through (or wins the final): the winner; if tied or washed out, the side that lost fewer wickets;
+ *  still level → null, decided by a coin toss. Null too while the match isn't finished. */
+export function goesThrough(m: { status: string; winner: number | null; team_a: number; team_b: number; wkts_a: number; wkts_b: number }) {
+  if (m.status !== 'completed' && m.status !== 'abandoned') return null;
+  if (m.winner) return m.winner;
+  return m.wkts_a === m.wkts_b ? null : m.wkts_a < m.wkts_b ? m.team_a : m.team_b;
+}
+export const isGroup = (round: string | null) => /^\s*group\b/i.test(round ?? '');
+
 export const overs = (balls: number) => `${Math.floor(balls / 6)}.${balls % 6}`;
 /** Runs the batters actually ran (decides who is on strike next). */
 export const ranRuns = (b: Ball) =>

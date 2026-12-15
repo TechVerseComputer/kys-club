@@ -1,7 +1,7 @@
 // Past seasons: champion, final, points table, results, top players and squads.
 // Public data only, so the same view works on /history/ (everyone) and in the admin History tab.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { overs } from './score';
+import { goesThrough, overs } from './score';
 
 type Row = Record<string, any>;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -32,8 +32,7 @@ export async function loadHistory(sb: SupabaseClient): Promise<string> {
   return tr.data.map((s) => {
     const ms = mm.data!.filter((m) => m.tournament_id === s.id);
     const fin = ms.find(isFinal);
-    // a tied or abandoned final goes to the league topper (team_a of the final)
-    const champ = fin && (fin.status === 'completed' || fin.status === 'abandoned') ? fin.winner ?? fin.team_a : null;
+    const champ = fin ? goesThrough(fin) : null; // tie: fewer wickets lost, still level = coin toss (not stored)
     const table = st.data!.filter((r) => r.tournament_id === s.id)
       .sort((a, b) => b.pts - a.pts || Number(b.nrr ?? -99) - Number(a.nrr ?? -99));
     const bat = bs.data!.filter((r) => r.tournament_id === s.id).slice(0, 3);

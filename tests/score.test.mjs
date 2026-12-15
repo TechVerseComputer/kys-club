@@ -1,6 +1,6 @@
 // Unit tests for src/lib/score.ts and the fixture / flow-chart helpers. Run: node tests/score.test.mjs
 import assert from 'node:assert/strict';
-import { ballArgs, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, oversByBowler, summary, allowedWickets } from '../src/lib/score.ts';
+import { ballArgs, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, oversByBowler, summary, allowedWickets, goesThrough, isGroup } from '../src/lib/score.ts';
 import { roundRobin, flowStages } from '../src/lib/admin.ts';
 
 let id = 0;
@@ -83,4 +83,12 @@ const fs = flowStages(base);
 assert.deepEqual(fs.map((x) => x.state), ['done', 'done', 'now', 'next', 'next', 'next', 'next']);
 assert.equal(flowStages({ ...base, toVerify: 2 })[1].state, 'now', 'payments not done while some wait');
 assert.equal(flowStages({ ...base, now: Date.parse('2027-01-27'), squadsReady: true, league: { total: 3, done: 3 }, final: { exists: true, done: true, result: 'Tigers won' }, champion: 'Tigers' }).at(-1).state, 'done');
+// group / final tie rule: winner, else fewer wickets lost, else coin toss (null)
+const gm = { status: 'completed', winner: null, team_a: 1, team_b: 2, wkts_a: 3, wkts_b: 5 };
+assert.equal(goesThrough({ ...gm, winner: 2 }), 2);
+assert.equal(goesThrough(gm), 1, 'tie: fewer wickets lost goes through');
+assert.equal(goesThrough({ ...gm, wkts_a: 4, wkts_b: 4 }), null, 'still level: coin toss');
+assert.equal(goesThrough({ ...gm, status: 'abandoned', wkts_a: 0, wkts_b: 0 }), null);
+assert.equal(goesThrough({ ...gm, status: 'live' }), null, 'not finished');
+assert.ok(isGroup('Group A') && !isGroup('Final') && !isGroup(null));
 console.log('score + fixtures OK');

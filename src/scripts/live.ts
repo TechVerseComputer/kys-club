@@ -2,7 +2,7 @@
 // Updates itself: Supabase Realtime pings on every ball (the matches row changes), plus a 30 s refresh as a fallback.
 import { sb } from '../lib/supabase';
 import {
-  type Ball, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, runRate, summary, thisOver,
+  type Ball, goesThrough, isGroup, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, runRate, summary, thisOver,
 } from '../lib/score';
 
 type Row = Record<string, any>;
@@ -68,18 +68,18 @@ async function loadHome() {
   show('home');
 }
 
-// League → Final → Champion. A tied or abandoned final goes to the league topper (team_a of the final).
+// Group stage → Final → Champion. Ties: fewer wickets lost, then coin toss (goesThrough).
 function renderRoad(ms: Row[]) {
   if (!ms.length) return;
   const isFinal = (m: Row) => /^\s*final\s*$/i.test(m.round ?? ''); // not semi/quarter-finals
   const league = ms.filter((m) => /^\s*(league|group)/i.test(m.round ?? 'league')), fin = ms.find(isFinal);
   const done = league.filter((m) => m.status === 'completed' || m.status === 'abandoned').length;
   const over = fin && (fin.status === 'completed' || fin.status === 'abandoned');
-  const champ = over ? teamNames.get(fin.winner ?? fin.team_a) : null;
+  const champ = over ? (goesThrough(fin) ? teamNames.get(goesThrough(fin)!) : 'Coin toss') : null;
   const step = (label: string, value: string, cls: string) => `<li class="${cls}"><small>${label}</small><b>${esc(value)}</b></li>`;
   $('#h-road').innerHTML =
-    step('League', `${done} of ${league.length} played`, fin ? '' : 'now') +
-    step('Final', fin ? `${teamNames.get(fin.team_a)} v ${teamNames.get(fin.team_b)}` : 'Top 2', fin && !over ? 'now' : '') +
+    step(league.some((m) => isGroup(m.round)) ? 'Group stage' : 'League', `${done} of ${league.length} played`, fin ? '' : 'now') +
+    step('Final', fin ? `${teamNames.get(fin.team_a)} v ${teamNames.get(fin.team_b)}` : 'Group winners', fin && !over ? 'now' : '') +
     step('Champion', champ ?? '?', champ ? 'won' : '');
 }
 
