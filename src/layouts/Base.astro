@@ -1,25 +1,35 @@
 ---
 import '../styles/global.css';
+import { LANGS, langOf, path, basePath, t } from '../i18n';
 
-interface Props { title?: string; description?: string; noindex?: boolean }
-const {
-  title = 'KYS Club — Season 2 Society Cricket Tournament · 26 Jan',
-  description = 'KYS Club Season 2 — our society cricket tournament. Captain entry ₹999 per team, player registration ₹299 with T-shirt. One-day tournament on 26 Jan 2027, scored live ball by ball.',
-  noindex = false,
-} = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; translated?: boolean }
+const lang = langOf(Astro.currentLocale);
+const T = t(lang);
+const { title = T.meta.title, description = T.meta.description, noindex = false, translated = false } = Astro.props;
+const base = basePath(Astro.url.pathname);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <script is:inline>document.documentElement.classList.add('js')</script>
+    {translated && (
+      // Remember the visitor's language: if they picked Hindi/Marathi before, open that version.
+      <script is:inline define:vars={{ lang, base }}>
+        try {
+          const want = localStorage.getItem('kys-lang');
+          if (want && want !== lang && /^(en|hi|mr)$/.test(want)) location.replace((want === 'en' ? '' : '/' + want) + base + location.search + location.hash);
+        } catch {}
+      </script>
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0f14" />
+    <meta name="theme-color" content="#be185d" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {translated && LANGS.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(path(l.code, base), Astro.site)} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

@@ -1,27 +1,17 @@
 ---
-import { SEASON } from '../data/season';
-const faqs = [
-  { q: 'Who can take part?', a: 'Only members of our society. Outsiders are not allowed. You give your flat number when you register, and it is checked before your payment is approved.' },
-  { q: 'How much does it cost?', a: `Captains pay ₹${SEASON.captainFee} per team as the entry fee — that's all a captain pays, as it covers their own player registration. Every other player pays ₹${SEASON.playerFee}, which includes a ${SEASON.name} T-shirt. Both fees are non-refundable — terms and conditions apply.` },
-  { q: 'What do I need to register?', a: 'A Gmail account to sign in, your full name, a contact number, a clear front-facing photo (no sunglasses or group photos), your flat number and your T-shirt size.' },
-  { q: 'Why Gmail only?', a: 'You sign in with Google, so there are no passwords to remember and each player has exactly one account. Other email providers are not accepted.' },
-  { q: 'How do I pay?', a: 'By UPI. Scan the QR or tap “Pay with UPI app” — the amount and reference are filled in for you. Then enter the UTR (transaction ID) from your UPI app, and an admin confirms the payment. No gateway charges.' },
-  { q: 'Can I get a refund?', a: 'No. Both the team entry fee and the player fee are non-refundable — the player fee goes towards your T-shirt. See the terms and conditions for details.' },
-  { q: 'How are Groups A, B and C decided?', a: 'All the captains sit together and agree a rating from 1–10 for every player on batting, bowling and fielding. Your rating is 50% your stronger skill (batting or bowling), 25% the other one and 25% fielding, so all-rounders score highest. 7.5+ is Group A, 5.0–7.4 is Group B, below 5.0 is Group C. Teams are then filled by an online lucky draw that shares each group equally.' },
-  { q: 'What are the important dates?', a: `Register by ${SEASON.regBy} and pay by ${SEASON.payBy}. Player selection (the captains' rating meeting and the lucky draw) is on ${SEASON.selection}; the venue is announced to registered players and captains. Matches are on ${SEASON.startLabel}.` },
-  { q: 'When is the tournament?', a: `All matches are played on one day: ${SEASON.startDay}, ${SEASON.startLabel}. ${SEASON.teams}, ${SEASON.squad}. The fixture list will be on this site, and every match is scored live ball by ball.` },
-];
+import { langOf, t } from '../i18n';
+const T = t(langOf(Astro.currentLocale)).faq;
 ---
 <section id="faq" class="wrap section faq">
   <div class="section-head reveal">
-    <p class="eyebrow">FAQ</p>
-    <h2>Good<br /><span class="accent">questions.</span></h2>
+    <p class="eyebrow">{T.eyebrow}</p>
+    <h2>{T.h2a}<br /><span class="accent">{T.h2b}</span></h2>
   </div>
   <div class="list reveal">
-    {faqs.map((f) => (
+    {T.items.map((f) => (
       <details>
         <summary>{f.q}<i aria-hidden="true"></i></summary>
-        <p class="muted">{f.a}</p>
+        <p>{f.a}</p>
       </details>
     ))}
   </div>
@@ -29,19 +19,19 @@ const faqs = [
 
 <style>
   .faq { display: grid; gap: 1rem; }
-  .list { border-top: 1px solid var(--line); }
-  details { border-bottom: 1px solid var(--line); }
+  .list { display: grid; gap: .7rem; }
+  details { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); transition: border-color .2s; }
+  details[open] { border-color: #e11d4855; }
   summary {
     list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    padding: 1.4rem 0; min-height: 44px; font-weight: 650; font-size: 1.1rem; transition: color .2s;
+    padding: 1.1rem 1.3rem; min-height: 56px; font-weight: 750; font-size: 1.05rem;
   }
   summary::-webkit-details-marker { display: none; }
-  summary:hover { color: var(--accent); }
-  summary i { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); transition: transform .35s var(--ease), background .2s; }
+  summary i { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--brand); transition: transform .35s var(--ease), background .2s; }
   summary i::before, summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; translate: -50% -50%; background: currentColor; }
   summary i::after { rotate: 90deg; transition: rotate .35s var(--ease); }
-  details[open] summary i { transform: rotate(180deg); background: var(--accent); color: var(--bg); border-color: transparent; }
+  details[open] summary i { transform: rotate(180deg); background: var(--grad); color: #fff; }
   details[open] summary i::after { rotate: 0deg; }
-  details p { margin: 0 0 1.5rem; max-width: 62ch; }
-  @media (min-width: 900px) { .faq { grid-template-columns: 1fr 1.6fr; align-items: start; } }
+  details p { margin: 0; padding: 0 1.3rem 1.3rem; color: var(--muted); max-width: 64ch; }
+  @media (min-width: 900px) { .faq { grid-template-columns: 1fr 1.7fr; align-items: start; } }
 </style>

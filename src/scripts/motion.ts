@@ -12,14 +12,15 @@ if (daysEl?.dataset.start) {
   const days = Math.max(0, Math.ceil((Date.parse(daysEl.dataset.start) - Date.now()) / 864e5));
   daysEl.textContent = String(days);
   const label = document.querySelector('[data-days-label]');
-  if (label) label.textContent = days === 0 ? 'Season is live' : `${days === 1 ? 'day' : 'days'} to first ball`;
+  const d = daysEl.dataset; // labels come translated from the page
+  if (label) label.textContent = days === 0 ? d.today! : days === 1 ? d.one! : d.many!;
 }
 
 // Ticker pause/play (WCAG 2.2.2: moving content needs a pause control).
 document.querySelectorAll<HTMLButtonElement>('[data-pause]').forEach((b) => b.addEventListener('click', () => {
   const paused = b.getAttribute('aria-pressed') !== 'true';
   b.setAttribute('aria-pressed', String(paused));
-  b.setAttribute('aria-label', paused ? 'Play scrolling text' : 'Pause scrolling text');
+  b.setAttribute('aria-label', (paused ? b.dataset.playLabel : b.dataset.pauseLabel) ?? '');
   b.parentElement?.classList.toggle('paused', paused);
 }));
 

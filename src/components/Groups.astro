@@ -1,29 +1,21 @@
 ---
-const groups = [
-  { g: 'A', name: 'Elite', min: '7.5+', d: 'Best all-rounders and top performers. Shared equally in the draw, so no side stacks the stars.' },
-  { g: 'B', name: 'Contender', min: '5.0 – 7.4', d: 'Solid in any one form of the game.' },
-  { g: 'C', name: 'Rising', min: 'Under 5.0', d: 'Learners. Play more, improve, move up next season.' },
-];
-const formula = [
-  { w: 50, t: 'Stronger skill', s: 'batting or bowling' },
-  { w: 25, t: 'The other one', s: 'all-rounders win here' },
-  { w: 25, t: 'Fielding', s: '' },
-];
+import { langOf, t } from '../i18n';
+const T = t(langOf(Astro.currentLocale)).groups;
 ---
 <section id="groups" class="wrap section">
   <div class="section-head reveal">
-    <p class="eyebrow">Player selection</p>
-    <h2>Three groups.<br /><span class="muted">One fair game.</span></h2>
-    <p class="muted">The captains sit together and rate every player on batting, bowling and fielding. Then an online lucky draw shares each group equally across the teams.</p>
+    <p class="eyebrow">{T.eyebrow}</p>
+    <h2>{T.h2a}<br /><span class="accent">{T.h2b}</span></h2>
+    <p class="muted">{T.sub}</p>
   </div>
 
   <div class="grid">
-    {groups.map((x) => (
-      <article class="group reveal" style={`--c: var(--grade-${x.g.toLowerCase()})`} data-spotlight>
-        <span class="letter display">{x.g}</span>
+    {T.list.map((x) => (
+      <article class={`group reveal g-${x.g.toLowerCase()}`} data-spotlight>
+        <span class="letter">{x.g}</span>
         <div>
-          <h3>Group {x.g} · {x.name}</h3>
-          <p class="range num">Rating {x.min}</p>
+          <h3>{x.name}</h3>
+          <p class="range num">{T.rating} {x.min}</p>
           <p class="muted">{x.d}</p>
         </div>
       </article>
@@ -31,12 +23,12 @@ const formula = [
   </div>
 
   <div class="formula reveal">
-    <p class="f-title">How the rating works</p>
+    <p class="f-title">{T.how}</p>
     <div class="f-bar">
-      {formula.map((f) => (
+      {T.formula.map((f) => (
         <div class="seg" style={`flex:${f.w}`}>
-          <b class="display num">{f.w}%</b>
-          <span>{f.t}{f.s && <small class="muted"> · {f.s}</small>}</span>
+          <b class="num">{f.w}%</b>
+          <span>{f.t}{f.s && <small> · {f.s}</small>}</span>
         </div>
       ))}
     </div>
@@ -44,35 +36,24 @@ const formula = [
 </section>
 
 <style>
-  .grid { display: grid; gap: 1rem; }
-  .group {
-    position: relative; overflow: hidden; display: flex; gap: 1.4rem; align-items: flex-start;
-    padding: 1.8rem 1.6rem; border-radius: 22px;
-    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
-    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, #141b23), #0f1419);
-    transition: transform .4s var(--ease), border-color .3s;
-  }
-  .group::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c) 18%, transparent), transparent 50%); }
-  .group:hover { border-color: var(--c); }
-  .group:hover::before { opacity: 1; }
-  .letter { position: relative; font-size: 5rem; line-height: .8; color: var(--c); text-shadow: 0 0 40px color-mix(in srgb, var(--c) 55%, transparent); }
-  .group > div { position: relative; }
-  .group h3 { margin: 0; }
-  .range { margin: .2rem 0 .6rem; color: var(--c); font-weight: 700; font-size: .85rem; }
+  .grid { display: grid; gap: 1.1rem; }
+  .group { position: relative; overflow: hidden; display: flex; gap: 1.3rem; align-items: flex-start; padding: 1.6rem; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line); transition: transform .4s var(--ease); }
+  .group:hover { transform: translateY(-4px); }
+  .g-a { --g: linear-gradient(135deg, #ffd84d, #f59e0b 55%, #d97706); --c: #b45309; }
+  .g-b { --g: linear-gradient(135deg, #60a5fa, #2563eb 55%, #4338ca); --c: #1d4ed8; }
+  .g-c { --g: linear-gradient(135deg, #34d399, #059669 55%, #0f766e); --c: #047857; }
+  .letter { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; background: var(--g); color: #fff; font: 400 3rem/1 'Anton', Impact, sans-serif; text-shadow: 0 4px 12px #0003; box-shadow: 0 14px 28px -14px var(--c); }
+  .group h3 { margin: .2rem 0 0; font-size: 1.3rem; }
+  .range { margin: .2rem 0 .5rem; color: var(--c); font-weight: 800; font-size: .88rem; }
   .group p:last-child { margin: 0; }
-
-  .formula { margin-top: 2rem; padding: 1.6rem; border-radius: 22px; border: 1px solid var(--line); background: #0f141a; }
-  .f-title { margin: 0 0 1rem; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .f-bar { display: flex; gap: 4px; flex-wrap: wrap; }
-  .seg { min-width: 7rem; display: grid; gap: .3rem; padding: .9rem 1rem; border-radius: 12px; background: #ffffff08; border-top: 3px solid var(--accent); }
-  .seg:nth-child(2) { border-top-color: var(--grade-b); }
-  .seg:nth-child(3) { border-top-color: var(--grade-c); }
-  .seg b { font-size: 1.8rem; font-weight: 400; }
-  .seg span { font-weight: 600; font-size: .9rem; }
-
-  @media (min-width: 860px) {
-    .grid { grid-template-columns: repeat(3, 1fr); }
-    .group { flex-direction: column; }
-  }
+  .formula { margin-top: 1.6rem; padding: 1.5rem; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .f-title { margin: 0 0 1rem; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .f-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg { min-width: 8rem; display: grid; gap: .3rem; padding: 1rem; border-radius: 16px; color: #fff; background: var(--grad); }
+  .seg:nth-child(2) { background: linear-gradient(135deg, #6366f1, #6d28d9); }
+  .seg:nth-child(3) { background: linear-gradient(135deg, #10b981, #0f766e); }
+  .seg b { font: 400 1.9rem/1 'Anton', Impact, sans-serif; }
+  .seg span { font-weight: 700; font-size: .92rem; }
+  .seg small { font-weight: 500; opacity: .9; }
+  @media (min-width: 860px) { .grid { grid-template-columns: repeat(3, 1fr); } .group { flex-direction: column; } }
 </style>

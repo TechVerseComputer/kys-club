@@ -1,18 +1,20 @@
 ---
+// Registration page, shared by /register/, /hi/register/ and /mr/register/.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import { SEASON } from '../data/season';
+import { langOf, t } from '../i18n';
+const R = t(langOf(Astro.currentLocale)).reg;
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
-const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
 ---
-<Base title={`Register — KYS Club ${SEASON.name}`} description={`Register for KYS Club ${SEASON.name}: sign in with Gmail, add your details, then join as a player (₹${SEASON.playerFee}, includes T-shirt) or register a team as captain (₹${SEASON.captainFee}).`}>
-  <Nav />
+<Base title={R.title} description={R.description} translated>
+  <Nav solid />
   <main class="wrap reg">
     <header class="head">
-      <p class="eyebrow">{SEASON.name} · Registration</p>
-      <h1>Get in the <span class="accent">squad.</span></h1>
-      <ol class="steps" aria-label="Registration steps">
-        {steps.map((s, i) => <li><span class="num">{i + 1}</span>{s}</li>)}
+      <p class="eyebrow">{R.eyebrow}</p>
+      <h1>{R.h1a} <span class="accent">{R.h1b}</span></h1>
+      <ol class="steps" aria-label={R.eyebrow}>
+        {R.steps.map((s, i) => <li><span class="num">{i + 1}</span>{s}</li>)}
       </ol>
     </header>
 
@@ -20,63 +22,63 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
 
     <!-- Loading -->
     <section class="panel center" data-view="loading">
-      <span class="spinner" aria-hidden="true"></span><p class="muted">Loading…</p>
+      <span class="spinner" aria-hidden="true"></span><p class="muted">{R.loading}</p>
     </section>
 
     <!-- 1 · Sign in -->
     <section class="panel" data-view="signin" hidden>
-      <h2>Sign in with Gmail</h2>
-      <p class="muted">For society members only. Use your personal Gmail account — other email addresses aren't accepted.</p>
+      <h2>{R.signinH}</h2>
+      <p class="muted">{R.signinP}</p>
       <button type="button" class="btn btn-google" id="google">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2-1.9 3.2-4.7 3.2-8.1z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z" /><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
-        Continue with Google
+        {R.google}
       </button>
-      <p class="note"><strong>Player or captain?</strong> You choose after signing in: player ₹{SEASON.playerFee} (includes T-shirt), or captain ₹{SEASON.captainFee} per team (covers your own registration).</p>
+      <p class="note"><strong>{R.signinNoteStrong}</strong> {R.signinNote}</p>
     </section>
 
     <!-- 2 · Profile -->
     <form class="panel" data-view="profile" id="profile-form" novalidate hidden>
-      <h2>Your details</h2>
-      <p class="muted small">Signed in as <b data-email></b> · <button type="button" class="link" data-signout>Not you?</button></p>
+      <h2>{R.detailsH}</h2>
+      <p class="muted small">{R.signedAs} <b data-email></b> · <button type="button" class="link" data-signout>{R.notYou}</button></p>
 
       <div class="field photo-field">
         <label class="photo-pick" for="photo">
-          <img id="photo-preview" alt="Your photo" hidden />
+          <img id="photo-preview" alt={R.yourPhoto} hidden />
           <span class="photo-empty" id="photo-empty">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-            Add photo
+            {R.addPhoto}
           </span>
         </label>
         <div>
-          <p class="label">Clear photo <span class="req">required</span></p>
-          <p class="hint">Face the camera, good light. No sunglasses, caps or group photos. It's used on your player card and to check it's you on match day.</p>
+          <p class="label">{R.photoH} <span class="req">{R.required}</span></p>
+          <p class="hint">{R.photoHint}</p>
           <input type="file" id="photo" accept="image/*" aria-describedby="err-photo" />
-          <label for="photo" class="btn btn-ghost btn-sm" id="photo-btn">Choose photo</label>
+          <label for="photo" class="btn btn-ghost btn-sm" id="photo-btn">{R.choosePhoto}</label>
           <p class="err" id="err-photo"></p>
         </div>
       </div>
 
       <div class="grid2">
         <div class="field">
-          <label for="full_name" class="label">Full name</label>
+          <label for="full_name" class="label">{R.name}</label>
           <input id="full_name" name="full_name" autocomplete="name" maxlength="80" aria-describedby="err-full_name" />
           <p class="err" id="err-full_name"></p>
         </div>
         <div class="field">
-          <label for="phone" class="label">Mobile number</label>
+          <label for="phone" class="label">{R.mobile}</label>
           <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" aria-describedby="err-phone" />
           <p class="err" id="err-phone"></p>
         </div>
         <div class="field">
-          <label for="flat_no" class="label">Flat / house number</label>
+          <label for="flat_no" class="label">{R.flat}</label>
           <input id="flat_no" name="flat_no" maxlength="20" placeholder="e.g. B-702" aria-describedby="hint-flat err-flat_no" />
-          <p class="hint" id="hint-flat">Checked by the organisers — society members only.</p>
+          <p class="hint" id="hint-flat">{R.flatHint}</p>
           <p class="err" id="err-flat_no"></p>
         </div>
       </div>
 
       <fieldset class="field" aria-describedby="err-tshirt_size">
-        <legend class="label">T-shirt size</legend>
+        <legend class="label">{R.tshirt}</legend>
         <div class="sizes">
           {sizes.map((s) => <label class="size"><input type="radio" name="tshirt_size" value={s} /><span>{s}</span></label>)}
         </div>
@@ -86,79 +88,79 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
       <div class="field">
         <label class="check">
           <input type="checkbox" id="terms" aria-describedby="err-terms" />
-          <span>I'm a member of the society and accept the <a href="/terms" target="_blank" rel="noopener">terms &amp; conditions</a>. I understand the fee (₹{SEASON.playerFee} player / ₹{SEASON.captainFee} captain) is non-refundable.</span>
+          <span>{R.terms1} <a href="/terms" target="_blank" rel="noopener">{R.termsLink}</a>. {R.terms2}</span>
         </label>
         <p class="err" id="err-terms"></p>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-wide" id="save">Save &amp; continue</button>
+      <button type="submit" class="btn btn-primary btn-wide" id="save">{R.save}</button>
     </form>
 
     <!-- 3a · Choose player or captain -->
     <form class="panel" data-view="choose" id="choose-form" novalidate hidden>
-      <h2>How are you joining?</h2>
-      <p class="muted">Pick one. A player can't also be a captain.</p>
+      <h2>{R.chooseH}</h2>
+      <p class="muted">{R.chooseP}</p>
       <p class="note" data-deadlines hidden></p>
       <fieldset class="choices">
-        <legend class="sr-only">Join as</legend>
+        <legend class="sr-only">{R.joinAs}</legend>
         <label class="choice">
           <input type="radio" name="as" value="player" checked />
           <span class="choice-body">
-            <span class="choice-top"><b>Player</b><span class="display price">₹{SEASON.playerFee}</span></span>
-            <span class="muted small">Includes your {SEASON.name} T-shirt. Your team is decided by the lucky draw.</span>
+            <span class="choice-top"><b>{R.player}</b><span class="display price">₹{SEASON.playerFee}</span></span>
+            <span class="muted small">{R.playerD}</span>
           </span>
         </label>
         <label class="choice">
           <input type="radio" name="as" value="captain" />
           <span class="choice-body">
-            <span class="choice-top"><b>Captain</b><span class="display price">₹{SEASON.captainFee}</span></span>
-            <span class="muted small">Register a team. Covers your own registration too, no separate ₹{SEASON.playerFee}.</span>
+            <span class="choice-top"><b>{R.captain}</b><span class="display price">₹{SEASON.captainFee}</span></span>
+            <span class="muted small">{R.captainD}</span>
           </span>
         </label>
       </fieldset>
       <div class="field" id="team-field" hidden>
-        <label for="team_name" class="label">Team name</label>
-        <input id="team_name" maxlength="40" autocomplete="off" placeholder="e.g. Tower B Titans" aria-describedby="err-team_name" />
+        <label for="team_name" class="label">{R.teamName}</label>
+        <input id="team_name" maxlength="40" autocomplete="off" placeholder={R.teamPh} aria-describedby="err-team_name" />
         <p class="err" id="err-team_name"></p>
       </div>
-      <button type="submit" class="btn btn-primary btn-wide" id="choose-save">Continue to payment</button>
+      <button type="submit" class="btn btn-primary btn-wide" id="choose-save">{R.toPay}</button>
     </form>
 
     <!-- 3 · Pay -->
     <section class="panel" data-view="pay" hidden>
-      <h2>Pay ₹<span data-amount>{SEASON.playerFee}</span></h2>
-      <p class="muted"><span data-pay-for></span> Non-refundable · <a href="/terms">T&amp;C</a></p>
+      <h2>{R.payH} ₹<span data-amount>{SEASON.playerFee}</span></h2>
+      <p class="muted"><span data-pay-for></span> {R.payTc} <a href="/terms">{R.payTcLink}</a></p>
       <p class="note warn" id="rejected" hidden></p>
       <p class="note" data-deadlines hidden></p>
       <div class="pay-grid">
-        <div class="qr" id="qr" role="img" aria-label="UPI QR code for this payment"></div>
+        <div class="qr" id="qr" role="img" aria-label={R.qrLabel}></div>
         <div>
           <ol class="howto">
-            <li>Scan the QR with any UPI app — or on your phone, tap <b>Pay with UPI app</b>.</li>
-            <li>Check the amount is <b>₹<span data-amount></span></b> and pay.</li>
-            <li>Copy the 12-digit <b>UTR / transaction ID</b> from the payment receipt and enter it below.</li>
+            <li>{R.how1}</li>
+            <li>{R.how2} <b>₹<span data-amount></span></b> {R.how2b}</li>
+            <li>{R.how3}</li>
           </ol>
-          <a class="btn btn-primary" id="upi-btn" href="#">Pay with UPI app</a>
-          <p class="small muted vpa">UPI ID <b data-vpa></b> <button type="button" class="link" id="copy-vpa">Copy</button><br />Reference <b data-ref></b></p>
+          <a class="btn btn-primary" id="upi-btn" href="#">{R.upiBtn}</a>
+          <p class="small muted vpa">{R.upiId} <b data-vpa></b> <button type="button" class="link" id="copy-vpa">{R.copy}</button><br />{R.ref} <b data-ref></b></p>
         </div>
       </div>
       <form id="utr-form" class="utr" novalidate>
         <div class="field">
-          <label for="utr" class="label">UTR / transaction ID</label>
-          <input id="utr" inputmode="text" autocomplete="off" placeholder="e.g. 418312345692" aria-describedby="err-utr" />
+          <label for="utr" class="label">{R.utr}</label>
+          <input id="utr" inputmode="text" autocomplete="off" placeholder={R.utrPh} aria-describedby="err-utr" />
           <p class="err" id="err-utr"></p>
         </div>
-        <button type="submit" class="btn btn-primary" id="utr-save">Submit payment</button>
+        <button type="submit" class="btn btn-primary" id="utr-save">{R.submit}</button>
       </form>
-      <p class="small muted switch"><button type="button" class="link" id="switch">Change: join as a <span data-other></span> instead</button></p>
+      <p class="small muted switch"><button type="button" class="link" id="switch">{R.switchTo} <span data-other></span> {R.switchEnd}</button></p>
     </section>
 
     <!-- Waiting for verification -->
     <section class="panel center" data-view="wait" hidden>
       <svg class="big-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-      <h2>Payment submitted</h2>
-      <p class="muted">UTR <b data-utr></b> is with the organisers. You're confirmed once they verify the payment and your flat number — usually within a day.</p>
-      <button type="button" class="link" id="edit-utr">Entered the wrong UTR?</button>
+      <h2>{R.waitH}</h2>
+      <p class="muted">{R.waitP1} <b data-utr></b> {R.waitP2}</p>
+      <button type="button" class="link" id="edit-utr">{R.wrongUtr}</button>
       <p class="note" data-selection hidden></p>
     </section>
 
@@ -173,14 +175,14 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
       <div class="done-card">
         <img data-photo alt="" />
         <p class="display done-name" data-name></p>
-        <p class="done-meta"><span data-role-line>Registered</span> · {SEASON.name} · T-shirt <b data-size></b></p>
+        <p class="done-meta"><span data-role-line>{R.registered}</span> · {R.tshirtShort} <b data-size></b></p>
       </div>
-      <h2>You're in! <span class="accent">See you on {SEASON.startLabel}.</span></h2>
+      <h2>{R.doneH} <span class="accent">{R.doneSee}</span></h2>
       <p class="note" data-selection hidden></p>
-      <p class="muted" data-done-next>Your team is decided by the lucky draw. Fixtures will show up here soon.</p>
+      <p class="muted" data-done-next>{R.doneNext}</p>
     </section>
 
-    <p class="foot-links small muted"><button type="button" class="link" data-signout hidden>Sign out</button></p>
+    <p class="foot-links small muted"><button type="button" class="link" data-signout hidden>{R.signout}</button></p>
   </main>
 </Base>
 
@@ -194,20 +196,20 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
   .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; padding: 0; margin: 0 0 1.6rem; counter-reset: s; }
   .steps li { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; font-weight: 650; color: var(--muted); padding-top: .7rem; border-top: 3px solid var(--line); transition: border-color .3s, color .3s; }
   .steps .num { font-family: var(--display); font-size: 1rem; }
-  .steps :global(li.past) { border-color: #c6ff0066; color: #c6ff00aa; }
-  .steps :global(li.on) { border-color: var(--accent); color: var(--text); }
+  .steps :global(li.past) { border-image: var(--grad) 1; color: var(--brand-2); }
+  .steps :global(li.on) { border-image: var(--grad) 1; color: var(--text); }
 
-  .alert { padding: .9rem 1.1rem; border-radius: 14px; background: #ff4d2e1f; border: 1px solid #ff4d2e66; color: #ffd2c9; margin: 0 0 1rem; }
-  .panel { border: 1px solid var(--line); border-radius: 24px; padding: clamp(1.4rem, 5vw, 2.4rem); background: linear-gradient(165deg, #161e27, #0f1419); }
+  .alert { padding: .9rem 1.1rem; border-radius: 14px; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; margin: 0 0 1rem; }
+  .panel { border: 1px solid var(--line); border-radius: 24px; padding: clamp(1.4rem, 5vw, 2.4rem); background: var(--surface); box-shadow: var(--shadow-lg); }
   .panel h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); margin-bottom: .6rem; }
   .center { text-align: center; display: grid; justify-items: center; gap: .4rem; }
   .small { font-size: .85rem; }
-  .note { margin: 1.4rem 0 0; padding: .9rem 1.1rem; border-radius: 14px; background: #ffc83d0f; border: 1px solid #ffc83d40; font-size: .92rem; color: #e8dcc0; }
-  .note strong { color: var(--grade-a); }
+  .note { margin: 1.4rem 0 0; padding: .9rem 1.1rem; border-radius: 14px; background: #fff7e0; border: 1px solid #ffd98a; font-size: .92rem; color: #5a3a06; }
+  .note strong { color: #92400e; }
   .note.warn { margin: 0 0 1.2rem; }
   .link { background: none; border: 0; padding: .3rem 0; color: var(--accent); font: inherit; font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 
-  .btn-google { margin-top: 1.4rem; background: #fff; color: #1f2933; border-color: transparent; font-weight: 650; }
+  .btn-google { margin-top: 1.4rem; background: #fff; color: #1f2933; border-color: var(--line); box-shadow: var(--shadow); font-weight: 650; }
   .btn-google svg { width: 20px; height: 20px; }
   .btn-wide { width: 100%; margin-top: .6rem; }
   .btn-sm { min-height: 44px; padding: .6rem 1rem; font-size: .9rem; margin-top: .5rem; }
@@ -222,18 +224,18 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
   .hint { margin: .35rem 0 0; font-size: .8rem; color: var(--muted); }
   input:not([type=radio]):not([type=checkbox]):not([type=file]) {
     width: 100%; min-height: 50px; padding: .75rem 1rem; border-radius: 12px;
-    border: 1px solid var(--line); background: #0b0f14; color: var(--text); font: inherit; font-size: 16px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px;
     transition: border-color .2s, box-shadow .2s;
   }
-  input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #c6ff0033; }
+  input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #e11d4826; background: #fff; }
   input[aria-invalid='true'] { border-color: var(--accent-2); }
-  .err { margin: .35rem 0 0; font-size: .82rem; color: #ff9a85; min-height: 0; }
+  .err { margin: .35rem 0 0; font-size: .82rem; color: #be123c; min-height: 0; }
   .err:empty { display: none; }
   .grid2 { display: grid; gap: 0 1rem; margin-top: 1.4rem; }
   @media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } .grid2 .field:first-child { grid-column: span 2; } }
 
   .photo-field { display: grid; grid-template-columns: 112px 1fr; gap: 1.2rem; align-items: start; margin-top: 1.4rem; }
-  .photo-pick { width: 112px; aspect-ratio: 1; border-radius: 20px; overflow: hidden; cursor: pointer; border: 2px dashed #c6ff0066; background: #c6ff000a; display: grid; place-items: center; }
+  .photo-pick { width: 112px; aspect-ratio: 1; border-radius: 20px; overflow: hidden; cursor: pointer; border: 2px dashed #e11d4866; background: var(--grad-soft); display: grid; place-items: center; }
   .photo-pick img { width: 100%; height: 100%; object-fit: cover; }
   .photo-empty { display: grid; justify-items: center; gap: .3rem; color: var(--accent); font-size: .8rem; font-weight: 650; }
   .photo-empty svg { width: 30px; height: 30px; }
@@ -243,34 +245,34 @@ const steps = ['Sign in', 'Your details', 'Choose & pay', 'Done'];
   .sizes { display: flex; flex-wrap: wrap; gap: .5rem; }
   .size input { position: absolute; opacity: 0; }
   .size span { display: grid; place-items: center; min-width: 54px; min-height: 46px; padding: 0 .8rem; border-radius: 12px; border: 1px solid var(--line); font-weight: 700; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
-  .size input:checked + span { background: var(--accent); color: var(--bg); border-color: transparent; }
+  .size input:checked + span { background: var(--grad); color: #fff; border-color: transparent; }
   .size input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .check { display: flex; gap: .8rem; align-items: flex-start; cursor: pointer; font-size: .92rem; color: #c3ccd5; }
+  .check { display: flex; gap: .8rem; align-items: flex-start; cursor: pointer; font-size: .92rem; color: var(--muted); }
   .check input { width: 22px; height: 22px; margin: .1rem 0 0; accent-color: var(--accent); flex: none; }
 
   /* pay */
   .pay-grid { display: grid; gap: 1.6rem; margin-top: 1.4rem; align-items: start; }
-  .qr { width: min(240px, 100%); justify-self: center; background: #fff; border-radius: 16px; padding: 8px; }
+  .qr { width: min(240px, 100%); justify-self: center; background: #fff; border-radius: 16px; padding: 8px; box-shadow: var(--shadow); border: 1px solid var(--line); }
   .qr :global(svg) { width: 100%; height: auto; display: block; }
-  .howto { margin: 0 0 1.2rem; padding-left: 1.2rem; display: grid; gap: .5rem; color: #c3ccd5; }
+  .howto { margin: 0 0 1.2rem; padding-left: 1.2rem; display: grid; gap: .5rem; color: var(--muted); }
   .vpa { margin: 1rem 0 0; line-height: 1.8; }
   .vpa b { color: var(--text); }
   .utr { display: grid; gap: .2rem; margin-top: 1.8rem; padding-top: 1.6rem; border-top: 1px dashed var(--line); }
   @media (min-width: 640px) { .pay-grid { grid-template-columns: 240px 1fr; } .utr { grid-template-columns: 1fr auto; align-items: start; gap: 1rem; } .utr .btn { margin-top: 1.75rem; } }
 
   .big-icon { width: 48px; height: 48px; color: var(--accent); }
-  .done-card { width: 220px; padding: 1rem 1rem 1.2rem; margin-bottom: 1.4rem; border-radius: 22px; border: 1.5px solid var(--accent); background: radial-gradient(120% 70% at 80% 0%, #c6ff0022, transparent 60%), #10161d; box-shadow: 0 30px 60px -30px #c6ff0066; }
+  .done-card { width: 220px; padding: 1rem 1rem 1.2rem; margin-bottom: 1.4rem; border-radius: 22px; color: #fff; background: var(--grad); box-shadow: 0 30px 60px -30px #be185d; }
   .done-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
   .done-name { font-size: 1.6rem; margin: .8rem 0 .2rem; }
-  .done-meta { margin: 0; font-size: .8rem; color: var(--muted); }
+  .done-meta { margin: 0; font-size: .8rem; color: #ffffffd0; }
   .choices { border: 0; padding: 0; margin: 1.2rem 0; display: grid; gap: .8rem; }
   @media (min-width: 640px) { .choices { grid-template-columns: 1fr 1fr; } }
   .choice { cursor: pointer; }
   .choice input { position: absolute; opacity: 0; }
-  .choice-body { display: grid; gap: .4rem; height: 100%; padding: 1.1rem 1.2rem; border-radius: 18px; border: 1.5px solid var(--line); background: #0b0f14; transition: border-color .2s, background .2s; }
+  .choice-body { display: grid; gap: .4rem; height: 100%; padding: 1.1rem 1.2rem; border-radius: 18px; border: 1.5px solid var(--line); background: var(--surface-2); transition: border-color .2s, background .2s; }
   .choice-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 1.05rem; }
-  .price { font-size: 1.6rem; }
-  .choice input:checked + .choice-body { border-color: var(--accent); background: #c6ff000d; }
+  .price { font-size: 1.6rem; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .choice input:checked + .choice-body { border-color: var(--brand); background: #fff1f5; box-shadow: 0 0 0 3px #e11d481f; }
   .choice input:focus-visible + .choice-body { outline: 3px solid var(--accent); outline-offset: 2px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .switch { margin: 1.2rem 0 0; text-align: center; }

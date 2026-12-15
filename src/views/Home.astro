@@ -1,0 +1,49 @@
+---
+// Home page, shared by / (English), /hi/ and /mr/.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
+import Journey from '../components/Journey.astro';
+import Fees from '../components/Fees.astro';
+import LiveShowcase from '../components/LiveShowcase.astro';
+import Groups from '../components/Groups.astro';
+import Faq from '../components/Faq.astro';
+import Join from '../components/Join.astro';
+import { langOf, t } from '../i18n';
+const T = t(langOf(Astro.currentLocale));
+---
+<Base translated>
+  <a class="skip" href="#main">{T.nav.skip}</a>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <Ticker />
+    <Fees />
+    <Journey />
+    <LiveShowcase />
+    <Groups />
+    <Faq />
+    <Join />
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="logo">KYS<span>Club</span></span>
+      <span>{T.footer.tag} · <a href="/terms">{T.footer.terms}</a> {T.footer.tcNote} · © {new Date().getFullYear()} KYS Club</span>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  import '../scripts/motion.ts';
+</script>
+
+<style>
+  .skip { position: absolute; left: 1rem; top: -100px; z-index: 200; background: var(--brand); color: #fff; padding: .7rem 1rem; border-radius: 10px; font-weight: 700; }
+  .skip:focus { top: 1rem; }
+  .foot { margin-top: clamp(4rem, 9vw, 6rem); background: #17132a; color: #d9d4ea; }
+  .foot-in { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding-block: 2.4rem; font-size: .92rem; }
+  .foot a { color: #fff; }
+  .logo { font: 400 1.4rem 'Anton', Impact, sans-serif; letter-spacing: .04em; color: #fff; }
+  .logo span { margin-left: .25rem; background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>

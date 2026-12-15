@@ -1,22 +1,33 @@
 @import '@fontsource/anton/latin-400.css';
 
-/* ── Tokens (see docs/04-DESIGN.md, .21st/design.json) ── */
+/* ── Tokens: bright "match day" theme — red → magenta → violet gradients, gold highlights, white cards ── */
 :root {
-  --bg: #0b0f14;
-  --surface: #131a22;
-  --line: #22303d;
-  --text: #f2f5f7;
-  --muted: #8a9aa9;
-  --accent: #c6ff00;
-  --accent-2: #ff4d2e;
-  --grade-a: #ffc83d;
-  --grade-b: #3dd9ff;
-  --grade-c: #b39dff;
-  --radius: 14px;
-  --cut: polygon(0 0, 100% 0, 100% 82%, 90% 100%, 0 100%);
+  --bg: #f5f3fb;
+  --surface: #ffffff;
+  --surface-2: #f1eef9;
+  --line: #e4dff0;
+  --text: #17132a;
+  --muted: #5b566e;
+  --brand: #e11d48;          /* rose red */
+  --brand-2: #6d28d9;        /* violet */
+  --gold: #ffc83d;
+  --accent: var(--brand);
+  --accent-2: #f97316;
+  --ok: #059669;
+  --grade-a: #f59e0b;
+  --grade-b: #2563eb;
+  --grade-c: #059669;
+  --grad: linear-gradient(135deg, #e11d48 0%, #be185d 45%, #6d28d9 100%);
+  --grad-gold: linear-gradient(135deg, #ffd84d 0%, #ff9f1c 100%);
+  --grad-dark: linear-gradient(150deg, #1c1238 0%, #2e1046 55%, #4c0d33 100%);
+  --grad-soft: linear-gradient(135deg, #fff1f4 0%, #f5edff 100%);
+  --shadow: 0 14px 34px -16px rgb(60 20 90 / .28);
+  --shadow-lg: 0 30px 60px -24px rgb(90 20 80 / .35);
+  --radius: 18px;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
-  color-scheme: dark;
+  --display: 'Anton', 'Noto Sans Devanagari', 'Nirmala UI', Impact, 'Arial Narrow', sans-serif;
+  --body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+  color-scheme: light;
 }
 
 @view-transition { navigation: auto; }
@@ -26,88 +37,72 @@
 html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font: 16px/1.65 var(--body);
   background: var(--bg);
   color: var(--text);
   overflow-x: clip;
 }
-/* floodlight glow — fixed, GPU only */
+/* soft colour wash behind everything — fixed, GPU only */
 body::before {
-  content: '';
-  position: fixed;
-  inset: -20vmax;
-  z-index: -1;
+  content: ''; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(40vmax 30vmax at 15% 0%, #c6ff001c, transparent 60%),
-    radial-gradient(35vmax 30vmax at 90% 10%, #3dd9ff17, transparent 60%),
-    radial-gradient(50vmax 40vmax at 50% 110%, #ff4d2e12, transparent 60%);
-  pointer-events: none;
-}
-/* film grain — one static layer, ~300 bytes */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: .05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    radial-gradient(40vmax 30vmax at 0% 30%, #ffd6e033, transparent 60%),
+    radial-gradient(40vmax 34vmax at 100% 60%, #e5d8ff55, transparent 60%),
+    radial-gradient(40vmax 30vmax at 40% 110%, #fff1c255, transparent 60%);
 }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
-::selection { background: var(--accent); color: var(--bg); }
+::selection { background: var(--brand); color: #fff; }
 h1, h2, h3, .display { font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .95; letter-spacing: .01em; margin: 0; }
-h2 { font-size: clamp(2.6rem, 7.5vw, 5rem); margin-bottom: 1rem; text-wrap: balance; }
-h3 { font-family: system-ui, sans-serif; text-transform: none; font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+h2 { font-size: clamp(2.6rem, 7vw, 4.6rem); margin-bottom: 1rem; text-wrap: balance; }
+h3 { font-family: var(--body); text-transform: none; font-size: 1.15rem; font-weight: 750; line-height: 1.3; }
+/* Devanagari has no capitals and needs room for matras above/below the line */
+:lang(hi) :is(h1, h2, .display), :lang(mr) :is(h1, h2, .display) { font-family: var(--body); font-weight: 800; line-height: 1.25; letter-spacing: 0; }
 .wrap { width: min(1200px, 100% - 2.5rem); margin-inline: auto; }
 .muted { color: var(--muted); }
-.accent { color: var(--accent); }
+.accent { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .num { font-variant-numeric: tabular-nums; }
-.section { padding-block: clamp(5rem, 12vw, 9rem) 1rem; }
-.section-head { max-width: 46rem; margin-bottom: 3rem; }
+.section { padding-block: clamp(4.5rem, 10vw, 7.5rem) 1rem; }
+.section-head { max-width: 46rem; margin-bottom: 2.6rem; }
 .section-head p { font-size: 1.1rem; margin: 0; }
 .eyebrow {
-  display: inline-flex; align-items: center; gap: .6rem;
-  color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .16em; font-size: .76rem; margin: 0 0 1.1rem;
+  display: inline-flex; align-items: center; gap: .5rem;
+  color: var(--brand); font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .76rem; margin: 0 0 1rem;
+  padding: .35rem .8rem; border-radius: 999px; background: #e11d4812;
 }
-.eyebrow::before { content: ''; width: 28px; height: 2px; background: currentColor; }
-.tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .6rem; }
+.tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .6rem; background: var(--surface); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
   padding: .95rem 1.5rem; min-height: 48px;
-  font: 650 1rem/1 system-ui, sans-serif; text-decoration: none; cursor: pointer;
+  font: 700 1rem/1 var(--body); text-decoration: none; cursor: pointer;
   border-radius: 999px; border: 1px solid var(--line);
   transition: transform .25s var(--ease), translate .35s var(--ease), background .2s, box-shadow .25s, border-color .2s;
 }
 .btn:hover { transform: translateY(-2px); }
-.btn:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.btn-primary { background: var(--accent); color: var(--bg); border-color: transparent; box-shadow: 0 10px 40px -10px #c6ff0099, inset 0 -2px 0 #0002; }
-.btn-primary:hover { box-shadow: 0 16px 50px -10px #c6ff00cc, inset 0 -2px 0 #0002; }
-.btn-ghost { background: #ffffff08; backdrop-filter: blur(6px); }
-.btn-ghost:hover { border-color: #ffffff40; }
+.btn:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 3px; }
+.btn-primary { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 12px 30px -10px #be185d99; }
+.btn-primary:hover { box-shadow: 0 18px 40px -10px #be185dcc; }
+.btn-gold { background: var(--grad-gold); color: #2a1400; border-color: transparent; box-shadow: 0 12px 30px -10px #ff9f1caa; }
+.btn-ghost { background: var(--surface); color: var(--text); }
+.btn-ghost:hover { border-color: #c9c1de; }
+.btn-glass { background: #ffffff1f; color: #fff; border-color: #ffffff59; backdrop-filter: blur(6px); }
+.btn-glass:hover { background: #ffffff33; }
 .btn svg { width: 18px; height: 18px; }
 
-.card {
-  position: relative;
-  background: linear-gradient(160deg, #18212b, var(--surface));
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── Motion: only when the user hasn't asked for less ── */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 28%;
-    }
+    /* timeline in a separate rule: the minifier would otherwise fold it into the `animation` shorthand, which browsers reject */
+    .reveal { animation: rise linear both; }
+    .reveal.reveal { animation-timeline: view(); animation-range: entry 0% cover 28%; }
   }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(56px) scale(.97); } }
+@keyframes rise { from { opacity: 0; transform: translateY(48px) scale(.97); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   html { scroll-behavior: auto; }

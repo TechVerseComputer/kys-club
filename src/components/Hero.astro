@@ -1,49 +1,51 @@
 ---
 import PlayerCard from './PlayerCard.astro';
 import { SEASON, daysToStart } from '../data/season';
-const trust = ['Society members only', 'Sign in with Gmail', 'Ball-by-ball live scores'];
+import { langOf, path, t } from '../i18n';
+const lang = langOf(Astro.currentLocale);
+const T = t(lang).hero;
 const days = daysToStart(); // build-time fallback; motion.ts refreshes it in the browser
+const [c1, c2, c3] = T.cards;
 ---
 <section class="hero">
   <div class="scene" aria-hidden="true">
-    <div class="beam beam-l"></div>
-    <div class="beam beam-r"></div>
-    <span class="watermark display">KYS</span>
+    <i class="blob b1"></i><i class="blob b2"></i>
+    <span class="watermark">KYS</span>
     <div class="pitch"><i class="crease c1"></i><i class="crease c2"></i><i class="strip"></i></div>
   </div>
 
   <div class="wrap hero-grid">
     <div class="copy">
-      <p class="badge"><i class="dot"></i> {SEASON.name} · {SEASON.format} · {SEASON.startLabel}</p>
+      <p class="badge"><i class="dot"></i> {T.badge}</p>
       <h1>
-        <span class="line"><span>Play.</span></span>
-        <span class="line"><span class="stroke">Compete.</span></span>
-        <span class="line"><span class="accent">Rise.</span></span>
+        <span class="line"><span>{T.h1[0]}</span></span>
+        <span class="line"><span class="stroke">{T.h1[1]}</span></span>
+        <span class="line"><span class="gold">{T.h1[2]}</span></span>
       </h1>
-      <p class="lead">Our society's own cricket tournament is back. Captains enter teams, players register with a T-shirt included, and every ball is scored live.</p>
+      <p class="lead">{T.lead}</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="#fees" data-magnetic>
-          See fees &amp; register
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        <a class="btn btn-gold" href={path(lang, '/register/')} data-magnetic>
+          {T.cta}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
-        <a class="btn btn-ghost" href="#journey">See how it works</a>
+        <a class="btn btn-glass" href="#journey">{T.cta2}</a>
       </div>
       <ul class="trust">
-        {trust.map((t) => (
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t}</li>
+        {T.trust.map((x) => (
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{x}</li>
         ))}
       </ul>
       <p class="countdown">
-        <b class="display num" data-days data-start={SEASON.start}>{days}</b>
-        <span><strong data-days-label>{days === 1 ? 'day' : 'days'} to first ball</strong><br />{SEASON.startDay}, {SEASON.startLabel}</span>
+        <b class="num" data-days data-start={SEASON.start} data-one={T.day} data-many={T.days} data-today={T.today}>{days}</b>
+        <span><strong data-days-label>{days === 1 ? T.day : T.days}</strong><br />{T.date}</span>
       </p>
     </div>
 
     <div class="stage" aria-hidden="true">
       <div class="fan" data-tilt>
-        <PlayerCard grade="C" name="The Spinner" role="Bowler" class="card-c" />
-        <PlayerCard grade="B" name="The Opener" role="Batter" class="card-b" />
-        <PlayerCard grade="A" name="Your name here" role="All-rounder" class="card-a">
+        <PlayerCard grade="C" name={c1.name} role={c1.role} class="card-c" />
+        <PlayerCard grade="B" name={c2.name} role={c2.role} class="card-b" />
+        <PlayerCard grade="A" name={c3.name} role={c3.role} class="card-a">
           <svg class="stumps" viewBox="0 0 120 170">
             <g class="bails"><rect x="16" y="6" width="42" height="7" rx="3" /><rect x="62" y="6" width="42" height="7" rx="3" /></g>
             <rect x="18" y="16" width="12" height="150" rx="5" /><rect x="54" y="16" width="12" height="150" rx="5" /><rect x="90" y="16" width="12" height="150" rx="5" />
@@ -52,109 +54,92 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
         <svg class="ball" viewBox="0 0 100 100">
           <defs>
             <radialGradient id="leather" cx="35%" cy="30%" r="75%">
-              <stop offset="0" stop-color="#ff6a5f" /><stop offset=".55" stop-color="#c8102e" /><stop offset="1" stop-color="#4a0510" />
+              <stop offset="0" stop-color="#ff7a6b" /><stop offset=".55" stop-color="#d0102e" /><stop offset="1" stop-color="#5a0614" />
             </radialGradient>
           </defs>
           <circle cx="50" cy="50" r="48" fill="url(#leather)" />
-          <path d="M30 6c14 24 14 64 0 88M70 6c-14 24-14 64 0 88" fill="none" stroke="#f6e7c8" stroke-width="2.5" stroke-dasharray="3 3.5" />
-          <path d="M34 6c14 24 14 64 0 88M66 6c-14 24-14 64 0 88" fill="none" stroke="#f6e7c8" stroke-opacity=".5" stroke-width="1.2" />
-          <ellipse cx="34" cy="28" rx="12" ry="7" fill="#fff" opacity=".18" transform="rotate(-30 34 28)" />
+          <path d="M30 6c14 24 14 64 0 88M70 6c-14 24-14 64 0 88" fill="none" stroke="#fff3d6" stroke-width="2.5" stroke-dasharray="3 3.5" />
+          <path d="M34 6c14 24 14 64 0 88M66 6c-14 24-14 64 0 88" fill="none" stroke="#fff3d6" stroke-opacity=".5" stroke-width="1.2" />
+          <ellipse cx="34" cy="28" rx="12" ry="7" fill="#fff" opacity=".25" transform="rotate(-30 34 28)" />
         </svg>
       </div>
     </div>
   </div>
-
-  <a href="#journey" class="cue" aria-label="Scroll to how it works"><span></span></a>
 </section>
 
 <style>
-  .hero { position: relative; isolation: isolate; overflow: clip; padding: 120px 0 5rem; min-height: min(100svh, 920px); display: grid; align-items: center; }
-
+  .hero {
+    position: relative; isolation: isolate; overflow: clip; color: #fff;
+    padding: 110px 0 6rem; min-height: min(100svh, 900px); display: grid; align-items: center;
+    background: var(--grad);
+    border-radius: 0 0 clamp(28px, 6vw, 64px) clamp(28px, 6vw, 64px);
+  }
   /* ── Scene ── */
   .scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .beam { position: absolute; top: -10%; width: 60vw; height: 120%; opacity: .55;
-    background: linear-gradient(180deg, #e9ffd033, transparent 75%);
-    clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); transform-origin: 50% 0; }
-  .beam-l { left: -18vw; rotate: -24deg; animation: sway 9s ease-in-out infinite alternate; }
-  .beam-r { right: -18vw; rotate: 24deg; animation: sway 11s ease-in-out infinite alternate-reverse; }
-  @keyframes sway { to { transform: rotate(6deg); } }
-  .watermark { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font-size: 42vw; line-height: .8; color: transparent; -webkit-text-stroke: 1px #ffffff0c; white-space: nowrap; }
+  .scene::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(120deg, #ffffff0a 0 2px, transparent 2px 46px); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
+  .b1 { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: #ff6a3d; animation: drift 14s ease-in-out infinite alternate; }
+  .b2 { width: 40vw; height: 40vw; right: -10vw; bottom: -12vw; background: #4f46e5; animation: drift 18s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(6vw, 4vw) scale(1.1); } }
+  .watermark { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font: 400 40vw/.8 'Anton', Impact, sans-serif; color: transparent; -webkit-text-stroke: 1.5px #ffffff1c; white-space: nowrap; }
   .pitch {
-    position: absolute; left: 50%; bottom: -8%; width: 170vw; height: 62%;
-    transform: translateX(-50%) perspective(700px) rotateX(64deg);
-    transform-origin: 50% 100%;
-    background:
-      repeating-linear-gradient(90deg, #c6ff000a 0 7vw, transparent 7vw 14vw),
-      linear-gradient(to top, #2d4a1255, transparent 85%);
-    -webkit-mask-image: linear-gradient(to top, #000 25%, transparent 90%);
-    mask-image: linear-gradient(to top, #000 25%, transparent 90%);
+    position: absolute; left: 50%; bottom: -10%; width: 170vw; height: 58%;
+    transform: translateX(-50%) perspective(700px) rotateX(64deg); transform-origin: 50% 100%;
+    background: repeating-linear-gradient(90deg, #ffffff0d 0 7vw, transparent 7vw 14vw), linear-gradient(to top, #ffffff1a, transparent 85%);
+    -webkit-mask-image: linear-gradient(to top, #000 25%, transparent 90%); mask-image: linear-gradient(to top, #000 25%, transparent 90%);
   }
-  .strip { position: absolute; left: 50%; bottom: 0; width: 9vw; height: 100%; translate: -50% 0; background: linear-gradient(to top, #d9c08a30, #d9c08a08); }
-  .crease { position: absolute; left: 50%; translate: -50% 0; width: 18vw; height: 3px; background: #ffffff55; }
+  .strip { position: absolute; left: 50%; bottom: 0; width: 9vw; height: 100%; translate: -50% 0; background: linear-gradient(to top, #ffe3a040, #ffe3a00a); }
+  .crease { position: absolute; left: 50%; translate: -50% 0; width: 18vw; height: 3px; background: #ffffff80; }
   .c1 { bottom: 18%; } .c2 { bottom: 70%; width: 14vw; opacity: .6; }
 
   /* ── Copy ── */
-  .hero-grid { display: grid; gap: 3rem; align-items: center; }
-  .badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 0 1.6rem; padding: .45rem 1rem .45rem .8rem; border: 1px solid #ffffff1f; border-radius: 999px; background: #ffffff08; backdrop-filter: blur(8px); font-size: .85rem; font-weight: 550; animation: fade .8s var(--ease) both; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #c6ff0088; animation: ping 2s infinite; }
-  @keyframes ping { 70% { box-shadow: 0 0 0 9px #c6ff0000; } }
-  h1 { font-size: clamp(4rem, 14vw, 8.6rem); line-height: .9; }
-  .line { display: block; overflow: hidden; padding-bottom: .04em; }
+  .hero-grid { display: grid; gap: 2.5rem; align-items: center; }
+  .badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 0 1.5rem; padding: .45rem 1rem .45rem .8rem; border: 1px solid #ffffff40; border-radius: 999px; background: #ffffff1a; backdrop-filter: blur(8px); font-size: .88rem; font-weight: 650; animation: fade .8s var(--ease) both; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 0 #ffc83d99; animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 9px #ffc83d00; } }
+  h1 { font-size: clamp(3.6rem, 13vw, 8rem); line-height: .92; }
+  :lang(hi) h1, :lang(mr) h1 { font-size: clamp(3rem, 11vw, 6.4rem); line-height: 1.15; }
+  .line { display: block; overflow: hidden; padding-bottom: .06em; }
+  :lang(hi) .line, :lang(mr) .line { overflow: visible; }
   .line > span { display: block; animation: up 1s var(--ease) both; }
   .line:nth-child(2) > span { animation-delay: .08s; }
   .line:nth-child(3) > span { animation-delay: .16s; }
-  @keyframes up { from { transform: translateY(105%); } }
-  .stroke { color: transparent; -webkit-text-stroke: 2px var(--text); }
-  .accent { text-shadow: 0 0 60px #c6ff0055; }
-  .lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: #b4c0cc; max-width: 36ch; margin: 1.6rem 0 0; animation: fade .8s .3s var(--ease) both; }
+  @keyframes up { from { transform: translateY(105%); opacity: 0; } }
+  .stroke { color: transparent; -webkit-text-stroke: 2px #fff; }
+  .gold { background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 24px #ff9f1c66); }
+  .lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: #ffffffe6; max-width: 38ch; margin: 1.5rem 0 0; animation: fade .8s .3s var(--ease) both; }
   .ctas { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; animation: fade .8s .4s var(--ease) both; }
-  .trust { list-style: none; padding: 0; margin: 2.2rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; font-size: .88rem; color: var(--muted); animation: fade .8s .5s var(--ease) both; }
+  .trust { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; font-size: .9rem; color: #ffffffd9; animation: fade .8s .5s var(--ease) both; }
   .trust li { display: inline-flex; align-items: center; gap: .45rem; }
-  .trust svg { width: 16px; height: 16px; color: var(--accent); }
+  .trust svg { width: 18px; height: 18px; color: var(--gold); }
   @keyframes fade { from { opacity: 0; transform: translateY(16px); } }
-  .countdown { display: inline-flex; align-items: center; gap: 1rem; margin: 2rem 0 0; padding: .8rem 1.3rem .8rem .9rem; border-radius: 18px; border: 1px solid #c6ff0040; background: linear-gradient(120deg, #c6ff0014, #ffffff05); animation: fade .8s .6s var(--ease) both; }
-  .countdown b { font-size: 3rem; line-height: 1; color: var(--accent); min-width: 2ch; text-align: center; text-shadow: 0 0 30px #c6ff0066; }
-  .countdown span { font-size: .85rem; color: var(--muted); line-height: 1.35; }
-  .countdown strong { color: var(--text); text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; }
+  .countdown { display: inline-flex; align-items: center; gap: 1rem; margin: 2rem 0 0; padding: .8rem 1.4rem .8rem 1rem; border-radius: 20px; background: #ffffff; color: var(--text); box-shadow: var(--shadow-lg); animation: fade .8s .6s var(--ease) both; }
+  .countdown b { font: 400 3rem/1 'Anton', Impact, sans-serif; min-width: 2ch; text-align: center; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .countdown span { font-size: .85rem; color: var(--muted); line-height: 1.4; }
+  .countdown strong { color: var(--brand); text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
 
   /* ── 3D card fan ── */
   .stage { perspective: 1100px; display: grid; place-items: center; padding: 2rem 14% 1rem; }
   .fan {
     --rx: 0deg; --ry: 0deg;
-    position: relative; width: min(270px, 62vw); aspect-ratio: 3 / 4.2;
-    transform-style: preserve-3d;
-    transform: rotateX(var(--rx)) rotateY(var(--ry));
-    transition: transform .3s var(--ease);
-    animation: float 7s ease-in-out infinite;
+    position: relative; width: min(260px, 60vw); aspect-ratio: 3 / 4.2;
+    transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .3s var(--ease); animation: float 7s ease-in-out infinite;
   }
   .fan:hover { animation-play-state: paused; }
   @keyframes float { 50% { translate: 0 -14px; } }
-  .fan :global(.card-c) { transform: translate3d(-28%, 4%, -120px) rotate(-13deg); opacity: .8; animation: deal-c 1s .2s var(--ease) both; }
-  .fan :global(.card-b) { transform: translate3d(28%, 4%, -80px) rotate(11deg); opacity: .9; animation: deal-b 1s .3s var(--ease) both; }
+  .fan :global(.card-c) { transform: translate3d(-28%, 4%, -120px) rotate(-13deg); animation: deal-c 1s .2s var(--ease) both; }
+  .fan :global(.card-b) { transform: translate3d(28%, 4%, -80px) rotate(11deg); animation: deal-b 1s .3s var(--ease) both; }
   .fan :global(.card-a) { transform: translateZ(0); animation: deal-a 1s var(--ease) both; }
   @keyframes deal-c { from { transform: translate3d(0, 10%, -120px) rotate(0); opacity: 0; } }
   @keyframes deal-b { from { transform: translate3d(0, 10%, -80px) rotate(0); opacity: 0; } }
   @keyframes deal-a { from { transform: translate3d(0, 12%, -60px); opacity: 0; } }
-  .stumps { position: absolute; width: 40%; right: 12%; top: 18%; fill: #e9d3a3; transform: translateZ(25px); filter: drop-shadow(0 10px 18px #0009); }
+  .stumps { position: absolute; width: 38%; right: 12%; top: 26%; fill: #f3d9a4; transform: translateZ(25px); filter: drop-shadow(0 10px 14px #0005); }
   .bails { transform-origin: 60px 10px; animation: bails 1s 1.1s var(--ease) both; }
   @keyframes bails { 40% { transform: translate(14px, -34px) rotate(28deg); opacity: 1; } 100% { transform: translate(26px, -10px) rotate(70deg); opacity: 0; } }
-  .ball {
-    position: absolute; width: 32%; right: -12%; top: -10%;
-    transform: translateZ(110px);
-    filter: drop-shadow(0 20px 26px #000b);
-    animation: ball-in 1.1s .2s var(--ease) both, spin 10s 1.3s linear infinite;
-  }
+  .ball { position: absolute; width: 32%; right: -12%; top: -10%; transform: translateZ(110px); filter: drop-shadow(0 20px 26px #0007); animation: ball-in 1.1s .2s var(--ease) both, spin 10s 1.3s linear infinite; }
   @keyframes ball-in { from { translate: 220px -200px; scale: .25; } }
   @keyframes spin { to { rotate: 360deg; } }
 
-  /* ── Scroll cue ── */
-  .cue { position: absolute; left: 50%; bottom: 1.6rem; translate: -50% 0; width: 26px; height: 42px; border: 2px solid #ffffff40; border-radius: 14px; display: none; }
-  .cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--accent); animation: wheel 1.8s ease-in-out infinite; }
-  @keyframes wheel { 60% { transform: translateY(12px); opacity: 0; } }
-
-  @media (min-width: 1024px) {
-    .hero-grid { grid-template-columns: 1.1fr 1fr; }
-    .fan { width: 300px; }
-    .cue { display: block; }
-  }
+  @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.15fr 1fr; } .fan { width: 290px; } }
 </style>

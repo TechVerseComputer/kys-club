@@ -3,7 +3,15 @@
 import qrcode from 'qrcode-generator';
 import { sb } from '../lib/supabase';
 import { compressPhoto } from '../lib/photo';
-import { istWhen, normalizePhone, normalizeUtr, payRef, profileComplete, upiLink } from '../lib/register';
+import { istWhen as ist, normalizePhone, normalizeUtr, payRef, profileComplete, upiLink } from '../lib/register';
+import { langOf, t as dict } from '../i18n';
+
+// Messages in the page's language (/, /hi/register/, /mr/register/).
+// shortcut: bundles all 3 dictionaries (~20 KB gz); split per language if this page gets slow.
+const lang = langOf(document.documentElement.lang);
+const R = dict(lang).reg;
+const L = R.js;
+const istWhen = (iso: string) => ist(iso, `${lang}-IN`);
 
 type Row = Record<string, any>;
 const STEP = { loading: 0, signin: 0, profile: 1, choose: 2, pay: 2, wait: 2, blocked: 2, done: 3 } as const;
@@ -43,7 +51,7 @@ function say(msg: string | null) {
 
 const friendly = (m: string) =>
   /database error saving new user|only gmail/i.test(m)
-    ? 'Only personal Gmail accounts (@gmail.com) can register. Please sign in with your Gmail.'
+    ? L.gmailOnly
     : m;
 
 function fieldError(id: string, msg: string) {
@@ -75,7 +83,7 @@ async function route() {
     sb.from('tournaments').select('id, name, status, reg_closes_at, pay_closes_at, selection_at, selection_venue').neq('status', 'draft').order('starts_on', { ascending: false }).limit(1).maybeSingle(),
     sb.from('teams').select('*').eq('captain_id', uid).neq('status', 'rejected').order('id', { ascending: false }).limit(1).maybeSingle(),
   ]);
-  if (p.error || !p.data) { say('Could not load your profile. Please refresh the page.'); return show('signin'); }
+  if (p.error || !p.data) { say(L.loadFail); return show('signin'); }
   profile = p.data;
   settings = s.data ?? {};
   tournament = t.data;
@@ -93,12 +101,12 @@ async function route() {
   if (open?.utr) return showWait(open);
   if (!team && !open && !rejected) {
     if (!tournament || tournament.status !== 'open' || closed(tournament.reg_closes_at)) {
-      return blocked('Registration is closed', 'Registration for this season has closed. Please contact the organisers.');
+      return blocked(L.closedH, L.closedP);
     }
     return showChoose();
   }
   if (!open?.utr && closed(tournament?.pay_closes_at)) {
-    return blocked('Payment deadline has passed', 'Please contact the organisers if you still want to join, they can extend the deadline.');
+    return blocked(L.lateH, L.lateP);
   }
   return showPay(open, rejected);
 }
@@ -106,10 +114,10 @@ async function route() {
 // Deadlines (choose + pay screens) and the selection meeting (waiting + done screens), from the admin's settings.
 function showSeasonNotes() {
   const t = tournament;
-  const dl = t ? [`Register by ${istWhen(t.reg_closes_at)}`, t.pay_closes_at && `pay by ${istWhen(t.pay_closes_at)}`].filter(Boolean).join(' · ') : '';
+  const dl = t ? L.deadlines(istWhen(t.reg_closes_at), t.pay_closes_at ? istWhen(t.pay_closes_at) : null) : '';
   document.querySelectorAll<HTMLElement>('[data-deadlines]').forEach((el) => { el.hidden = !dl; el.textContent = dl; });
   const sel = t?.selection_at
-    ? `Player selection (captains' rating + lucky draw): ${istWhen(t.selection_at)} · Venue: ${t.selection_venue || 'to be announced'}`
+    ? L.selection(istWhen(t.selection_at), t.selection_venue || null)
     : '';
   document.querySelectorAll<HTMLElement>('[data-selection]').forEach((el) => { el.hidden = !sel; el.textContent = sel; });
 }
@@ -119,7 +127,7 @@ const closed = (iso?: string | null) => !!iso && Date.now() > Date.parse(iso);
 $('#google').addEventListener('click', async () => {
   const { error } = await sb.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${location.origin}/register/`, queryParams: { prompt: 'select_account' } },
+    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } },
   });
   if (error) say(friendly(error.message));
 });
@@ -147,7 +155,7 @@ function setPreview(src: string) {
   preview.src = src;
   preview.hidden = false;
   $('#photo-empty').hidden = true;
-  $('#photo-btn').textContent = 'Change photo';
+  $('#photo-btn').textContent = R.changePhoto;
 }
 
 $<HTMLInputElement>('#photo').addEventListener('change', async (e) => {
@@ -174,25 +182,25 @@ form.addEventListener('submit', async (e) => {
   const terms = $<HTMLInputElement>('#terms').checked;
 
   const errors: [string, string][] = [
-    ['photo', !newPhoto && !profile.photo_url ? 'Please add a clear photo of your face.' : ''],
-    ['full_name', name.length < 3 ? 'Enter your full name.' : ''],
-    ['phone', !phone ? 'Enter a valid 10-digit Indian mobile number.' : ''],
-    ['flat_no', !flat ? 'Enter your flat or house number.' : ''],
-    ['tshirt_size', !size ? 'Choose your T-shirt size.' : ''],
-    ['terms', !terms ? 'Please accept the terms & conditions to continue.' : ''],
+    ['photo', !newPhoto && !profile.photo_url ? L.photoErr : ''],
+    ['full_name', name.length < 3 ? L.nameErr : ''],
+    ['phone', !phone ? L.phoneErr : ''],
+    ['flat_no', !flat ? L.flatErr : ''],
+    ['tshirt_size', !size ? L.sizeErr : ''],
+    ['terms', !terms ? L.termsErr : ''],
   ];
   errors.forEach(([id, msg]) => fieldError(id, msg));
   const first = errors.find(([, m]) => m);
   if (first) { (document.getElementById(first[0]) ?? $(`#err-${first[0]}`)).focus?.(); return; }
 
   const btn = $<HTMLButtonElement>('#save');
-  busy(btn, true, 'Saving…');
+  busy(btn, true, L.saving);
   try {
     let photo_url = profile.photo_url;
     if (newPhoto) {
       const path = `${uid}/${Date.now()}.${newPhoto.type === 'image/webp' ? 'webp' : 'jpg'}`;
       const up = await sb.storage.from('avatars').upload(path, newPhoto, { contentType: newPhoto.type, cacheControl: '31536000' });
-      if (up.error) throw new Error(`Photo upload failed: ${up.error.message}`);
+      if (up.error) throw new Error(`${L.uploadFail} ${up.error.message}`);
       photo_url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
       newPhoto = null;
     }
@@ -228,15 +236,15 @@ chooseForm.addEventListener('submit', async (e) => {
   if (!asCaptain()) return showPay(null);
 
   const name = $<HTMLInputElement>('#team_name').value.trim().replace(/\s+/g, ' ');
-  fieldError('team_name', name.length < 2 ? 'Enter a team name (2–40 characters).' : '');
+  fieldError('team_name', name.length < 2 ? L.teamErr : '');
   if (name.length < 2) return $('#team_name').focus();
-  if (!tournament) return fieldError('team_name', "Team registration isn't open yet. Please check back soon.");
+  if (!tournament) return fieldError('team_name', L.teamClosed);
 
   const btn = $<HTMLButtonElement>('#choose-save');
-  busy(btn, true, 'Creating team…');
+  busy(btn, true, L.creating);
   const { data, error } = await sb.from('teams').insert({ tournament_id: tournament.id, name }).select().single();
   busy(btn, false, '');
-  if (error?.code === '23505') return fieldError('team_name', 'That team name is already taken. Try another.');
+  if (error?.code === '23505') return fieldError('team_name', L.teamTaken);
   if (error) return say(error.message);
   team = data;
   await showPay(null);
@@ -245,25 +253,25 @@ chooseForm.addEventListener('submit', async (e) => {
 // ── 3 · Pay ──
 async function showPay(open: Row | null, rejected?: Row) {
   if (!settings.upi_vpa || settings.upi_vpa === 'change-me@upi') {
-    return blocked('Payments open soon', "Your details are saved. We'll switch on payments shortly — come back to this page to pay.");
+    return blocked(L.payOffH, L.payOffP);
   }
   payment = open;
   if (!payment) {
     // amount is set by the database trigger, never by the browser
     const row = team ? { purpose: 'team_entry', team_id: team.id } : { purpose: 'player_registration' };
     const { data, error } = await sb.from('payments').insert(row).select().single();
-    if (error) return blocked('Payment not needed', friendly(error.message));
+    if (error) return blocked(L.noPayH, friendly(error.message));
     payment = data;
   }
   const rej = $('#rejected');
   rej.hidden = !rejected || !!open;
-  if (rejected) rej.textContent = `Your earlier payment (UTR ${rejected.utr ?? '—'}) wasn't approved${rejected.note ? `: ${rejected.note}` : ''}. Please pay again or contact the organisers.`;
+  if (rejected) rej.textContent = L.rejected(rejected.utr ?? '—', rejected.note ?? '');
 
   const amount = Number(payment!.amount);
   const ref = payRef(payment!.id, payment!.purpose);
   const link = upiLink(settings.upi_vpa, settings.club_name ?? 'KYS Club', amount, ref);
-  setText('[data-pay-for]', team ? `Team entry for ${team.name}. Covers your own registration.` : 'Includes your Season 2 T-shirt.');
-  setText('[data-other]', team ? 'player' : 'captain');
+  setText('[data-pay-for]', team ? L.payForTeam(team.name) : L.payForPlayer);
+  setText('[data-other]', team ? L.other.player : L.other.captain);
   setText('[data-amount]', String(amount));
   setText('[data-vpa]', settings.upi_vpa);
   setText('[data-ref]', ref);
@@ -287,7 +295,7 @@ $('#switch').addEventListener('click', async () => {
   }
   if (team) {
     const { error } = await sb.from('teams').delete().eq('id', team.id);
-    if (error) return say('Could not remove your team — please contact the organisers.');
+    if (error) return say(L.removeTeamFail);
     team = null;
   }
   $<HTMLInputElement>('#team_name').value = '';
@@ -296,22 +304,22 @@ $('#switch').addEventListener('click', async () => {
 
 $('#copy-vpa').addEventListener('click', async (e) => {
   await navigator.clipboard?.writeText(settings.upi_vpa);
-  (e.target as HTMLElement).textContent = 'Copied';
+  (e.target as HTMLElement).textContent = R.copied;
 });
 
 $<HTMLFormElement>('#utr-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   say(null);
   const utr = normalizeUtr($<HTMLInputElement>('#utr').value);
-  fieldError('utr', utr ? '' : 'Enter the UTR exactly as shown in your UPI app (letters and numbers only).');
+  fieldError('utr', utr ? '' : L.utrErr);
   if (!utr || !payment) return;
   const btn = $<HTMLButtonElement>('#utr-save');
-  busy(btn, true, 'Submitting…');
+  busy(btn, true, L.submitting);
   const { data, error } = await sb.from('payments').update({ utr }).eq('id', payment.id).select();
   busy(btn, false, '');
-  if (error?.code === '23505') return fieldError('utr', 'This UTR has already been used. Check you copied your own transaction ID.');
+  if (error?.code === '23505') return fieldError('utr', L.utrUsed);
   if (error) return say(error.message);
-  if (!data?.length) return say('This payment can no longer be changed. Refresh the page to see its status.');
+  if (!data?.length) return say(L.locked);
   await route();
 });
 
@@ -327,8 +335,8 @@ function showDone() {
   $<HTMLImageElement>('[data-photo]').src = profile.photo_url ?? '';
   setText('[data-name]', profile.full_name);
   setText('[data-size]', profile.tshirt_size ?? '—');
-  setText('[data-role-line]', team ? `Captain · ${team.name}` : 'Registered');
-  if (team) setText('[data-done-next]', 'Your squad is filled by the online lucky draw after the captains’ rating meeting.');
+  setText('[data-role-line]', team ? `${R.captainOf} · ${team.name}` : R.registered);
+  if (team) setText('[data-done-next]', R.doneNextCaptain);
   show('done');
 }
 

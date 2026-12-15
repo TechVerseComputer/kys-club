@@ -1,25 +1,26 @@
 ---
-import { SEASON } from '../data/season';
-const items = [SEASON.name, `${SEASON.format} · ${SEASON.startLabel}`, `${SEASON.teams} · ${SEASON.squad}`, `Captain entry ₹${SEASON.captainFee}`, `Player ₹${SEASON.playerFee} + T-shirt`, 'Society members only', 'Ball-by-ball live', 'Group A · B · C'];
+import { langOf, t } from '../i18n';
+const T = t(langOf(Astro.currentLocale)).ticker;
 ---
 <div class="ticker">
-  <div class="track display" aria-hidden="true">
-    {[0, 1].map(() => items.map((t) => <span>{t}<b>✦</b></span>))}
+  <div class="track" aria-hidden="true">
+    {[0, 1].map(() => T.items.map((x) => <span>{x}<b>✦</b></span>))}
   </div>
-  <p class="sr-only">{items.join(', ')}</p>
-  <button class="pause" type="button" aria-pressed="false" aria-label="Pause scrolling text" data-pause>
+  <p class="sr-only">{T.items.join(', ')}</p>
+  <button class="pause" type="button" aria-pressed="false" aria-label={T.pause} data-pause data-play-label={T.play} data-pause-label={T.pause}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5h3v14H8zM13 5h3v14h-3z" /><path class="i-play" d="M8 5l11 7-11 7z" /></svg>
   </button>
 </div>
 
 <style>
-  .ticker { position: relative; overflow: hidden; background: var(--accent); color: var(--bg); transform: rotate(-2deg) scale(1.04); padding-block: .8rem; box-shadow: 0 20px 60px -20px #c6ff0066; }
-  .track { display: flex; width: max-content; font-size: clamp(1.2rem, 2.4vw, 1.6rem); animation: marquee 32s linear infinite; }
+  .ticker { position: relative; z-index: 2; overflow: hidden; margin-top: -1.6rem; background: var(--grad-dark); color: var(--gold); transform: rotate(-1.5deg) scale(1.03); padding-block: .85rem; box-shadow: var(--shadow-lg); }
+  .track { display: flex; width: max-content; font: 400 clamp(1.15rem, 2.3vw, 1.5rem)/1.3 var(--display); text-transform: uppercase; animation: marquee 34s linear infinite; }
+  :lang(hi) .track, :lang(mr) .track { font-family: var(--body); font-weight: 800; }
   .track span { white-space: nowrap; display: inline-flex; align-items: center; }
-  .track b { font-weight: 400; margin-inline: 1.6rem; font-size: .7em; }
+  .track b { font-weight: 400; margin-inline: 1.6rem; font-size: .7em; color: #ff7aa2; }
   :global(.paused) > .track { animation-play-state: paused; }
   @keyframes marquee { to { transform: translateX(-50%); } }
-  .pause { position: absolute; right: max(1rem, 3vw); top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--bg); color: var(--accent); display: grid; place-items: center; cursor: pointer; }
+  .pause { position: absolute; right: max(1rem, 3vw); top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--grad-gold); color: #2a1400; display: grid; place-items: center; cursor: pointer; }
   .pause svg { width: 16px; fill: currentColor; }
   .i-play { display: none; }
   .pause[aria-pressed='true'] .i-pause { display: none; }

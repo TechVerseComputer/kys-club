@@ -26,5 +26,5 @@ export const profileComplete = (p: Record<string, unknown>) =>
   ['full_name', 'phone', 'photo_url', 'flat_no', 'tshirt_size', 'terms_accepted_at'].every((k) => !!p[k]);
 
 /** A moment shown in India time, e.g. "Sun, 24 Jan, 7:00 pm". */
-export const istWhen = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+export const istWhen = (iso: string, locale = 'en-IN') =>
+  new Date(iso).toLocaleString(locale, { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

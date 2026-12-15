@@ -51,7 +51,7 @@ const sections = [
 ];
 ---
 <Base title={`Terms & conditions — KYS Club ${SEASON.name}`} description={`Terms and conditions for KYS Club ${SEASON.name}: eligibility, fees, refunds, photos and conduct.`}>
-  <Nav />
+  <Nav solid translated={false} />
   <main class="wrap terms">
     <p class="eyebrow">{SEASON.name}</p>
     <h1>Terms &amp; <span class="accent">conditions</span></h1>
@@ -71,12 +71,12 @@ const sections = [
 <style>
   .terms { max-width: 760px; padding-block: 130px 5rem; }
   h1 { font-size: clamp(3rem, 10vw, 5.5rem); margin-bottom: 1.6rem; }
-  .draft { padding: 1rem 1.2rem; border-radius: 14px; border: 1px solid #ffc83d55; background: #ffc83d12; color: #e8dcc0; margin: 0 0 2.5rem; }
+  .draft { padding: 1rem 1.2rem; border-radius: 14px; border: 1px solid #ffd98a; background: #fff7e0; color: #5a3a06; margin: 0 0 2.5rem; }
   .draft strong { color: var(--grade-a); }
   ol { padding: 0; margin: 0 0 3rem; list-style: none; counter-reset: t; }
   li { counter-increment: t; padding: 1.6rem 0; border-top: 1px solid var(--line); }
   h2 { font-size: 1.6rem; margin: 0 0 .8rem; display: flex; gap: .8rem; align-items: baseline; }
   h2::before { content: counter(t, decimal-leading-zero); color: var(--accent); font-size: 1rem; }
-  li p { color: #c3ccd5; margin: 0 0 .7rem; }
+  li p { color: var(--muted); margin: 0 0 .7rem; }
   .todo { color: var(--grade-a) !important; font-style: italic; }
 </style>
