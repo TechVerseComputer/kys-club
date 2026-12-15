@@ -264,4 +264,31 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   await db.exec(`delete from tournaments where id = ${tid}; delete from auth.users where email like 'draw%@gmail.com'`);
 }
 
+// lucky draw, 4 teams x 12 players (5 A, 4 B, 3 C), three Group A captains, roomy squads: run it 25 times.
+// Every time: 3 players each, Group A never piles up in one team, every pick is in the draw record.
+{
+  await as(A);
+  await db.exec(`update profiles set reg_paid = false`);
+  const ids = Array.from({ length: 16 }, (_, i) => `00000000-0000-0000-0000-0000000008${String(i).padStart(2, '0')}`);
+  await db.exec(`insert into auth.users(id,email) select id::uuid, 'fair' || right(id, 2) || '@gmail.com' from unnest(array['${ids.join("','")}']) id`);
+  const gr = ['A', 'A', 'A', 'A', 'A', 'B', 'B', 'B', 'B', 'C', 'C', 'C', 'A', 'A', 'A', 'C']; // last 4 are captains
+  for (let i = 0; i < 16; i++) await db.exec(`update profiles set full_name='Fair ${i}', reg_paid=${i < 12}, grade='${gr[i]}' where id='${ids[i]}'`);
+  let bad = 0;
+  for (let run = 0; run < 25; run++) {
+    const tid = (await one(`insert into tournaments (name, format, starts_on, ends_on, reg_closes_at, overs, players_per_side, entry_fee, max_teams, min_squad, max_squad, status)
+      values ('Fair ${run}', 'league', '2030-01-01', '2030-01-01', now() + interval '1 day', 6, 7, 999, 4, 1, 15, 'open') returning id`)).id;
+    for (let k = 0; k < 4; k++) await db.exec(`insert into teams (tournament_id, name, captain_id, status) values (${tid}, 'FT${k}', '${ids[12 + k]}', 'approved');
+      insert into team_players (team_id, tournament_id, player_id) select id, ${tid}, captain_id from teams where tournament_id = ${tid} and name = 'FT${k}'`);
+    for (let i = 0; i < 12; i++) await db.exec(`select draw_next(${tid})`);
+    const r = await q(`select t.id, count(*) filter (where tp.player_id <> t.captain_id)::int drawn,
+        count(*) filter (where p.grade = 'A' and tp.player_id <> t.captain_id)::int a_drawn, count(*) filter (where p.grade = 'A')::int a_all
+      from teams t join team_players tp on tp.team_id = t.id join profiles p on p.id = tp.player_id where t.tournament_id = ${tid} group by t.id`);
+    const aAll = r.map((x) => x.a_all), logN = (await one(`select count(*)::int n from draw_log where tournament_id = ${tid}`)).n;
+    if (!r.every((x) => x.drawn === 3) || Math.max(...aAll) - Math.min(...aAll) > 1 || r.some((x) => x.a_drawn > 2) || logN !== 12) { bad++; console.log('unfair run', run, JSON.stringify(r), logN); }
+    await db.exec(`delete from tournaments where id = ${tid}`);
+  }
+  ok(bad === 0, 'fair draw 25 times: 3 each, Group A spread, all picks recorded');
+  await db.exec(`delete from auth.users where email like 'fair%@gmail.com'`);
+}
+
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

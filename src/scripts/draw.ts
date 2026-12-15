@@ -24,17 +24,19 @@ async function load() {
     $('#season').textContent = `${data.name} · Player selection`;
   }
   const sid = season.id;
-  const [tm, tp, pl] = await Promise.all([
+  const [tm, tp, pl, lg] = await Promise.all([
     sb.from('teams').select('id, name, captain_id').eq('tournament_id', sid).eq('status', 'approved').order('id'),
     sb.from('team_players').select('team_id, player_id, drawn_at').eq('tournament_id', sid),
     sb.rpc('draw_pool', { p_tournament: sid }),
+    sb.from('draw_log').select('id, player_id, team_id, grade, drawn_at').eq('tournament_id', sid).order('id'),
   ]);
-  const err = tm.error ?? tp.error ?? pl.error;
+  const err = tm.error ?? tp.error ?? pl.error ?? lg.error;
   if (err) return say(err.message);
   const teams = tm.data!, squads = tp.data!;
   const prevPool = pool;
   pool = pl.data as Row[];
-  const ids = [...new Set([...squads.map((s) => s.player_id), ...teams.map((t) => t.captain_id)])];
+  const log = lg.data!;
+  const ids = [...new Set([...squads.map((s) => s.player_id), ...teams.map((t) => t.captain_id), ...log.map((l) => l.player_id)])];
   const { data: people } = ids.length ? await sb.from('public_players').select('id, full_name, grade').in('id', ids) : { data: [] as Row[] };
   const who = new Map((people ?? []).map((p) => [p.id, p]));
   const name = (id: string) => who.get(id)?.full_name ?? '?';
@@ -66,9 +68,20 @@ async function load() {
         const mem = squads.filter((s) => s.team_id === t.id && s.player_id !== t.captain_id)
           .sort((a, b) => order(who.get(a.player_id)?.grade).localeCompare(order(who.get(b.player_id)?.grade)) || name(a.player_id).localeCompare(name(b.player_id)));
         return `<article class="team"><h3>${esc(t.name)}</h3><span class="muted">${chip(who.get(t.captain_id)?.grade ?? null)} Captain: ${esc(name(t.captain_id))}</span>
-          <ul>${mem.map((s) => `<li${fresh.some((f) => f.player_id === s.player_id) ? ' class="new"' : ''}>${chip(who.get(s.player_id)?.grade ?? null)}${esc(name(s.player_id))}</li>`).join('') || '<li class="muted">No players yet</li>'}</ul></article>`;
+          <ul>${mem.map((s) => `<li${fresh.some((f) => f.player_id === s.player_id) ? ' class="new"' : ''}>${chip(who.get(s.player_id)?.grade ?? null)}${esc(name(s.player_id))}${s.drawn_at ? '' : ' <span class="hand">placed by hand</span>'}</li>`).join('') || '<li class="muted">No players yet</li>'}</ul></article>`;
       }).join('')
     : '<p class="empty">No approved teams yet.</p>';
+
+  // every pick ever made; a player who is no longer where the draw put them is flagged
+  const tName = (id: number) => teams.find((t) => t.id === id)?.name ?? 'a removed team';
+  const ist = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  $('#log').innerHTML = log.length
+    ? log.map((l) => {
+        const now = squads.find((s) => s.player_id === l.player_id);
+        const moved = !now ? ' <span class="hand">later taken out by hand</span>' : now.team_id !== l.team_id ? ` <span class="hand">later moved by hand to ${esc(tName(now.team_id))}</span>` : '';
+        return `<li><span class="muted">${ist(l.drawn_at)}</span> ${chip(l.grade)} <b>${esc(name(l.player_id))}</b> → ${esc(tName(l.team_id))}${moved}</li>`;
+      }).join('')
+    : '<li class="muted">No picks yet.</li>';
 
 }
 

@@ -30,6 +30,10 @@ import Nav from '../components/Nav.astro';
 
     <h2>Teams</h2>
     <div class="teams" id="teams"></div>
+
+    <h2>Draw record</h2>
+    <p class="muted">Every pick, in order, with the time. It is kept for good and cannot be changed or deleted from the app, so a draw cannot be quietly run again.</p>
+    <ol class="log" id="log"></ol>
   </main>
 </Base>
 
@@ -63,6 +67,9 @@ import Nav from '../components/Nav.astro';
   .dr .team li.new { animation: flash 2.4s var(--ease); border-radius: 8px; }
   @keyframes flash { 0%, 40% { background: #ffe9a8; } 100% { background: transparent; } }
   .dr .muted { color: var(--muted); }
+  .dr .hand { padding: .1rem .45rem; border-radius: 6px; background: #fee2e2; color: #991b1b; font-size: .78rem; font-weight: 700; }
+  .dr .log { display: grid; gap: .4rem; padding-left: 1.6rem; }
+  .dr .log li { padding: .35rem 0; border-bottom: 1px solid var(--line); }
   @media (max-width: 700px) { .dr #full { display: none; } }
   .dr:fullscreen { background: var(--bg); overflow: auto; max-width: none; padding: 2rem 3vw; }
   @media (prefers-reduced-motion: reduce) { .dr .st-name.land, .dr .team li.new { animation: none; } }
