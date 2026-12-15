@@ -17,7 +17,7 @@ team registration with entry fees, online money collection, fixtures, live score
 | Login | Email magic link / OTP + Google sign-in | Free (SMS OTP costs money) |
 | Motion / 3D | CSS 3D transforms, layered WebP cutouts, scroll-driven CSS animations, View Transitions | Rich feel without Three.js/heavy libraries |
 
-The only cost that may appear: a custom domain (~$10/yr). `kysclub.pages.dev` is free.
+The only cost that may appear: a custom domain (~$10/yr). The site runs free on Vercel at `https://kysckalwa.vercel.app`.
 
 ## Run locally
 

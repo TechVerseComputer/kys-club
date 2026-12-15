@@ -9,7 +9,7 @@ Each phase ends with something usable. Tick the done-criteria before moving on.
 - [x] Astro project skeleton + design tokens + fonts + "coming soon" page (Lighthouse mobile: 100/100/100/100, LCP 0.9 s)
 - [ ] Deploy to Cloudflare Pages
 - [x] GitHub Actions keep-alive workflow (needs repo secrets)
-- **Done when:** `kysclub.pages.dev` is live and scores ≥ 90 on mobile Lighthouse
+- **Done when:** `kysckalwa.vercel.app` is live and scores ≥ 90 on mobile Lighthouse
 
 ## Phase 1 — Public site & look (3–4 days)
 - [ ] Home: hero with 3D cutouts, counters, upcoming fixtures, CTA
