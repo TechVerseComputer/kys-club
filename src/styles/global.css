@@ -22,6 +22,7 @@
 @view-transition { navigation: auto; }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; } /* components set display: grid/flex, which would override hidden */
 html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;

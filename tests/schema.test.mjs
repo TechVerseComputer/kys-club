@@ -107,4 +107,26 @@ const bs = await one(`select * from bowling_stats where player_id='${Q1}'`);
 ok(bs.overs === '1.0' && Number(bs.economy) === 14, 'bowling stats ' + JSON.stringify(bs));
 const st = await q(`select name, played, won, lost, pts, nrr from standings order by pts desc`);
 ok(st[0].name === 'Lions' && st[0].pts == 2 && Number(st[0].nrr) === 16 && Number(st[1].nrr) === -16, 'standings ' + JSON.stringify(st));
+
+// ── Privileges + RLS as real API roles (not superuser) ──
+const asRole = (role, uid = '') => db.exec(`reset role; select set_config('app.uid', '${uid}', false); set role ${role}`);
+await asRole('authenticated', P2);
+ok((await q(`select * from club_settings`)).length === 1, 'signed-in user reads club settings');
+ok((await q(`select phone from profiles where id='${P1}'`)).length === 0, "can't read another player's phone");
+ok((await q(`select * from public_players where id='${P1}'`)).length === 1, 'public player view works');
+await expectErr(`update profiles set reg_paid=true where id='${P2}'`, 'permission denied');
+await expectErr(`update profiles set role='admin' where id='${P2}'`, 'permission denied');
+await expectErr(`select verify_payment(1,true)`, 'Admins only');
+await db.exec(`update profiles set full_name='Player Two', phone='+919876500000', photo_url='x', flat_no='A-101', tshirt_size='M', terms_accepted_at=now() where id='${P2}'`);
+await expectErr(`insert into payments(purpose,amount,status) values ('player_registration',1,'verified')`, 'row-level security');
+await db.exec(`insert into payments(purpose,amount) values ('player_registration',1)`);
+await db.exec(`update payments set utr='123456789012' where payer_id='${P2}'`);
+await expectErr(`update payments set status='verified' where payer_id='${P2}'`, 'permission denied');
+ok((await q(`select * from payments`)).length === 1, 'player sees only own payments');
+await asRole('anon');
+ok((await q(`select * from tournaments`)).length === 1, 'visitor sees open tournament');
+ok((await q(`select * from profiles`)).length === 0, 'visitor sees no private profiles');
+await expectErr(`insert into teams(tournament_id,name) values (1,'Ghost')`, 'permission denied');
+await db.exec('reset role');
+
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

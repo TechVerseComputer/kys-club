@@ -18,6 +18,7 @@ const tickets = [
     note: 'Includes your Season 2 T-shirt',
     items: ['Sign in with your Gmail account', 'Full name and contact number', 'A clear, front-facing photo', 'Flat number and T-shirt size'],
     shirt: true,
+    cta: { href: '/register/', label: 'Register now' },
   },
 ];
 ---
@@ -49,6 +50,7 @@ const tickets = [
         <ul class="items">
           {t.items.map((i) => <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={check} /></svg>{i}</li>)}
         </ul>
+        <div class="act">{t.cta ? <a href={t.cta.href} class="btn btn-primary">{t.cta.label} <span aria-hidden="true">→</span></a> : <span class="soon">Team registration opens soon</span>}</div>
         <p class="fine">Non-refundable · <a href="/terms">T&amp;C apply</a></p>
       </article>
     ))}
@@ -90,6 +92,9 @@ const tickets = [
   .items { list-style: none; margin: 0; padding: 1.6rem 1.8rem .4rem; display: grid; gap: .75rem; }
   .items li { display: flex; gap: .65rem; align-items: center; }
   .items svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+  .act { padding: 1rem 1.8rem 0; }
+  .act .btn { width: 100%; }
+  .soon { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; border: 1px dashed var(--line); color: var(--muted); font-weight: 600; font-size: .92rem; }
   .fine { margin: 0; padding: 1rem 1.8rem 1.6rem; font-size: .82rem; color: var(--muted); }
   .fine a { color: var(--text); text-underline-offset: 3px; }
   .society { display: flex; gap: 1rem; align-items: center; margin-top: 1.4rem; padding: 1.1rem 1.4rem; border-radius: 18px; border: 1px solid #ffc83d40; background: #ffc83d0d; }

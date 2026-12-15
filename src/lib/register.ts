@@ -1,0 +1,26 @@
+// Pure helpers for registration — no DOM or network, so they're unit-tested in tests/register.test.mjs.
+
+/** Indian mobile → +91XXXXXXXXXX, or null if it isn't a valid 10-digit mobile number. */
+export function normalizePhone(input: string): string | null {
+  const d = input.replace(/[\s\-()]/g, '').replace(/^(\+?91|0)(?=\d{10}$)/, '');
+  return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : null;
+}
+
+/** UPI transaction ID (UTR): letters/digits only, 6–35 long (matches the DB check). */
+export function normalizeUtr(input: string): string | null {
+  const u = input.replace(/\s/g, '').toUpperCase();
+  return /^[A-Z0-9]{6,35}$/.test(u) ? u : null;
+}
+
+/** Payment reference shown to the payer and put in the UPI note, e.g. KYS-REG-42. */
+export const payRef = (id: number, purpose: string) => `KYS-${purpose === 'team_entry' ? 'TEAM' : 'REG'}-${id}`;
+
+/** upi:// deep link that opens any UPI app with payee, amount and note filled in. */
+export function upiLink(vpa: string, name: string, amount: number, note: string): string {
+  const q = new URLSearchParams({ pa: vpa, pn: name, am: amount.toFixed(2), cu: 'INR', tn: note });
+  return `upi://pay?${q.toString().replace(/\+/g, '%20')}`;
+}
+
+/** A profile can pay once every required field and the T&C are in (mirrors profile_complete() in SQL). */
+export const profileComplete = (p: Record<string, unknown>) =>
+  ['full_name', 'phone', 'photo_url', 'flat_no', 'tshirt_size', 'terms_accepted_at'].every((k) => !!p[k]);
