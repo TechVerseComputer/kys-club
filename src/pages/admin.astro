@@ -36,6 +36,7 @@ import '../styles/history.css';
       <nav class="side" role="tablist" aria-label="Sections" aria-orientation="vertical">
         <button type="button" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg><span>Dashboard</span></button>
         <button type="button" role="tab" id="tab-pay" aria-controls="pane-pay" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg><span>To verify</span> <span class="count" data-count="pay"></span></button>
+        <button type="button" role="tab" id="tab-ledger" aria-controls="pane-ledger" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 7h6M9 11h6M9 15h4"/></svg><span>Ledger</span></button>
         <button type="button" role="tab" id="tab-players" aria-controls="pane-players" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/></svg><span>Players</span> <span class="count" data-count="players"></span></button>
         <button type="button" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Teams &amp; captains</span> <span class="count" data-count="teams"></span></button>
         <button type="button" role="tab" id="tab-matches" aria-controls="pane-matches" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Matches</span> <span class="count" data-count="matches"></span></button>
@@ -65,6 +66,34 @@ import '../styles/history.css';
       <div role="tabpanel" id="pane-pay" aria-labelledby="tab-pay" hidden>
         <p class="muted small">Check each UTR in the club's UPI app or bank statement, and the flat number against the society list, before approving.</p>
         <div id="pay-list" class="pay-list"></div>
+      </div>
+
+      <div role="tabpanel" id="pane-ledger" aria-labelledby="tab-ledger" hidden>
+        <dl class="stats" id="l-sum"></dl>
+        <p class="warn-text" id="l-missing" hidden>Spending can't be saved yet: run docs/migrations/014-ledger.sql in Supabase → SQL editor.</p>
+        <div class="l-forms">
+          <form id="cash-form" class="settings l-card" novalidate>
+            <h3>Cash received</h3>
+            <div class="field">
+              <label for="cash-who" class="label">Who paid</label>
+              <select id="cash-who" required></select>
+              <p class="hint">Only people who filled in all their details and haven&apos;t paid yet. Their fee is set by the app (player or team entry), and they are registered at once.</p>
+            </div>
+            <button type="submit" class="btn btn-primary">Record cash</button>
+          </form>
+          <form id="exp-form" class="settings l-card" novalidate>
+            <h3>Money spent</h3>
+            <div class="field"><label for="exp-item" class="label">What for</label><input id="exp-item" maxlength="120" required placeholder="e.g. T-shirts (40), ground booking" /></div>
+            <div class="row3">
+              <div class="field"><label for="exp-amount" class="label">Amount ₹</label><input id="exp-amount" type="number" min="1" step="1" inputmode="numeric" required /></div>
+              <div class="field"><label for="exp-date" class="label">Date</label><input id="exp-date" type="date" required /></div>
+              <div class="field"><label for="exp-to" class="label">Paid to</label><input id="exp-to" maxlength="80" placeholder="Shop / person" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add spending</button>
+          </form>
+        </div>
+        <div class="bar"><h3>All money in and out</h3><button type="button" class="btn btn-ghost btn-sm" id="l-csv">Download CSV</button></div>
+        <div class="table-wrap"><table id="l-table"></table></div>
       </div>
 
       <div role="tabpanel" id="pane-players" aria-labelledby="tab-players" hidden>
@@ -254,6 +283,10 @@ import '../styles/history.css';
   .pay-list :global(.empty) { padding: 2rem; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 18px; }
 
   .settings { max-width: 560px; display: grid; gap: 1.1rem; }
+  .l-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+  .l-card { max-width: none; padding: 1.2rem; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); align-content: start; }
+  .l-card h3 { margin: 0; }
+  .adm .in { color: var(--ok); font-weight: 700; } .adm .out { color: #b91c1c; font-weight: 700; }
   .field { display: grid; gap: .35rem; }
   .label { font-weight: 650; font-size: .9rem; }
   .hint { margin: 0; font-size: .8rem; color: var(--muted); }

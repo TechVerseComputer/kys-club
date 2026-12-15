@@ -16,6 +16,7 @@ create publication supabase_realtime;`);
 await db.exec(readFileSync(new URL('../docs/03-schema.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/011-super-over.sql', import.meta.url), 'utf8')); // safe to run again
 await db.exec(readFileSync(new URL('../docs/migrations/013-lucky-draw.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/014-ledger.sql', import.meta.url), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -289,6 +290,24 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   }
   ok(bad === 0, 'fair draw 25 times: 3 each, Group A spread, all picks recorded');
   await db.exec(`delete from auth.users where email like 'fair%@gmail.com'`);
+}
+
+// ledger: cash received by hand counts like an approved UPI payment, even after the deadline; spending is recorded
+{
+  const X = '00000000-0000-0000-0000-000000000901';
+  await db.exec(`insert into auth.users(id,email) values ('${X}','cashpayer@gmail.com');
+    update profiles set full_name='Cash Payer', phone='+919800090100', photo_url='x', flat_no='F-1', tshirt_size='M', terms_accepted_at=now() where id='${X}'`);
+  await as(X); await db.exec(`insert into payments(purpose,amount) values ('player_registration',1)`);   // started, "pay later"
+  await as(A); await db.exec(`update tournaments set pay_closes_at = now() - interval '1 hour' where id = (select id from current_season())`);
+  await as(C); await expectErr(`select record_cash('${X}')`, 'Admins only');
+  await as(A); await db.exec(`select record_cash('${X}')`);
+  const cp = await q(`select method, status, amount from payments where payer_id='${X}'`);
+  ok(cp.length === 1 && cp[0].method === 'cash' && cp[0].status === 'verified' && Number(cp[0].amount) === 299, 'cash uses the open payment, approved ' + JSON.stringify(cp));
+  ok((await one(`select reg_paid from profiles where id='${X}'`)).reg_paid === true, 'cash payer registered');
+  await expectErr(`select record_cash('${X}')`, 'Already paid');
+  await db.exec(`insert into expenses(item, amount, paid_to) values ('T-shirts', 4500, 'Printer')`);
+  ok(Number((await one(`select sum(amount) s from expenses`)).s) === 4500, 'expense recorded');
+  await db.exec(`update tournaments set pay_closes_at = null where id = (select id from current_season()); delete from payments where payer_id='${X}'; delete from auth.users where id='${X}'`);
 }
 
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

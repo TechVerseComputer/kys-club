@@ -1,7 +1,7 @@
 // Admin dashboard: overview + flow chart, payments, players, teams & captains, matches & scorers, stats, settings.
 // Access is enforced by RLS and the admin-only RPCs; this page only shows what the admin may already read.
 import { sb } from '../lib/supabase';
-import { istWhen, payRef } from '../lib/register';
+import { istWhen, payRef, profileComplete } from '../lib/register';
 import { dayPlan, flowStages, fromIstInput, playerStatus, roundRobin, toCsv, toIstInput } from '../lib/admin';
 import { exactNrr, goesThrough, overs, rankTable } from '../lib/score';
 import { nrrText } from '../lib/scoreboard';
@@ -21,6 +21,8 @@ let standings: Row[] = [];
 let batStats: Row[] = [];
 let bowlStats: Row[] = [];
 let season: Row | null = null; // current tournament (Season 2)
+let expenses: Row[] = [];
+let expensesReady = true; // false until docs/migrations/014-ledger.sql is run
 const byId = (id: string) => profiles.find((p) => p.id === id) ?? {};
 const nm = (id: string | null) => (id ? byId(id).full_name || '—' : '—');
 const teamName = (id: number | null) => teams.find((t) => t.id === id)?.name ?? '—';
@@ -67,6 +69,8 @@ async function load() {
     sb.from('batting_stats').select('*').eq('tournament_id', sid),
     sb.from('bowling_stats').select('*').eq('tournament_id', sid),
   ]);
+  const ex = await sb.from('expenses').select('*').order('spent_on').order('id');
+  expensesReady = !ex.error; expenses = ex.data ?? [];
   const err = [p, pay, t, sq, m, st, bs, bw].find((x) => x.error)?.error;
   if (err) return say(`Could not load data: ${err.message}. If it mentions a missing column, run docs/migrations/006-scoring.sql.`);
   profiles = p.data!.filter((x) => !x.email.startsWith('kysdemo.')); // demo Season 1 players (docs/migrations/009)
@@ -108,6 +112,7 @@ function render() {
 
   renderOverview(toVerify.length);
   renderPay(toVerify);
+  renderLedger();
   renderPlayers();
   renderTeams();
   renderMatches();
@@ -180,6 +185,78 @@ function renderPay(toVerify: Row[]) {
       }).join('')
     : '<p class="empty">Nothing to verify right now.</p>';
 }
+
+// ── Ledger: every rupee in (approved UPI + cash) and out (spending), with a running balance ──
+const rs = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+let ledgerRows: unknown[][] = [];
+function renderLedger() {
+  const paid = payments.filter((x) => x.status === 'verified');
+  const sum = (xs: Row[]) => xs.reduce((s, x) => s + Number(x.amount), 0);
+  const upi = sum(paid.filter((x) => x.method !== 'cash')), cash = sum(paid.filter((x) => x.method === 'cash')), spent = sum(expenses);
+  const checking = payments.filter((x) => x.status === 'pending' && x.utr), promised = payments.filter((x) => x.status === 'pending' && !x.utr);
+  $('#l-sum').innerHTML = [
+    ['Received', rs(upi + cash)], ['By UPI', rs(upi)], ['In cash', rs(cash)], ['Spent', rs(spent)], ['Balance in hand', rs(upi + cash - spent)],
+    [`Waiting to check (${checking.length})`, rs(sum(checking))], [`Promised, not paid (${promised.length})`, rs(sum(promised))],
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('#l-missing').hidden = expensesReady;
+
+  // people who can still pay: all details filled in (the database refuses others), not registered yet
+  const owe = profiles.filter((p) => profileComplete(p) && !p.reg_paid).sort((a, b) => a.full_name.localeCompare(b.full_name));
+  $('#cash-who').innerHTML = `<option value="">— pick —</option>${owe.map((p) => { const t = captainOf(p.id);
+    return `<option value="${p.id}">${esc(p.full_name)} · Flat ${esc(p.flat_no ?? '—')} · ${t ? `Captain, ${esc(t.name)} (₹${Number(season?.entry_fee ?? 0)})` : 'Player fee'}</option>`; }).join('')}`;
+
+  const items = [
+    ...paid.map((x) => ({ at: x.verified_at ?? x.created_at, inn: Number(x.amount), out: 0,
+      who: `${nm(x.payer_id)} · Flat ${byId(x.payer_id).flat_no ?? '—'}`,
+      what: x.purpose === 'team_entry' ? `Team entry · ${teamName(x.team_id)}` : 'Player fee',
+      how: x.method === 'cash' ? 'Cash' : `UPI ${x.utr ?? ''}`, ref: payRef(x.id, x.purpose), by: nm(x.verified_by), id: null })),
+    ...expenses.map((e) => ({ at: e.spent_on, inn: 0, out: Number(e.amount), who: e.paid_to ?? '', what: e.item, how: 'Spent', ref: '', by: nm(e.created_by), id: e.id })),
+  ].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  let bal = 0;
+  const withBal = items.map((r) => ({ ...r, bal: (bal += r.inn - r.out) }));
+  $('#l-table').innerHTML = withBal.length
+    ? `<thead><tr><th>Date</th><th>From / to</th><th>What</th><th>How</th><th>Ref</th><th class="r">In</th><th class="r">Out</th><th class="r">Balance</th><th>Entered by</th><th></th></tr></thead><tbody>${withBal.slice().reverse().map((r) =>
+        `<tr><td>${day(r.at)}</td><td>${esc(r.who)}</td><td>${esc(r.what)}</td><td>${esc(r.how)}</td><td class="muted">${esc(r.ref)}</td>
+        <td class="r num in">${r.inn ? rs(r.inn) : ''}</td><td class="r num out">${r.out ? rs(r.out) : ''}</td><td class="r num"><b>${rs(r.bal)}</b></td><td class="muted">${esc(r.by)}</td>
+        <td>${r.id ? `<button type="button" class="link" data-delexp="${r.id}" aria-label="Delete ${esc(r.what)}">Delete</button>` : ''}</td></tr>`).join('')}</tbody>`
+    : '<tbody><tr><td class="muted">No money in or out yet.</td></tr></tbody>';
+  ledgerRows = [['Date', 'From / to', 'What', 'How', 'Ref', 'In', 'Out', 'Balance', 'Entered by'],
+    ...withBal.map((r) => [day(r.at), r.who, r.what, r.how, r.ref, r.inn || '', r.out || '', r.bal, r.by])];
+}
+$<HTMLInputElement>('#exp-date').value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+$('#cash-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const sel = $<HTMLSelectElement>('#cash-who');
+  if (!sel.value) return say('Pick who paid.');
+  if (!confirm(`Record cash from ${sel.selectedOptions[0].text}? They will be registered at once.`)) return;
+  const { error } = await sb.rpc('record_cash', { p_payer: sel.value });
+  if (error) return say(error.message);
+  await load(); say(null);
+});
+$('#exp-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const item = $<HTMLInputElement>('#exp-item').value.trim(), amount = Number($<HTMLInputElement>('#exp-amount').value);
+  if (item.length < 2 || !(amount > 0)) return say('Fill in what it was for and the amount.');
+  const { error } = await sb.from('expenses').insert({ tournament_id: season?.id ?? null, item, amount, spent_on: $<HTMLInputElement>('#exp-date').value, paid_to: $<HTMLInputElement>('#exp-to').value.trim() || null });
+  if (error) return say(error.message);
+  (e.target as HTMLFormElement).reset();
+  $<HTMLInputElement>('#exp-date').value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  await load();
+});
+$('#l-table').addEventListener('click', async (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-delexp]');
+  if (!b || !confirm('Delete this spending entry?')) return;
+  const { error } = await sb.from('expenses').delete().eq('id', Number(b.dataset.delexp));
+  if (error) return say(error.message);
+  await load();
+});
+$('#l-csv').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([toCsv(ledgerRows as string[][])], { type: 'text/csv' }));
+  a.download = `ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+});
 
 // ── Players: search, filter, group, team ──
 let csvRows: unknown[][] = [];
