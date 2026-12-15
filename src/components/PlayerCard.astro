@@ -36,13 +36,13 @@ const T = t(langOf(Astro.currentLocale)).card;
     background: linear-gradient(115deg, transparent 20%, #ffffffaa 34%, transparent 44%, #ffe08a66 56%, transparent 70%);
     background-size: 250% 100%; background-position: var(--hx, 50%) 0; transition: background-position .3s var(--ease);
   }
-  .pc-grade { position: absolute; top: .7rem; left: 1rem; z-index: 1; font: 400 4.4rem/1 'Anton', Impact, sans-serif; color: #fff; text-shadow: 0 6px 18px #0004; transform: translateZ(40px); }
+  .pc-grade { position: absolute; top: .7rem; left: 1rem; z-index: 1; font: 800 4.4rem/1 var(--display); color: #fff; text-shadow: 0 6px 18px #0004; transform: translateZ(40px); }
   .pc-tier { position: absolute; top: 1.2rem; right: 1rem; z-index: 1; font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: #0000002e; border-radius: 999px; padding: .25rem .6rem; transform: translateZ(30px); }
   .pc-info { position: absolute; inset: auto 1rem 1rem; transform: translateZ(50px); }
-  .pc-name { font: 400 1.45rem/1.1 'Anton', var(--body); text-transform: uppercase; margin: 0; }
+  .pc-name { font: 800 1.45rem/1.1 var(--display); letter-spacing: -.02em; margin: 0; }
   :lang(hi) .pc-name, :lang(mr) .pc-name { font-family: var(--body); font-weight: 800; }
   .pc-role { margin: .15rem 0 .6rem; color: color-mix(in srgb, var(--c) 80%, #000); font-weight: 700; font-size: .82rem; }
   .pc-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid var(--line); padding-top: .5rem; }
   .pc-stats dt { font-size: .62rem; color: var(--muted); letter-spacing: .12em; font-weight: 700; }
-  .pc-stats dd { margin: 0; font: 400 1.15rem 'Anton', Impact, sans-serif; }
+  .pc-stats dd { margin: 0; font: 800 1.15rem var(--display); }
 </style>

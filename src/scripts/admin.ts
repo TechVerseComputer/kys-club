@@ -424,12 +424,14 @@ function selectTab(tab: HTMLButtonElement) {
     t.tabIndex = on ? 0 : -1;
     document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
   });
+  $('#page-title').textContent = tab.querySelector('span')!.textContent;
   history.replaceState(null, '', `#${tab.id.slice(4)}`);
 }
 tabs.forEach((t, i) => {
   t.addEventListener('click', () => selectTab(t));
   t.addEventListener('keydown', (e) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const d = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0;
+    if (d) e.preventDefault();
     if (!d) return;
     const next = tabs[(i + d + tabs.length) % tabs.length];
     selectTab(next);

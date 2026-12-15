@@ -29,25 +29,25 @@ import { SEASON } from '../data/season';
       <p class="muted">You're signed in as <b data-email></b>, which doesn't have admin access.</p>
     </section>
 
-    <section data-view="main" hidden>
+    <section data-view="main" class="shell" hidden>
+      <nav class="side" role="tablist" aria-label="Sections" aria-orientation="vertical">
+        <button type="button" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg><span>Dashboard</span></button>
+        <button type="button" role="tab" id="tab-pay" aria-controls="pane-pay" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg><span>To verify</span> <span class="count" data-count="pay"></span></button>
+        <button type="button" role="tab" id="tab-players" aria-controls="pane-players" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/></svg><span>Players</span> <span class="count" data-count="players"></span></button>
+        <button type="button" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Teams &amp; captains</span> <span class="count" data-count="teams"></span></button>
+        <button type="button" role="tab" id="tab-matches" aria-controls="pane-matches" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Matches</span> <span class="count" data-count="matches"></span></button>
+        <button type="button" role="tab" id="tab-stats" aria-controls="pane-stats" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button>
+        <button type="button" role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+      </nav>
+
+      <div class="content">
       <div class="head">
-        <h1 class="h">{SEASON.name} dashboard</h1>
+        <div><p class="crumb">{SEASON.name}</p><h1 class="h" id="page-title">Dashboard</h1></div>
         <button type="button" class="btn btn-ghost btn-sm" id="refresh">Refresh</button>
       </div>
 
-      <dl class="stats" id="stats"></dl>
-
-      <div class="tabs" role="tablist" aria-label="Sections">
-        <button type="button" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true">Overview</button>
-        <button type="button" role="tab" id="tab-pay" aria-controls="pane-pay" aria-selected="false" tabindex="-1">To verify <span class="count" data-count="pay"></span></button>
-        <button type="button" role="tab" id="tab-players" aria-controls="pane-players" aria-selected="false" tabindex="-1">Players <span class="count" data-count="players"></span></button>
-        <button type="button" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1">Teams &amp; captains <span class="count" data-count="teams"></span></button>
-        <button type="button" role="tab" id="tab-matches" aria-controls="pane-matches" aria-selected="false" tabindex="-1">Matches <span class="count" data-count="matches"></span></button>
-        <button type="button" role="tab" id="tab-stats" aria-controls="pane-stats" aria-selected="false" tabindex="-1">Stats</button>
-        <button type="button" role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" tabindex="-1">Settings</button>
-      </div>
-
       <div role="tabpanel" id="pane-overview" aria-labelledby="tab-overview">
+        <dl class="stats" id="stats"></dl>
         <h2 class="sub">Tournament flow</h2>
         <ol class="flow" id="flow"></ol>
         <h2 class="sub">Match flow</h2>
@@ -169,6 +169,7 @@ import { SEASON } from '../data/season';
           </div>
         </form>
       </div>
+      </div>
     </section>
   </main>
 </Base>
@@ -183,8 +184,8 @@ import { SEASON } from '../data/season';
   .top .logo { font-size: 1.5rem; text-decoration: none; color: var(--text); }
   .top .logo span { color: var(--accent); }
   .top .link { margin-left: auto; }
-  .adm { padding-block: 2rem 5rem; }
-  .h { font-size: clamp(2rem, 6vw, 3rem); margin: 0; }
+  .adm { padding-block: 1.6rem 5rem; width: min(1400px, 100% - 2.5rem); }
+  .h { font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 0; }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
   .alert { padding: .9rem 1.1rem; border-radius: 14px; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; margin: 0 0 1rem; }
   .panel { border: 1px solid var(--line); border-radius: 24px; padding: 2rem; background: var(--surface); box-shadow: var(--shadow); }
@@ -198,12 +199,25 @@ import { SEASON } from '../data/season';
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .8rem; margin: 0 0 1.6rem; }
   .stats :global(div) { border: 1px solid var(--line); border-radius: 16px; padding: .9rem 1rem; background: var(--surface); box-shadow: var(--shadow); }
   .stats :global(dt) { font-size: .78rem; color: var(--muted); font-weight: 650; }
-  .stats :global(dd) { margin: .2rem 0 0; font-family: var(--display); font-size: 1.8rem; }
+  .stats :global(dd) { margin: .3rem 0 0; font-family: var(--display); font-weight: 800; font-size: 1.7rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 
-  .tabs { display: flex; gap: .4rem; border-bottom: 1px solid var(--line); margin-bottom: 1.2rem; overflow-x: auto; }
-  .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: inherit; font-weight: 650; padding: .8rem 1rem; cursor: pointer; min-height: 48px; white-space: nowrap; }
-  .tabs button[aria-selected='true'] { color: var(--text); border-color: var(--accent); }
-  .tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  /* app shell: menu on the left from tablet up, a scrollable strip on phones */
+  .shell { display: grid; gap: 1.5rem; }
+  .side { display: flex; gap: .25rem; overflow-x: auto; padding: .35rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); scrollbar-width: none; }
+  .side button { display: flex; align-items: center; gap: .65rem; flex: none; background: none; border: 0; border-radius: 10px; color: var(--muted); font: inherit; font-size: .92rem; font-weight: 600; padding: .6rem .8rem; min-height: 44px; cursor: pointer; white-space: nowrap; text-align: left; transition: background .15s, color .15s; }
+  .side button:hover { background: var(--surface-2); color: var(--text); }
+  .side button[aria-selected='true'] { background: #e11d4810; color: var(--brand); }
+  .side button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  .side svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .side .count { margin-left: auto; }
+  .side button[aria-selected='true'] .count { background: var(--brand); color: #fff; }
+  .content { min-width: 0; }
+  .crumb { margin: 0 0 .2rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
+  @media (min-width: 900px) {
+    .shell { grid-template-columns: 232px 1fr; gap: 2rem; align-items: start; }
+    .side { flex-direction: column; position: sticky; top: 84px; padding: .5rem; }
+    .side button { width: 100%; }
+  }
   .count { display: inline-grid; place-items: center; min-width: 1.6rem; padding: 0 .4rem; border-radius: 999px; background: var(--surface-2); font-size: .78rem; margin-left: .3rem; }
 
   .pay-list { display: grid; gap: .8rem; }
@@ -227,10 +241,7 @@ import { SEASON } from '../data/season';
   .acts-row { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
-  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  th, td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface-2); }
-  tbody :global(tr:last-child td) { border-bottom: 0; }
+
   tbody :global(.who) { display: flex; align-items: center; gap: .6rem; }
   tbody :global(.who img) { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
   :global(.st) { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--surface-2); color: var(--muted); }
@@ -240,7 +251,7 @@ import { SEASON } from '../data/season';
 </style>
 
 <style is:global>
-  .adm .sub { font-size: 1.25rem; margin: 2rem 0 .8rem; }
+  .adm .sub { font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; margin: 2rem 0 .8rem; }
   .adm .sub:first-child { margin-top: .4rem; }
   .adm .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .adm .two { display: grid; gap: 0 1.6rem; }
@@ -252,6 +263,11 @@ import { SEASON } from '../data/season';
   .adm .row3 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .adm .grid-form { max-width: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; margin-top: 1rem; }
   .adm td select { min-height: 34px; padding: .2rem .4rem; font-size: .85rem; }
+  .adm table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .adm th, .adm td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .adm th { font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--surface-2); }
+  .adm tbody tr:last-child td { border-bottom: 0; }
+  .adm tbody tr:hover td { background: #faf9fd; }
   .adm .num { font-variant-numeric: tabular-nums; }
   .adm td.r, .adm th.r { text-align: right; }
   .adm .empty { padding: 1.6rem; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 18px; margin: 0; }
@@ -305,7 +321,7 @@ import { SEASON } from '../data/season';
   .mcard .teams div:last-child { text-align: right; }
   .mcard .teams b { display: block; font-size: 1.1rem; }
   .mcard .vs { font-weight: 800; color: var(--muted); font-size: .8rem; }
-  .mcard .score { font-family: var(--display); font-size: 1.4rem; }
+  .mcard .score { font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em; }
   .mcard .result { margin: 0; font-weight: 700; color: var(--ok); }
   .mcard .ctrls { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; font-size: .85rem; }
   .mcard .ctrls label { display: inline-flex; gap: .4rem; align-items: center; }

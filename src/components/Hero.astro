@@ -81,7 +81,7 @@ const [c1, c2, c3] = T.cards;
   .b1 { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: #ff6a3d; animation: drift 14s ease-in-out infinite alternate; }
   .b2 { width: 40vw; height: 40vw; right: -10vw; bottom: -12vw; background: #4f46e5; animation: drift 18s ease-in-out infinite alternate-reverse; }
   @keyframes drift { to { transform: translate(6vw, 4vw) scale(1.1); } }
-  .watermark { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font: 400 40vw/.8 'Anton', Impact, sans-serif; color: transparent; -webkit-text-stroke: 1.5px #ffffff1c; white-space: nowrap; }
+  .watermark { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font: 800 40vw/.8 var(--display); color: transparent; -webkit-text-stroke: 1.5px #ffffff1c; white-space: nowrap; }
   .pitch {
     position: absolute; left: 50%; bottom: -10%; width: 170vw; height: 58%;
     transform: translateX(-50%) perspective(700px) rotateX(64deg); transform-origin: 50% 100%;
@@ -114,7 +114,7 @@ const [c1, c2, c3] = T.cards;
   .trust svg { width: 18px; height: 18px; color: var(--gold); }
   @keyframes fade { from { opacity: 0; transform: translateY(16px); } }
   .countdown { display: inline-flex; align-items: center; gap: 1rem; margin: 2rem 0 0; padding: .8rem 1.4rem .8rem 1rem; border-radius: 20px; background: #ffffff; color: var(--text); box-shadow: var(--shadow-lg); animation: fade .8s .6s var(--ease) both; }
-  .countdown b { font: 400 3rem/1 'Anton', Impact, sans-serif; min-width: 2ch; text-align: center; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .countdown b { font: 800 3rem/1 var(--display); min-width: 2ch; text-align: center; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .countdown span { font-size: .85rem; color: var(--muted); line-height: 1.4; }
   .countdown strong { color: var(--brand); text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
 
