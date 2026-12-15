@@ -7,7 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test:db": "node tests/schema.test.mjs",
-    "test": "node tests/register.test.mjs && node tests/schema.test.mjs"
+    "test": "node tests/register.test.mjs && node tests/score.test.mjs && node tests/schema.test.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",

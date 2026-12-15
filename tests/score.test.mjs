@@ -1,0 +1,86 @@
+// Unit tests for src/lib/score.ts and the fixture / flow-chart helpers. Run: node tests/score.test.mjs
+import assert from 'node:assert/strict';
+import { ballArgs, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, oversByBowler, summary, allowedWickets } from '../src/lib/score.ts';
+import { roundRobin, flowStages } from '../src/lib/admin.ts';
+
+let id = 0;
+const B = (o) => ({ id: ++id, innings: 1, over_no: 0, ball_no: 1, striker: 'S', non_striker: 'N', bowler: 'X',
+  runs_bat: 0, extra_type: null, extras: 0, wicket_type: null, dismissed: null, fielder: null, remark: null, ...o });
+const name = (x) => ({ S: 'Sam', N: 'Nik', X: 'Xav', Y: 'Yash', F: 'Fin', T: 'Tom' })[x] ?? '?';
+
+// tapping → record_ball arguments
+assert.deepEqual(ballArgs('run', 4), { p_runs_bat: 4, p_extra_type: null, p_extras: 0 });
+assert.deepEqual(ballArgs('wide', 0), { p_runs_bat: 0, p_extra_type: 'wide', p_extras: 1 });
+assert.deepEqual(ballArgs('wide', 2), { p_runs_bat: 0, p_extra_type: 'wide', p_extras: 3 }, 'wide + 2 ran');
+assert.deepEqual(ballArgs('noball', 6), { p_runs_bat: 6, p_extra_type: 'noball', p_extras: 1 });
+assert.deepEqual(ballArgs('legbye', 1), { p_runs_bat: 0, p_extra_type: 'legbye', p_extras: 1 });
+assert.throws(() => ballArgs('bye', 0), /at least 1/);
+assert.throws(() => ballArgs('run', 9), /0 to 6/);
+
+// labels
+assert.equal(ballLabel(B({})), '•');
+assert.equal(ballLabel(B({ runs_bat: 4 })), '4');
+assert.equal(ballLabel(B({ extra_type: 'wide', extras: 3 })), '3wd');
+assert.equal(ballLabel(B({ extra_type: 'noball', extras: 1, runs_bat: 4 })), 'nb+4');
+assert.equal(ballLabel(B({ extra_type: 'legbye', extras: 2 })), '2lb');
+assert.equal(ballLabel(B({ wicket_type: 'bowled', dismissed: 'S' })), 'W');
+assert.equal(overs(23), '3.5');
+
+// strike rotation
+assert.equal(crease([]).striker, null, 'nobody before the first ball');
+let c = crease([B({ runs_bat: 1 })]);
+assert.deepEqual([c.striker, c.nonStriker, c.bowler], ['N', 'S', 'X'], 'single swaps strike');
+c = crease([B({ extra_type: 'wide', extras: 2 })]);
+assert.deepEqual([c.striker, c.nonStriker], ['N', 'S'], 'wide + 1 ran swaps');
+c = crease([B({ extra_type: 'wide', extras: 1 })]);
+assert.equal(c.striker, 'S', 'plain wide keeps strike');
+const over = [1, 2, 3, 4, 5, 6].map((n) => B({ ball_no: n, runs_bat: n === 6 ? 1 : 0 }));
+c = crease(over);
+assert.deepEqual([c.striker, c.nonStriker, c.bowler, c.lastOverBowler], ['S', 'N', null, 'X'], 'single off last ball + end of over = same striker, new bowler');
+c = crease([B({ wicket_type: 'bowled', dismissed: 'S' })]);
+assert.deepEqual([c.striker, c.nonStriker], [null, 'N'], 'new batter needed on strike');
+c = crease([B({ runs_bat: 1, wicket_type: 'run_out', dismissed: 'S' })]);
+assert.deepEqual([c.striker, c.nonStriker], ['N', null], 'run out after a run: new batter at the other end');
+
+// free hit after a no ball, kept through a wide, gone after a legal ball
+assert.equal(crease([B({ extra_type: 'noball', extras: 1 })]).freeHit, true);
+assert.equal(crease([B({ extra_type: 'noball', extras: 1 }), B({ extra_type: 'wide', extras: 1 })]).freeHit, true);
+assert.equal(crease([B({ extra_type: 'noball', extras: 1 }), B({})]).freeHit, false);
+assert.ok(!allowedWickets(null, true).includes('bowled'), 'no bowled on a free hit');
+assert.ok(allowedWickets('wide', false).includes('stumped') && !allowedWickets('wide', false).includes('lbw'));
+
+// innings: 4, wd, 6, W(c Fin b Xav), 1lb, 2 …
+const inn = [
+  B({ runs_bat: 4 }), B({ ball_no: 2, extra_type: 'wide', extras: 1 }), B({ ball_no: 2, runs_bat: 6 }),
+  B({ ball_no: 3, wicket_type: 'caught', dismissed: 'S', fielder: 'F' }),
+  B({ ball_no: 4, striker: 'T', extra_type: 'legbye', extras: 1 }), B({ ball_no: 5, striker: 'N', non_striker: 'T', runs_bat: 2 }),
+  B({ ball_no: 6, striker: 'N', non_striker: 'T' }),
+];
+const s = summary(inn);
+assert.deepEqual([s.runs, s.wkts, s.overs, s.extras, s.wd, s.lb], [14, 1, '1.0', 2, 1, 1]);
+const bat = battingCard(inn, name);
+assert.deepEqual(bat.map((r) => [r.id, r.runs, r.balls, r.out]), [['S', 10, 3, 'c Fin b Xav'], ['N', 2, 2, null], ['T', 0, 1, null]]);
+assert.equal(bat[0].sr, '333.3');
+const bowl = bowlingCard(inn);
+assert.deepEqual([bowl[0].overs, bowl[0].runs, bowl[0].wkts, bowl[0].wd, bowl[0].econ], ['1.0', 13, 1, 1, '13.00'], 'leg bye not against the bowler');
+assert.equal(bowlingCard(over.map((b) => ({ ...b, runs_bat: 0 })))[0].maidens, 1, 'maiden');
+assert.deepEqual(fallOfWickets(inn, name), ['1-11 (Sam, 0.3)']);
+assert.equal(oversByBowler([...over, B({ over_no: 1, bowler: 'Y' }), B({ over_no: 2 })]).get('X'), 2);
+assert.equal(commentary(inn[3], name).text, 'Xav to Sam, OUT! Sam c Fin b Xav');
+assert.equal(commentary(B({ runs_bat: 6, remark: 'Into the car park' }), name).remark, 'Into the car park');
+assert.deepEqual(chase(50, 38, 30, 36), { need: 12, left: 6, rrr: '12.00' });
+
+// fixtures: 3 teams → 3 matches, every pair once
+const rr = roundRobin(['A', 'B', 'C']);
+assert.equal(rr.length, 3);
+assert.deepEqual(new Set(rr.map((p) => [...p].sort().join(''))), new Set(['AB', 'AC', 'BC']));
+assert.equal(roundRobin(['A', 'B', 'C', 'D']).length, 6);
+
+// flow chart: first unfinished stage is "now"
+const base = { now: Date.parse('2027-01-20'), regCloses: '2027-01-05T18:29:00Z', payCloses: '2027-01-10T18:29:00Z', selectionAt: '2027-01-24T13:30:00Z', venue: 'Clubhouse',
+  registered: 20, toVerify: 0, teams: 3, placed: 0, squadsReady: false, league: { total: 0, done: 0 }, final: { exists: false, done: false, result: null }, champion: null };
+const fs = flowStages(base);
+assert.deepEqual(fs.map((x) => x.state), ['done', 'done', 'now', 'next', 'next', 'next', 'next']);
+assert.equal(flowStages({ ...base, toVerify: 2 })[1].state, 'now', 'payments not done while some wait');
+assert.equal(flowStages({ ...base, now: Date.parse('2027-01-27'), squadsReady: true, league: { total: 3, done: 3 }, final: { exists: true, done: true, result: 'Tigers won' }, champion: 'Tigers' }).at(-1).state, 'done');
+console.log('score + fixtures OK');

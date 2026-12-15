@@ -38,33 +38,89 @@ import { SEASON } from '../data/season';
       <dl class="stats" id="stats"></dl>
 
       <div class="tabs" role="tablist" aria-label="Sections">
-        <button type="button" role="tab" id="tab-pay" aria-controls="pane-pay" aria-selected="true">To verify <span class="count" data-count="pay"></span></button>
+        <button type="button" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" id="tab-pay" aria-controls="pane-pay" aria-selected="false" tabindex="-1">To verify <span class="count" data-count="pay"></span></button>
         <button type="button" role="tab" id="tab-players" aria-controls="pane-players" aria-selected="false" tabindex="-1">Players <span class="count" data-count="players"></span></button>
-        <button type="button" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1">Teams <span class="count" data-count="teams"></span></button>
+        <button type="button" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1">Teams &amp; captains <span class="count" data-count="teams"></span></button>
+        <button type="button" role="tab" id="tab-matches" aria-controls="pane-matches" aria-selected="false" tabindex="-1">Matches <span class="count" data-count="matches"></span></button>
+        <button type="button" role="tab" id="tab-stats" aria-controls="pane-stats" aria-selected="false" tabindex="-1">Stats</button>
         <button type="button" role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" tabindex="-1">Settings</button>
       </div>
 
-      <div role="tabpanel" id="pane-pay" aria-labelledby="tab-pay">
+      <div role="tabpanel" id="pane-overview" aria-labelledby="tab-overview">
+        <h2 class="sub">Tournament flow</h2>
+        <ol class="flow" id="flow"></ol>
+        <h2 class="sub">Match flow</h2>
+        <div class="bracket" id="bracket"></div>
+        <div class="two">
+          <section><h2 class="sub">Points table</h2><div class="table-wrap" id="ov-standings"></div></section>
+          <section><h2 class="sub">Next up</h2><div id="ov-next"></div></section>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="pane-pay" aria-labelledby="tab-pay" hidden>
         <p class="muted small">Check each UTR in the club's UPI app or bank statement, and the flat number against the society list, before approving.</p>
         <div id="pay-list" class="pay-list"></div>
       </div>
 
       <div role="tabpanel" id="pane-players" aria-labelledby="tab-players" hidden>
         <div class="bar">
-          <p class="muted small" id="sizes"></p>
+          <div class="filters">
+            <label class="sr-only" for="p-search">Search players</label>
+            <input id="p-search" type="search" placeholder="Search name, flat, mobile" />
+            <label class="sr-only" for="p-filter">Show</label>
+            <select id="p-filter">
+              <option value="">Everyone</option><option value="Registered">Registered</option><option value="To verify">To verify</option>
+              <option value="Not paid">Not paid</option><option value="Details incomplete">Details incomplete</option><option value="nosquad">Registered, no team yet</option>
+            </select>
+          </div>
           <button type="button" class="btn btn-ghost btn-sm" id="csv">Download CSV</button>
         </div>
+        <p class="muted small" id="sizes"></p>
+        <p class="hint">Group (A/B/C) comes from the captains' rating meeting. Team is filled by the lucky draw — you can also set it here.</p>
         <div class="table-wrap"><table>
-          <thead><tr><th scope="col">Player</th><th scope="col">Flat</th><th scope="col">Mobile</th><th scope="col">T-shirt</th><th scope="col">Joined as</th><th scope="col">Status</th></tr></thead>
+          <thead><tr><th scope="col">Player</th><th scope="col">Flat</th><th scope="col">Mobile</th><th scope="col">T-shirt</th><th scope="col">Group</th><th scope="col">Team</th><th scope="col">Joined as</th><th scope="col">Status</th></tr></thead>
           <tbody id="players"></tbody>
         </table></div>
       </div>
 
       <div role="tabpanel" id="pane-teams" aria-labelledby="tab-teams" hidden>
-        <div class="table-wrap"><table>
-          <thead><tr><th scope="col">Team</th><th scope="col">Captain</th><th scope="col">Flat</th><th scope="col">Status</th></tr></thead>
-          <tbody id="teams"></tbody>
-        </table></div>
+        <div class="team-grid" id="teams"></div>
+      </div>
+
+      <div role="tabpanel" id="pane-matches" aria-labelledby="tab-matches" hidden>
+        <div class="bar">
+          <p class="muted small" id="m-help">Create the fixtures, then pick who scores each match. That person opens <b>/score/</b> on their phone.</p>
+          <div class="acts-row">
+            <button type="button" class="btn btn-primary btn-sm" id="m-league">Create league fixtures</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="m-final">Create final (top 2)</button>
+          </div>
+        </div>
+        <div class="match-list" id="matches"></div>
+        <details class="add-match">
+          <summary>Add a match by hand</summary>
+          <form id="m-form" class="settings grid-form" novalidate>
+            <div class="field"><label class="label" for="m-a">Team A</label><select id="m-a" required></select></div>
+            <div class="field"><label class="label" for="m-b">Team B</label><select id="m-b" required></select></div>
+            <div class="field"><label class="label" for="m-round">Round</label><input id="m-round" value="League" maxlength="30" /></div>
+            <div class="field"><label class="label" for="m-at">Start time</label><input id="m-at" type="datetime-local" /></div>
+            <div class="field"><label class="label" for="m-venue">Ground</label><input id="m-venue" maxlength="60" /></div>
+            <div class="field"><label class="label" for="m-overs">Overs</label><input id="m-overs" type="number" min="1" max="50" /></div>
+            <div class="acts-row"><button type="submit" class="btn btn-primary">Add match</button></div>
+          </form>
+        </details>
+      </div>
+
+      <div role="tabpanel" id="pane-stats" aria-labelledby="tab-stats" hidden>
+        <dl class="stats" id="st-tiles"></dl>
+        <h2 class="sub">Points table</h2>
+        <div class="table-wrap" id="st-standings"></div>
+        <div class="two">
+          <section><h2 class="sub">Most runs</h2><div class="table-wrap" id="st-bat"></div></section>
+          <section><h2 class="sub">Most wickets</h2><div class="table-wrap" id="st-bowl"></div></section>
+        </div>
+        <h2 class="sub">Results</h2>
+        <div class="match-list" id="st-results"></div>
       </div>
       <div role="tabpanel" id="pane-settings" aria-labelledby="tab-settings" hidden>
         <form id="settings" class="settings" novalidate>
@@ -72,6 +128,21 @@ import { SEASON } from '../data/season';
             <label for="s-max_teams" class="label">Maximum teams (captains)</label>
             <input id="s-max_teams" type="number" min="2" max="20" required />
           </div>
+          <div class="row3">
+            <div class="field">
+              <label for="s-overs" class="label">Overs per innings</label>
+              <input id="s-overs" type="number" min="1" max="50" required />
+            </div>
+            <div class="field">
+              <label for="s-players_per_side" class="label">Players per side</label>
+              <input id="s-players_per_side" type="number" min="2" max="11" required />
+            </div>
+            <div class="field">
+              <label for="s-bowler_overs" class="label">Max overs per bowler</label>
+              <input id="s-bowler_overs" type="number" min="1" max="50" placeholder="auto" />
+            </div>
+          </div>
+          <p class="hint">Empty "max overs per bowler" = overs ÷ 5, rounded up (international rule; 2 for a 6-over game). A team with fewer players than "players per side" is all out when one batter is left.</p>
           <div class="field">
             <label for="s-reg_closes_at" class="label">Registration closes</label>
             <input id="s-reg_closes_at" type="datetime-local" required />
@@ -158,7 +229,7 @@ import { SEASON } from '../data/season';
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
   table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   th, td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface); box-shadow: var(--shadow); }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface-2); }
   tbody :global(tr:last-child td) { border-bottom: 0; }
   tbody :global(.who) { display: flex; align-items: center; gap: .6rem; }
   tbody :global(.who img) { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
@@ -166,4 +237,81 @@ import { SEASON } from '../data/season';
   :global(.st-ok) { background: #d1fae5; color: #065f46; }
   :global(.st-wait) { background: #fef3c7; color: #92400e; }
   :global(.st-bad) { background: #ffe4e6; color: #9f1239; }
+</style>
+
+<style is:global>
+  .adm .sub { font-size: 1.25rem; margin: 2rem 0 .8rem; }
+  .adm .sub:first-child { margin-top: .4rem; }
+  .adm .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .adm .two { display: grid; gap: 0 1.6rem; }
+  @media (min-width: 900px) { .adm .two { grid-template-columns: 1fr 1fr; } }
+  .adm select, .adm input[type=search] { min-height: 40px; padding: .4rem .7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 15px; }
+  .adm .settings select { min-height: 48px; width: 100%; background: var(--surface-2); }
+  .adm .filters { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .adm .filters input { min-width: 240px; }
+  .adm .row3 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .adm .grid-form { max-width: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; margin-top: 1rem; }
+  .adm td select { min-height: 34px; padding: .2rem .4rem; font-size: .85rem; }
+  .adm .num { font-variant-numeric: tabular-nums; }
+  .adm td.r, .adm th.r { text-align: right; }
+  .adm .empty { padding: 1.6rem; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 18px; margin: 0; }
+
+  /* flow chart */
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); counter-reset: st; }
+  .flow li { position: relative; counter-increment: st; padding: 1rem 1rem 1rem 3.2rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .flow li::before { content: counter(st); position: absolute; left: 1rem; top: 1rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8rem; background: var(--surface-2); color: var(--muted); }
+  .flow li.done::before { content: '✓'; background: var(--ok); color: #fff; }
+  .flow li.now { border-color: transparent; background: var(--grad); color: #fff; box-shadow: 0 14px 30px -14px #be185d; }
+  .flow li.now::before { background: #fff; color: var(--brand); }
+  .flow li.now .muted { color: #ffffffd0; }
+  .flow b { display: block; }
+  .flow .muted { font-size: .8rem; }
+  @media (min-width: 1100px) { .flow { grid-template-columns: repeat(7, 1fr); } .flow li:not(:last-child)::after { content: '›'; position: absolute; right: -.55rem; top: 50%; translate: 0 -50%; z-index: 1; color: var(--muted); font-weight: 800; } }
+
+  /* bracket */
+  .bracket { display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 900px) { .bracket { grid-template-columns: 2fr auto 1.2fr auto 1fr; } }
+  .bracket .col { display: grid; gap: .6rem; }
+  .bracket .col h3 { margin: 0; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .bracket .arrow { font-size: 1.6rem; color: var(--muted); text-align: center; }
+  @media (max-width: 899px) { .bracket .arrow { rotate: 90deg; } }
+  .mbox { display: grid; gap: .2rem; padding: .7rem .9rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); text-decoration: none; color: inherit; }
+  .mbox .tm { display: flex; justify-content: space-between; gap: .6rem; font-weight: 650; }
+  .mbox .tm.win { color: var(--ok); }
+  .mbox .muted { font-size: .78rem; }
+  .mbox.live { border-color: var(--brand); box-shadow: 0 0 0 3px #e11d481f; }
+  .champ { padding: 1.2rem; border-radius: 18px; text-align: center; background: var(--grad-gold); color: #2a1400; font-weight: 800; box-shadow: var(--shadow); }
+  .champ small { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; opacity: .7; }
+  .champ b { font-size: 1.3rem; }
+
+  /* teams */
+  .team-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .tcard { padding: 1.2rem; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; gap: .8rem; align-content: start; }
+  .tcard header { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+  .tcard h3 { margin: 0; font-size: 1.2rem; }
+  .tcard .cap { display: flex; gap: .7rem; align-items: center; padding: .7rem; border-radius: 14px; background: var(--surface-2); font-size: .88rem; }
+  .tcard .cap img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--line); }
+  .tcard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .9rem; }
+  .tcard li { display: flex; align-items: center; gap: .5rem; }
+  .g { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 6px; font-size: .72rem; font-weight: 800; color: #fff; background: var(--muted); flex: none; }
+  .g-A { background: var(--grade-a); } .g-B { background: var(--grade-b); } .g-C { background: var(--grade-c); }
+  .warn-text { color: #b45309; font-size: .82rem; font-weight: 650; margin: 0; }
+
+  /* matches */
+  .match-list { display: grid; gap: .8rem; }
+  .mcard { display: grid; gap: .8rem; padding: 1rem 1.2rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .mcard .top-row { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; align-items: center; font-size: .85rem; color: var(--muted); }
+  .mcard .teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: .8rem; align-items: center; }
+  .mcard .teams div:last-child { text-align: right; }
+  .mcard .teams b { display: block; font-size: 1.1rem; }
+  .mcard .vs { font-weight: 800; color: var(--muted); font-size: .8rem; }
+  .mcard .score { font-family: var(--display); font-size: 1.4rem; }
+  .mcard .result { margin: 0; font-weight: 700; color: var(--ok); }
+  .mcard .ctrls { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; font-size: .85rem; }
+  .mcard .ctrls label { display: inline-flex; gap: .4rem; align-items: center; }
+  .mcard .ctrls input[type=datetime-local] { min-height: 36px; border-radius: 10px; border: 1px solid var(--line); padding: .2rem .5rem; font: inherit; }
+  .mcard .ctrls .btn-sm { min-height: 38px; padding: .4rem .8rem; }
+  .btn-danger { background: transparent; color: #be123c; border: 1px solid #fda4af; }
+  .add-match { margin-top: 1.4rem; padding: 1rem 1.2rem; border: 1px dashed var(--line); border-radius: 18px; }
+  .add-match summary { cursor: pointer; font-weight: 700; }
 </style>

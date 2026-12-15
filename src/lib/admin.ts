@@ -30,3 +30,41 @@ export const toIstInput = (iso: string | null) =>
 
 /** <input type="datetime-local"> value (IST) → ISO string, or null when empty. */
 export const fromIstInput = (v: string) => (v ? new Date(`${v}:00+05:30`).toISOString() : null);
+
+/** Every team plays every other team once (circle method, so teams get breaks between games where possible). */
+export function roundRobin<T>(teams: T[]): [T, T][] {
+  const t: (T | null)[] = teams.length % 2 ? [...teams, null] : [...teams];
+  const n = t.length, out: [T, T][] = [];
+  for (let r = 0; r < n - 1; r++) {
+    for (let i = 0; i < n / 2; i++) {
+      const a = t[i], b = t[n - 1 - i];
+      if (a !== null && b !== null) out.push(r % 2 ? [b, a] : [a, b]);
+    }
+    t.splice(1, 0, t.pop()!); // rotate all but the first
+  }
+  return out;
+}
+
+export type Stage = { key: string; title: string; detail: string; state: 'done' | 'now' | 'next' };
+/**
+ * Tournament flow chart: each stage is done, happening now, or still to come.
+ * The first stage that isn't done is "now".
+ */
+export function flowStages(x: {
+  now: number; regCloses: string; payCloses: string | null; selectionAt: string | null; venue: string | null;
+  registered: number; toVerify: number; teams: number; placed: number; squadsReady: boolean;
+  league: { total: number; done: number }; final: { exists: boolean; done: boolean; result: string | null }; champion: string | null;
+}): Stage[] {
+  const past = (iso: string | null) => !!iso && x.now > Date.parse(iso);
+  const raw: [string, string, string, boolean][] = [
+    ['reg', 'Registration', `${x.registered} registered · ${x.teams} teams`, past(x.regCloses)],
+    ['pay', 'Payments', x.toVerify ? `${x.toVerify} to verify` : 'All checked', past(x.payCloses ?? x.regCloses) && !x.toVerify],
+    ['select', 'Player selection', x.selectionAt ? `Rating + lucky draw${x.venue ? ` · ${x.venue}` : ''}` : 'Date not set', past(x.selectionAt)],
+    ['squads', 'Squads', `${x.placed} players placed`, x.squadsReady],
+    ['league', 'League matches', x.league.total ? `${x.league.done} of ${x.league.total} played` : 'Fixtures not created', !!x.league.total && x.league.done === x.league.total],
+    ['final', 'Final', x.final.exists ? (x.final.result ?? 'Top 2 teams') : 'Top 2 of the league', x.final.done],
+    ['champion', 'Champion', x.champion ?? 'To be decided', !!x.champion],
+  ];
+  const firstOpen = raw.findIndex((r) => !r[3]);
+  return raw.map(([key, title, detail, done], i) => ({ key, title, detail, state: done ? 'done' : i === firstOpen ? 'now' : 'next' }));
+}

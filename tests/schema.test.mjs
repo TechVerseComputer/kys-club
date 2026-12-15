@@ -123,6 +123,27 @@ ok(bs.overs === '1.0' && Number(bs.economy) === 14, 'bowling stats ' + JSON.stri
 const st = await q(`select name, played, won, lost, pts, nrr from standings order by pts desc`);
 ok(st[0].name === 'Lions' && st[0].pts == 2 && Number(st[0].nrr) === 16 && Number(st[1].nrr) === -16, 'standings ' + JSON.stringify(st));
 
+// assigned scorer, remarks, bowling rules, all out by squad size (8-a-side but squads of 3 -> all out at 2)
+await as(A); await db.exec(`update tournaments set players_per_side=8 where id=1;
+  insert into matches(tournament_id,team_a,team_b,overs,scorer_id) values (1,1,2,6,'${P2}')`);
+await as(Q2); await expectErr(`select start_match(2,1,'bat')`, 'assigned scorer');
+await as(P2); await db.exec(`select start_match(2,1,'bat')`);
+const b2 = (bowler, extra = '0') => db.exec(`select record_ball(2,'${C}','${P1}','${bowler}',${extra})`);
+await db.exec(`select record_ball(2,'${C}','${P1}','${Q1}',0,null,0,null,null,null,'  Good start ')`);
+for (let i = 0; i < 5; i++) await b2(Q1);
+await expectErr(`select record_ball(2,'${C}','${P1}','${Q1}')`, 'two overs in a row');
+for (const bw of [Q2, Q1, Q2]) for (let i = 0; i < 6; i++) await b2(bw);
+await expectErr(`select record_ball(2,'${C}','${P1}','${Q1}')`, 'limit');
+await b2(A, `0,null,0,'bowled'`);
+await db.exec(`select record_ball(2,'${P2}','${P1}','${A}',0,null,0,'caught',null,'${Q1}')`);
+m = await one(`select * from matches where id=2`);
+ok(m.current_innings === 2 && m.wkts_a === 2, 'all out at 2 wickets with squads of 3 ' + JSON.stringify(m));
+const first = await one(`select id, remark from deliveries where match_id=2 order by id limit 1`);
+ok(first.remark === 'Good start', 'remark trimmed and stored');
+await db.exec(`select set_ball_remark(${first.id}, 'Maiden over')`);
+await as(Q2); await expectErr(`select set_ball_remark(${first.id}, 'x')`, 'assigned scorer');
+await as(A); await db.exec(`update tournaments set players_per_side=3 where id=1`);
+
 // ── Privileges + RLS as real API roles (not superuser) ──
 const asRole = (role, uid = '') => db.exec(`reset role; select set_config('app.uid', '${uid}', false); set role ${role}`);
 await asRole('authenticated', P2);

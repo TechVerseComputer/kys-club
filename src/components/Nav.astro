@@ -8,7 +8,7 @@ const base = basePath(Astro.url.pathname);
 const links = [
   { href: path(lang, '/#fees'), label: T.nav.fees },
   { href: path(lang, '/#journey'), label: T.nav.how },
-  { href: path(lang, '/#live'), label: T.nav.live },
+  { href: '/live/', label: T.nav.live }, // live scores page is English only for now
   { href: path(lang, '/#faq'), label: T.nav.faq },
 ];
 ---
