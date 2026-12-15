@@ -1,6 +1,8 @@
 ---
 import PlayerCard from './PlayerCard.astro';
-const trust = ['₹0 payment gateway fees', 'Ball-by-ball live scores', 'Fair A / B / C groups'];
+import { SEASON, daysToStart } from '../data/season';
+const trust = ['Society members only', 'Sign in with Gmail', 'Ball-by-ball live scores'];
+const days = daysToStart(); // build-time fallback; motion.ts refreshes it in the browser
 ---
 <section class="hero">
   <div class="scene" aria-hidden="true">
@@ -12,16 +14,16 @@ const trust = ['₹0 payment gateway fees', 'Ball-by-ball live scores', 'Fair A 
 
   <div class="wrap hero-grid">
     <div class="copy">
-      <p class="badge"><i class="dot"></i> Season 2027 · Registrations opening soon</p>
+      <p class="badge"><i class="dot"></i> {SEASON.name} · Matches from {SEASON.startLabel}</p>
       <h1>
         <span class="line"><span>Play.</span></span>
         <span class="line"><span class="stroke">Compete.</span></span>
         <span class="line"><span class="accent">Rise.</span></span>
       </h1>
-      <p class="lead">The cricket club that runs itself online — register, get graded, build your team and follow every ball live.</p>
+      <p class="lead">Our society's own cricket tournament is back. Captains enter teams, players register with a T-shirt included, and every ball is scored live.</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="#join" data-magnetic>
-          Join the season
+        <a class="btn btn-primary" href="#fees" data-magnetic>
+          See fees &amp; register
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
         <a class="btn btn-ghost" href="#journey">See how it works</a>
@@ -31,6 +33,10 @@ const trust = ['₹0 payment gateway fees', 'Ball-by-ball live scores', 'Fair A 
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t}</li>
         ))}
       </ul>
+      <p class="countdown">
+        <b class="display num" data-days data-start={SEASON.start}>{days}</b>
+        <span><strong data-days-label>{days === 1 ? 'day' : 'days'} to first ball</strong><br />{SEASON.startDay}, {SEASON.startLabel}</span>
+      </p>
     </div>
 
     <div class="stage" aria-hidden="true">
@@ -106,6 +112,10 @@ const trust = ['₹0 payment gateway fees', 'Ball-by-ball live scores', 'Fair A 
   .trust li { display: inline-flex; align-items: center; gap: .45rem; }
   .trust svg { width: 16px; height: 16px; color: var(--accent); }
   @keyframes fade { from { opacity: 0; transform: translateY(16px); } }
+  .countdown { display: inline-flex; align-items: center; gap: 1rem; margin: 2rem 0 0; padding: .8rem 1.3rem .8rem .9rem; border-radius: 18px; border: 1px solid #c6ff0040; background: linear-gradient(120deg, #c6ff0014, #ffffff05); animation: fade .8s .6s var(--ease) both; }
+  .countdown b { font-size: 3rem; line-height: 1; color: var(--accent); min-width: 2ch; text-align: center; text-shadow: 0 0 30px #c6ff0066; }
+  .countdown span { font-size: .85rem; color: var(--muted); line-height: 1.35; }
+  .countdown strong { color: var(--text); text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; }
 
   /* ── 3D card fan ── */
   .stage { perspective: 1100px; display: grid; place-items: center; padding: 2rem 14% 1rem; }

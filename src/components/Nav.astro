@@ -1,9 +1,9 @@
 ---
 const links = [
-  { href: '#journey', label: 'How it works' },
-  { href: '#live', label: 'Live scoring' },
-  { href: '#groups', label: 'Groups' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '/#fees', label: 'Fees' },
+  { href: '/#journey', label: 'How it works' },
+  { href: '/#live', label: 'Live scoring' },
+  { href: '/#faq', label: 'FAQ' },
 ];
 ---
 <header class="nav">
@@ -12,7 +12,7 @@ const links = [
     <ul class="links">
       {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
-    <a href="#join" class="btn btn-primary nav-cta">Join the season</a>
+    <a href="/#fees" class="btn btn-primary nav-cta">Register</a>
   </nav>
 </header>
 

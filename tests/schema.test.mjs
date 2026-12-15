@@ -22,8 +22,21 @@ const as = (u) => db.exec(`select set_config('app.uid', '${u}', false)`);
 const expectErr = async (s, msg) => { try { await db.exec(s); ok(false, 'expected error: ' + msg); } catch (e) { ok(e.message.includes(msg), msg + ' / got: ' + e.message); } };
 const u = (n) => `00000000-0000-0000-0000-0000000000${String(n).padStart(2,'0')}`;
 const [A, C, P1, P2, Q1, Q2, G] = [1,2,3,4,5,6,7].map(u);
-await db.exec(`insert into auth.users(id,email) select id::uuid, id from unnest(array['${[A,C,P1,P2,Q1,Q2,G].join("','")}']) id;
-  update profiles set role='admin' where id='${A}'; update club_settings set reg_fee=100;`);
+await db.exec(`insert into auth.users(id,email) select id::uuid, 'u' || right(id, 2) || '@Gmail.com' from unnest(array['${[A,C,P1,P2,Q1,Q2,G].join("','")}']) id;
+  update profiles set role='admin' where id='${A}';`);
+// Gmail only: any other address is refused at sign-up
+await expectErr(`insert into auth.users(id,email) values ('${u(99)}','someone@yahoo.com')`, 'Only Gmail');
+ok((await one(`select email from profiles where id='${C}'`)).email === 'u02@gmail.com', 'email stored lower-case');
+
+// player registration ₹299: blocked until profile + T&C complete
+await as(P1);
+await expectErr(`insert into payments(purpose,amount) values ('player_registration',1)`, 'Complete your profile');
+await db.exec(`update profiles set full_name='Player One', phone='+919876543210', photo_url='${P1}/photo.webp', flat_no='B-702', tshirt_size='L', terms_accepted_at=now() where id='${P1}'`);
+await db.exec(`insert into payments(purpose,amount) values ('player_registration',1)`);
+ok(Number((await one(`select amount from payments where payer_id='${P1}'`)).amount) === 299, 'player fee 299');
+await expectErr(`update profiles set tshirt_size='XXXL' where id='${P1}'`, 'tshirt_size');
+await as(A); await db.exec(`select verify_payment((select id from payments where payer_id='${P1}'),true)`);
+ok((await one(`select reg_paid from profiles where id='${P1}'`)).reg_paid === true, 'player marked paid');
 
 // grading: specialist batter 9 bat / 2 bowl, 6 field, 7 fit -> 0.6*9+1.2+1.4 = 8.0 -> A
 await as(A);
@@ -36,19 +49,21 @@ await as(C); await expectErr(`select assess_player('${G}', '{"batting":5,"bowlin
 
 // tournament: 1 over, 3-a-side (all out = 2 wickets), no Group A allowed
 await as(A);
-await db.exec(`insert into tournaments(name,format,starts_on,ends_on,reg_closes_at,overs,players_per_side,entry_fee,max_teams,min_squad,max_squad,max_grade_a,status)
-  values ('Cup','league',current_date,current_date+5,now()+interval '1 day',1,3,500,2,3,5,0,'open')`);
+await db.exec(`insert into tournaments(name,format,starts_on,ends_on,reg_closes_at,overs,players_per_side,max_teams,min_squad,max_squad,max_grade_a,status)
+  values ('Cup','league',current_date,current_date+5,now()+interval '1 day',1,3,2,3,5,0,'open')`);
 await as(C);
 await db.exec(`insert into teams(tournament_id,name) values (1,'Tigers')`);
 await expectErr(`insert into team_players values (1,1,'${G}')`, 'Group A');
 await db.exec(`insert into team_players values (1,1,'${C}'),(1,1,'${P1}'),(1,1,'${P2}')`);
+await expectErr(`insert into payments(purpose,team_id,amount) values ('team_entry',1,1)`, 'Complete your profile');
+await db.exec(`update profiles set full_name='Captain', phone='+919876543210', photo_url='${C}/photo.webp', flat_no='B-702', tshirt_size='L', terms_accepted_at=now() where id='${C}'`);
 await db.exec(`insert into payments(purpose,team_id,amount) values ('team_entry',1,1)`);
-ok(Number((await one(`select amount from payments`)).amount) === 500, 'fee from DB');
+ok(Number((await one(`select amount from payments where purpose='team_entry'`)).amount) === 999, 'captain entry fee 999');
 await expectErr(`insert into payments(purpose,team_id,amount) values ('team_entry',1,1)`, 'payments_one_team');
-await db.exec(`update payments set utr='UTR123456' where id=1`);
-await as(A); await db.exec(`select verify_payment(1,true)`);
+await db.exec(`update payments set utr='UTR123456' where purpose='team_entry'`);
+await as(A); await db.exec(`select verify_payment((select id from payments where purpose='team_entry'),true)`);
 ok((await one(`select status from teams where id=1`)).status === 'approved', 'team approved');
-await expectErr(`select verify_payment(1,true)`, 'not pending');
+await expectErr(`select verify_payment((select id from payments where purpose='team_entry'),true)`, 'not pending');
 await db.exec(`insert into teams(tournament_id,name) values (1,'Lions'); select set_team_status(2,'approved');
   insert into team_players values (2,1,'${A}'),(2,1,'${Q1}'),(2,1,'${Q2}');`);
 await expectErr(`insert into teams(tournament_id,name) values (1,'Bears')`, 'full');

@@ -1,22 +1,26 @@
 ---
+import { SEASON } from '../data/season';
 const paths = [
-  { t: 'Players', d: 'Create your profile, pay the registration fee and get graded at trials.' },
-  { t: 'Captains', d: 'Register your team, add your squad and pay the entry fee online.' },
+  { t: `Captains · ₹${SEASON.captainFee}`, d: 'Register your team, add your squad and pay the entry fee once.' },
+  { t: `Players · ₹${SEASON.playerFee}`, d: 'Sign in with Gmail, add your photo and flat number, get your T-shirt.' },
   { t: 'Selectors & scorers', d: 'Rate players at trials and run live scoring from your phone.' },
 ];
 ---
 <section id="join" class="join">
   <div class="wrap">
     <div class="panel reveal">
-      <p class="eyebrow">Season 2027</p>
+      <p class="eyebrow">{SEASON.name} · {SEASON.startLabel}</p>
       <h2 class="big">Your season<br /><span class="stroke">starts</span> <span class="accent">here.</span></h2>
-      <p class="lead">Registrations open soon. Here's what you'll be able to do on day one.</p>
+      <p class="lead">Online registration opens soon — for society members only. Here's what you'll do.</p>
       <div class="paths">
         {paths.map((p, i) => (
           <div class="path"><span class="display n">0{i + 1}</span><h3>{p.t}</h3><p>{p.d}</p></div>
         ))}
       </div>
-      <a href="#journey" class="btn btn-dark" data-magnetic>See how it works</a>
+      <div class="acts">
+        <a href="#fees" class="btn btn-dark" data-magnetic>See fees</a>
+        <a href="/terms" class="btn btn-line">Read the T&amp;C</a>
+      </div>
     </div>
   </div>
 </section>
@@ -43,6 +47,9 @@ const paths = [
   .n { font-size: 1.1rem; opacity: .6; }
   .btn-dark { background: var(--bg); color: var(--text); border-color: transparent; }
   .btn-dark:hover { box-shadow: 0 16px 40px -12px #0b0f14aa; }
-  .btn-dark:focus-visible { outline-color: var(--bg); }
+  .btn-dark:focus-visible, .btn-line:focus-visible { outline-color: var(--bg); }
+  .btn-line { background: transparent; color: var(--bg); border: 1.5px solid #0b0f1466; }
+  .btn-line:hover { border-color: var(--bg); }
+  .acts { display: flex; flex-wrap: wrap; gap: .8rem; }
   @media (min-width: 860px) { .paths { grid-template-columns: repeat(3, 1fr); } }
 </style>

@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import { SEASON } from '../data/season';
+
+// DRAFT: the organising committee must review this text. Items in [brackets] need their decision.
+const sections = [
+  { h: 'About the tournament', p: [
+    `KYS Club ${SEASON.name} is a private cricket tournament organised by the [organising committee] for members of [society name]. Matches start on ${SEASON.startDay}, ${SEASON.startLabel}.`,
+  ] },
+  { h: 'Who can take part', p: [
+    'Only members of the society can register as a captain or a player. Outsiders are not allowed.',
+    'You must give your flat number when you register. The organisers check it before approving your payment and may ask for proof that you live in the society.',
+    '[Committee to decide: whether money paid by someone who turns out not to be a member is returned.]',
+  ] },
+  { h: 'Your account', p: [
+    'You sign in with a Gmail account. Each person may have only one account.',
+    'Your name, contact number, photo, flat number and T-shirt size must be accurate. A registration with false details can be cancelled.',
+  ] },
+  { h: 'Fees', p: [
+    `Captain — team entry fee: ₹${SEASON.captainFee} per team, paid once by the captain.`,
+    `Player registration: ₹${SEASON.playerFee} per player. This includes one ${SEASON.name} T-shirt.`,
+    'Fees are paid by UPI. A payment counts only after the organisers verify its UTR (transaction ID).',
+    'All fees are non-refundable. This includes when a player or team withdraws, a player is not picked by a team, or matches are rescheduled.',
+    '[Committee to decide: what happens to fees if the whole tournament is cancelled.]',
+  ] },
+  { h: 'T-shirts', p: [
+    'You choose your T-shirt size when you register. [Committee to decide: last date to change the size, and when and where T-shirts are collected.]',
+  ] },
+  { h: 'Your photo and details', p: [
+    'Your photo is used on your player card and to confirm who you are on match days. Your name, photo, playing role and group can be shown on this website.',
+    'Your phone number, email and flat number are seen only by the organisers. They are not shared outside the club.',
+    'You can ask the organisers to delete your details after the season ends.',
+  ] },
+  { h: 'Groups and selection', p: [
+    'Selectors place every player in Group A, B or C after trials. Tournaments may limit how many Group A players a team can have. The organisers’ decision on groups is final.',
+  ] },
+  { h: 'Conduct', p: [
+    'Play in the spirit of cricket. Respect umpires, scorers, opponents and residents. The organisers may remove a player or team for misconduct, and fees are not refunded in that case.',
+  ] },
+  { h: 'Safety', p: [
+    'Cricket is a physical sport. You take part at your own risk. Please tell the organisers about any medical condition before you play.',
+  ] },
+  { h: 'Changes', p: [
+    'The organisers may change fixtures, timings or rules when needed. Changes are posted on this website.',
+  ] },
+  { h: 'Contact', p: [
+    'Questions about these terms: [organiser name and phone number].',
+  ] },
+];
+---
+<Base title={`Terms & conditions — KYS Club ${SEASON.name}`} description={`Terms and conditions for KYS Club ${SEASON.name}: eligibility, fees, refunds, photos and conduct.`}>
+  <Nav />
+  <main class="wrap terms">
+    <p class="eyebrow">{SEASON.name}</p>
+    <h1>Terms &amp; <span class="accent">conditions</span></h1>
+    <p class="draft" role="note"><strong>Draft.</strong> To be reviewed and approved by the organising committee before registration opens. Text in [brackets] still needs a decision.</p>
+    <ol>
+      {sections.map((s) => (
+        <li>
+          <h2>{s.h}</h2>
+          {s.p.map((t) => <p class:list={{ todo: t.startsWith('[') }}>{t}</p>)}
+        </li>
+      ))}
+    </ol>
+    <a href="/#fees" class="btn btn-primary">Back to fees</a>
+  </main>
+</Base>
+
+<style>
+  .terms { max-width: 760px; padding-block: 130px 5rem; }
+  h1 { font-size: clamp(3rem, 10vw, 5.5rem); margin-bottom: 1.6rem; }
+  .draft { padding: 1rem 1.2rem; border-radius: 14px; border: 1px solid #ffc83d55; background: #ffc83d12; color: #e8dcc0; margin: 0 0 2.5rem; }
+  .draft strong { color: var(--grade-a); }
+  ol { padding: 0; margin: 0 0 3rem; list-style: none; counter-reset: t; }
+  li { counter-increment: t; padding: 1.6rem 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.6rem; margin: 0 0 .8rem; display: flex; gap: .8rem; align-items: baseline; }
+  h2::before { content: counter(t, decimal-leading-zero); color: var(--accent); font-size: 1rem; }
+  li p { color: #c3ccd5; margin: 0 0 .7rem; }
+  .todo { color: var(--grade-a) !important; font-style: italic; }
+</style>

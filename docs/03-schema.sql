@@ -5,10 +5,14 @@
 -- ───────────────────────── Profiles, roles, settings ─────────────────────────
 create table profiles (
   id            uuid primary key references auth.users on delete cascade,
+  email         text not null check (email ~* '^[^@\s]+@gmail\.com$'),   -- Gmail only (Google sign-in)
   full_name     text not null default '' check (length(full_name) <= 80),
   phone         text check (phone ~ '^\+?[0-9]{10,15}$'),
+  flat_no       text check (length(flat_no) between 1 and 20),  -- society unit; admin checks it before verifying payment
+  tshirt_size   text check (tshirt_size in ('XS','S','M','L','XL','XXL','3XL')),
+  terms_accepted_at timestamptz,                             -- set when the user ticks "I accept the T&C"
   dob           date,
-  photo_url     text,
+  photo_url     text,                                        -- clear face photo, required to register
   playing_role  text check (playing_role in ('batter','bowler','all_rounder','wicket_keeper')),
   batting_hand  text check (batting_hand in ('right','left')),
   bowling_style text check (length(bowling_style) <= 40),   -- 'right-arm fast', 'left-arm spin'…
@@ -26,9 +30,22 @@ $$;
 create function handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into profiles (id, full_name) values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''));
+  -- Society tournament: Gmail accounts only. Raising here blocks the sign-up itself.
+  if new.email is null or new.email !~* '^[^@\s]+@gmail\.com$' then
+    raise exception 'Only Gmail accounts can register';
+  end if;
+  insert into profiles (id, email, full_name)
+    values (new.id, lower(new.email), coalesce(new.raw_user_meta_data->>'full_name', ''));
   return new;
 end $$;
+
+-- A profile is ready to pay once every required field and the T&C are in.
+create function profile_complete(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = p
+    and full_name <> '' and phone is not null and photo_url is not null
+    and flat_no is not null and tshirt_size is not null and terms_accepted_at is not null)
+$$;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function handle_new_user();
 
@@ -36,7 +53,7 @@ create table club_settings (
   id        int primary key default 1 check (id = 1),         -- single row
   club_name text not null default 'KYS Club',
   upi_vpa   text not null default 'change-me@upi',            -- UPI ID payments go to
-  reg_fee   numeric(10,2) not null default 0 check (reg_fee >= 0)
+  reg_fee   numeric(10,2) not null default 299 check (reg_fee >= 0)   -- player fee, includes T-shirt, non-refundable
 );
 insert into club_settings default values;
 
@@ -51,7 +68,7 @@ create table tournaments (
   reg_closes_at    timestamptz not null,
   overs            int not null default 20 check (overs between 1 and 50),
   players_per_side int not null default 11 check (players_per_side between 2 and 11),  -- all out = this − 1 wickets
-  entry_fee        numeric(10,2) not null default 0 check (entry_fee >= 0),
+  entry_fee        numeric(10,2) not null default 999 check (entry_fee >= 0),  -- captain pays per team, non-refundable
   max_teams        int not null check (max_teams > 1),
   min_squad        int not null default 11 check (min_squad > 0),
   max_squad        int not null default 15 check (max_squad >= min_squad),
@@ -198,6 +215,9 @@ create unique index payments_one_reg on payments (payer_id)
 create function set_payment_amount() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
+  if not profile_complete(new.payer_id) then
+    raise exception 'Complete your profile (name, contact, photo, flat no., T-shirt size) and accept the T&C first';
+  end if;
   if new.purpose = 'team_entry' then
     select tr.entry_fee into new.amount
       from teams t join tournaments tr on tr.id = t.tournament_id
@@ -482,7 +502,7 @@ create policy "self or admin read"  on profiles for select using (id = auth.uid(
 create policy "self update"         on profiles for update using (id = auth.uid());
 -- users may edit only these columns; role/grade/reg_paid change only via RPCs above
 revoke update on profiles from anon, authenticated;
-grant update (full_name, phone, dob, photo_url, playing_role, batting_hand, bowling_style) on profiles to authenticated;
+grant update (full_name, phone, flat_no, tshirt_size, terms_accepted_at, dob, photo_url, playing_role, batting_hand, bowling_style) on profiles to authenticated;
 
 create policy "public read"  on club_settings for select using (true);
 create policy "admin write"  on club_settings for update using (has_role('admin'));

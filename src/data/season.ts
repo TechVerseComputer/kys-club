@@ -1,0 +1,12 @@
+// Single source for season facts shown on the site. Fees must match docs/03-schema.sql defaults.
+export const SEASON = {
+  name: 'Season 2',
+  start: '2027-01-26T00:00:00+05:30', // first match day (IST)
+  startLabel: '26 Jan 2027',
+  startDay: 'Tuesday · Republic Day',
+  captainFee: 999, // per team, paid by the captain, non-refundable
+  playerFee: 299, // per player, includes T-shirt, non-refundable
+};
+
+export const daysToStart = (now = Date.now()) =>
+  Math.max(0, Math.ceil((Date.parse(SEASON.start) - now) / 864e5));

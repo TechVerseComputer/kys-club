@@ -1,7 +1,9 @@
 # 01 — Product Requirements
 
 ## Goal
-Run the whole club and its tournaments online: sign-up → pay → get graded → join a team → play → follow live scores and stats.
+Run the society's cricket tournament (Season 2, from 26 Jan 2027) online: sign-up → pay → get graded → join a team → play → follow live scores and stats.
+
+**Private:** society members only — no outsiders. Flat number is checked by the admin before a payment is verified.
 
 ## Roles
 | Role | Can do |
@@ -16,8 +18,10 @@ Run the whole club and its tournaments online: sign-up → pay → get graded �
 ## Features (MVP)
 
 ### 1. Player registration
-- Sign in with email magic link or Google.
-- Profile: name, phone, date of birth, photo (compressed to WebP in the browser before upload), playing role (batter / bowler / all-rounder / wicket-keeper), batting hand, bowling style.
+- **Sign in with Google — Gmail accounts only** (database rejects any other email at sign-up).
+- **Required:** full name, contact number, clear front-facing photo (compressed to WebP in the browser), flat number, T-shirt size, T&C accepted. Payment is blocked until all are filled.
+- Optional: date of birth, playing role (batter / bowler / all-rounder / wicket-keeper), batting hand, bowling style.
+- **Fee: ₹299, non-refundable, includes the Season 2 T-shirt.**
 - Status: `registered` → `paid` → `graded`.
 
 ### 2. Player selection — Group A / B / C
@@ -30,7 +34,7 @@ Run the whole club and its tournaments online: sign-up → pay → get graded �
 ### 3. Team registration with entry fee
 - Captain creates a team for an open tournament (name, logo).
 - Captain adds registered players; a player can be in only **one team per tournament**.
-- Captain pays entry fee → admin verifies → team `approved`.
+- Captain pays the **₹999 team entry fee (non-refundable, T&C apply)** → admin verifies → team `approved`. Captain must have a complete profile and accepted T&C.
 - Tournament rules enforced: max teams, min/max squad size, registration deadline, optional group caps.
 
 ### 4. Money collection

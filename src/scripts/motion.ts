@@ -6,6 +6,15 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.45 });
 document.querySelectorAll('[data-play]').forEach((el) => io.observe(el));
 
+// Countdown to the first match (the HTML already has a build-time value).
+const daysEl = document.querySelector<HTMLElement>('[data-days]');
+if (daysEl?.dataset.start) {
+  const days = Math.max(0, Math.ceil((Date.parse(daysEl.dataset.start) - Date.now()) / 864e5));
+  daysEl.textContent = String(days);
+  const label = document.querySelector('[data-days-label]');
+  if (label) label.textContent = days === 0 ? 'Season is live' : `${days === 1 ? 'day' : 'days'} to first ball`;
+}
+
 // Ticker pause/play (WCAG 2.2.2: moving content needs a pause control).
 document.querySelectorAll<HTMLButtonElement>('[data-pause]').forEach((b) => b.addEventListener('click', () => {
   const paused = b.getAttribute('aria-pressed') !== 'true';

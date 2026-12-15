@@ -1,5 +1,6 @@
 ---
-const items = ['Registrations opening soon', 'T20', 'Box cricket', 'Ball-by-ball live', 'Group A · B · C', '₹0 gateway fees', 'Points table + NRR'];
+import { SEASON } from '../data/season';
+const items = [SEASON.name, `Matches from ${SEASON.startLabel}`, `Captain entry ₹${SEASON.captainFee}`, `Player ₹${SEASON.playerFee} + T-shirt`, 'Society members only', 'Ball-by-ball live', 'Group A · B · C'];
 ---
 <div class="ticker">
   <div class="track display" aria-hidden="true">

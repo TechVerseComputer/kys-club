@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
 import Ticker from '../components/Ticker.astro';
 import Journey from '../components/Journey.astro';
+import Fees from '../components/Fees.astro';
 import LiveShowcase from '../components/LiveShowcase.astro';
 import Groups from '../components/Groups.astro';
 import Faq from '../components/Faq.astro';
@@ -15,6 +16,7 @@ import Join from '../components/Join.astro';
   <main id="main">
     <Hero />
     <Ticker />
+    <Fees />
     <Journey />
     <LiveShowcase />
     <Groups />
@@ -23,7 +25,7 @@ import Join from '../components/Join.astro';
   </main>
   <footer class="wrap foot">
     <span class="display logo">KYS<span>Club</span></span>
-    <span class="muted">Cricket club &amp; tournaments · © {new Date().getFullYear()} KYS Club</span>
+    <span class="muted">Society cricket tournament · <a href="/terms">Terms &amp; conditions</a> · © {new Date().getFullYear()} KYS Club</span>
   </footer>
 </Base>
 

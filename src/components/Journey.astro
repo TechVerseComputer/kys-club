@@ -1,4 +1,5 @@
 ---
+import { SEASON } from '../data/season';
 // Decorative QR-style pattern (not scannable), generated at build time.
 const N = 21;
 let seed = 7;
@@ -33,17 +34,23 @@ const table = [
   <div class="bento">
     <!-- 01 Register -->
     <article class="cell c-reg reveal" data-spotlight>
-      <header><span class="step">01</span><h3>Register in a minute</h3><p class="muted">Sign in with email or Google. Tell us how you play.</p></header>
+      <header><span class="step">01</span><h3>Sign in with Gmail &amp; register</h3><p class="muted">Name, contact number, a clear photo, your flat number and T-shirt size. That's it.</p></header>
       <div class="ui form" aria-hidden="true">
-        <div class="field"><span>Full name</span><b>Your name<i class="caret"></i></b></div>
-        <div class="chips"><span>Batter</span><span>Bowler</span><span class="on">All-rounder</span><span>Keeper</span></div>
-        <div class="row2"><div class="field"><span>Bats</span><b>Right</b></div><div class="field"><span>Bowls</span><b>Off-spin</b></div></div>
+        <div class="gmail"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2-1.9 3.2-4.7 3.2-8.1z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z" /><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>you@gmail.com<span class="ok">✓</span></div>
+        <div class="row-photo">
+          <div class="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg></div>
+          <div class="stack">
+            <div class="field"><span>Full name</span><b>Your name<i class="caret"></i></b></div>
+            <div class="row2"><div class="field"><span>Contact</span><b class="num">+91 98•••</b></div><div class="field"><span>Flat no.</span><b>B-702</b></div></div>
+          </div>
+        </div>
+        <div class="chips"><span class="lbl">T-shirt</span><span>S</span><span>M</span><span class="on">L</span><span>XL</span><span>XXL</span></div>
       </div>
     </article>
 
     <!-- 02 Pay -->
     <article class="cell c-pay reveal" data-spotlight data-play>
-      <header><span class="step">02</span><h3>Pay by UPI. Zero fees.</h3><p class="muted">Scan, pay from any UPI app, enter your UTR. Admin verifies in seconds.</p></header>
+      <header><span class="step">02</span><h3>Pay by UPI. Zero gateway fees.</h3><p class="muted">₹{SEASON.playerFee} per player, ₹{SEASON.captainFee} per team. Scan, pay from any UPI app, enter your UTR — the admin verifies it.</p></header>
       <div class="ui pay" aria-hidden="true">
         <svg class="qr" viewBox={`-1 -1 ${N + 2} ${N + 2}`}>
           <rect x="-1" y="-1" width={N + 2} height={N + 2} rx="1.5" fill="#f2f5f7" />
@@ -53,8 +60,8 @@ const table = [
           <path fill="#0b0f14" d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('')} />
         </svg>
         <div class="pay-side">
-          <span class="muted small">Team entry fee</span>
-          <b class="display amount num">₹500</b>
+          <span class="muted small">Captain · team entry</span>
+          <b class="display amount num">₹{SEASON.captainFee}</b>
           <span class="muted small num">Ref KYS-T1-0042</span>
           <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="tick" d="M5 12.5l4.5 4.5L19 7.5" /></svg>UTR verified</span>
         </div>
@@ -128,6 +135,14 @@ const table = [
   .chips span { font-size: .8rem; font-weight: 600; padding: .4rem .75rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
   .chips .on { background: var(--accent); color: var(--bg); border-color: transparent; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .gmail { display: flex; align-items: center; gap: .6rem; padding: .65rem .9rem; border-radius: 12px; background: #f2f5f7; color: #1f2933; font-weight: 600; font-size: .9rem; }
+  .gmail svg { width: 18px; height: 18px; }
+  .gmail .ok { margin-left: auto; color: #1e8e3e; font-weight: 800; }
+  .row-photo { display: grid; grid-template-columns: 92px 1fr; gap: .7rem; }
+  .photo { display: grid; place-items: center; border-radius: 14px; border: 2px dashed #c6ff0066; background: #c6ff000a; color: var(--accent); }
+  .photo svg { width: 30px; height: 30px; }
+  .stack { display: grid; gap: .7rem; }
+  .chips .lbl { border: 0; padding-inline: 0 .3rem; text-transform: uppercase; font-size: .7rem; letter-spacing: .08em; align-self: center; }
 
   /* pay */
   .pay { display: flex; gap: 1.4rem; align-items: center; }

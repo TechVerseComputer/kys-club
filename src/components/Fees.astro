@@ -1,0 +1,100 @@
+---
+import { SEASON } from '../data/season';
+const check = 'M5 12.5l4.5 4.5L19 7.5';
+const tickets = [
+  {
+    who: 'Captain',
+    title: 'Team entry',
+    fee: SEASON.captainFee,
+    per: 'per team',
+    note: 'Paid once by the captain',
+    items: ['Register your team for Season 2', 'Add your squad from registered players', 'Fixtures, scorecards and points table', 'Pay by UPI — no gateway charges'],
+  },
+  {
+    who: 'Player',
+    title: 'Player registration',
+    fee: SEASON.playerFee,
+    per: 'per player',
+    note: 'Includes your Season 2 T-shirt',
+    items: ['Sign in with your Gmail account', 'Full name and contact number', 'A clear, front-facing photo', 'Flat number and T-shirt size'],
+    shirt: true,
+  },
+];
+---
+<section id="fees" class="wrap section">
+  <div class="section-head reveal">
+    <p class="eyebrow">{SEASON.name} registration</p>
+    <h2>Two tickets.<br /><span class="accent">One season.</span></h2>
+    <p class="muted">Matches begin {SEASON.startDay}, {SEASON.startLabel}. Online registration opens soon.</p>
+  </div>
+
+  <div class="tickets">
+    {tickets.map((t) => (
+      <article class:list={['ticket reveal', { player: t.shirt }]} data-spotlight>
+        <div class="top">
+          <p class="who">{t.who}</p>
+          <h3>{t.title}</h3>
+          <p class="price"><span class="cur">₹</span><b class="display num">{t.fee}</b><span class="per">{t.per}</span></p>
+          <p class="note">{t.note}</p>
+          {t.shirt && (
+            <svg class="shirt" viewBox="0 0 120 110" aria-hidden="true">
+              <path d="M38 6 18 14 2 36l18 12 8-8v64h64V40l8 8 18-12-16-22-20-8c-2 9-11 15-22 15S40 15 38 6z" fill="var(--accent)" />
+              <path d="M38 6c2 9 11 15 22 15s20-6 22-15" fill="none" stroke="#0b0f14" stroke-width="3" />
+              <text x="60" y="72" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="24" fill="#0b0f14">KYS</text>
+              <text x="60" y="94" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="16" fill="#0b0f14">S2</text>
+            </svg>
+          )}
+        </div>
+        <div class="perf" aria-hidden="true"></div>
+        <ul class="items">
+          {t.items.map((i) => <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={check} /></svg>{i}</li>)}
+        </ul>
+        <p class="fine">Non-refundable · <a href="/terms">T&amp;C apply</a></p>
+      </article>
+    ))}
+  </div>
+
+  <aside class="society reveal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" /></svg>
+    <p><strong>Society members only.</strong> Outsiders can't take part. Your flat number is checked before your payment is approved.</p>
+  </aside>
+</section>
+
+<style>
+  .tickets { display: grid; gap: 1.2rem; }
+  .ticket {
+    position: relative; overflow: hidden; border-radius: 26px; border: 1px solid var(--line);
+    background: linear-gradient(165deg, #18212b, #0f1419);
+    transition: border-color .3s, transform .4s var(--ease);
+  }
+  .ticket::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), #c6ff0012, transparent 45%); }
+  .ticket:hover { border-color: #c6ff0055; }
+  .ticket:hover::before { opacity: 1; }
+  .player { border-color: #c6ff0040; background: radial-gradient(90% 60% at 100% 0%, #c6ff0018, transparent 60%), linear-gradient(165deg, #18212b, #0f1419); }
+  .top { position: relative; padding: 2rem 1.8rem 1.6rem; }
+  .who { margin: 0; font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  .ticket h3 { margin: .4rem 0 1rem; font-size: 1.3rem; }
+  .price { display: flex; align-items: baseline; gap: .35rem; margin: 0; }
+  .cur { font-size: 1.6rem; font-weight: 700; color: var(--muted); }
+  .price b { font-size: clamp(4rem, 10vw, 5.5rem); font-weight: 400; line-height: .9; }
+  .per { color: var(--muted); font-size: .9rem; }
+  .note { margin: .7rem 0 0; font-weight: 650; }
+  .shirt { position: absolute; right: 1.4rem; top: 1.6rem; width: clamp(84px, 22vw, 120px); rotate: 10deg; filter: drop-shadow(0 18px 30px #c6ff0040); transition: rotate .5s var(--ease), translate .5s var(--ease); }
+  .player:hover .shirt { rotate: 2deg; translate: 0 -6px; }
+  /* ticket perforation with side notches */
+  .perf { position: relative; height: 0; border-top: 2px dashed var(--line); margin-inline: 1.4rem; }
+  .perf::before, .perf::after { content: ''; position: absolute; top: -15px; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+  .perf::before { left: calc(-1.4rem - 15px); }
+  .perf::after { right: calc(-1.4rem - 15px); }
+  .items { list-style: none; margin: 0; padding: 1.6rem 1.8rem .4rem; display: grid; gap: .75rem; }
+  .items li { display: flex; gap: .65rem; align-items: center; }
+  .items svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+  .fine { margin: 0; padding: 1rem 1.8rem 1.6rem; font-size: .82rem; color: var(--muted); }
+  .fine a { color: var(--text); text-underline-offset: 3px; }
+  .society { display: flex; gap: 1rem; align-items: center; margin-top: 1.4rem; padding: 1.1rem 1.4rem; border-radius: 18px; border: 1px solid #ffc83d40; background: #ffc83d0d; }
+  .society svg { width: 28px; height: 28px; flex: none; color: var(--grade-a); }
+  .society p { margin: 0; color: #d6dde4; }
+  .society strong { color: var(--grade-a); }
+  @media (min-width: 860px) { .tickets { grid-template-columns: 1fr 1fr; } }
+</style>
