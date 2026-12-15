@@ -1,0 +1,93 @@
+---
+// The signed-in player's or captain's home: status, next match, my team, tournament table, then links to everything else.
+// The installed app opens here (manifest start_url). Signed-out visitors go to the home page.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import '../styles/scores.css';
+---
+<Base title="My dashboard — KYS Club" description="Your matches, your team and the tournament table." noindex>
+  <Nav solid translated={false} />
+  <main class="wrap lv me">
+    <p class="alert" id="alert" role="alert" hidden></p>
+    <section data-view="loading" class="center"><span class="spinner" aria-hidden="true"></span></section>
+
+    <div data-view="home" hidden>
+      <section class="hello" aria-labelledby="me-name">
+        <img id="me-photo" alt="" width="72" height="72" hidden />
+        <div>
+          <p class="hi">Welcome back</p>
+          <h1 id="me-name"></h1>
+          <p id="me-role" class="role"></p>
+        </div>
+        <div id="me-status" class="status"></div>
+      </section>
+
+      <section aria-labelledby="h-next"><h2 id="h-next">Match day</h2><div id="me-next" class="mlist"></div></section>
+
+      <div class="two">
+        <section aria-labelledby="h-team" id="team">
+          <h2 id="h-team">My team</h2>
+          <div id="me-team"></div>
+          <h2>My matches</h2>
+          <div id="me-matches" class="mlist"></div>
+          <div id="me-stats"></div>
+        </section>
+        <section aria-labelledby="h-tour">
+          <h2 id="h-tour">Tournament</h2>
+          <ol class="road" id="me-road" aria-label="Tournament progress"></ol>
+          <div class="tw" id="me-table"></div>
+          <a class="more-link" href="/live/">All matches and top players →</a>
+        </section>
+      </div>
+
+      <section aria-labelledby="h-more">
+        <h2 id="h-more">More</h2>
+        <nav class="tiles" aria-labelledby="h-more">
+          <a href="/live/"><b>Live scores</b><span>Every match, ball by ball</span></a>
+          <a href="/history/"><b>History</b><span>Past seasons and champions</span></a>
+          <a href="/guide/"><b>User guide</b><span>How the app works</span></a>
+          <a href="/#faq"><b>Rules & questions</b><span>Fees, format, ties</span></a>
+          <a href="/register/"><b>My registration</b><span>Details and payment</span></a>
+          <button type="button" id="signout"><b>Sign out</b><span>Switch Gmail account</span></button>
+        </nav>
+      </section>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/me.ts';
+</script>
+
+<style is:global>
+  .me .hello { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; align-items: center; padding: 1.3rem; border-radius: 26px; color: #fff; background: var(--grad-dark); box-shadow: var(--shadow-lg); }
+  .me .hello img { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; border: 2px solid #ffffff55; }
+  .me .hello h1 { font-size: clamp(1.7rem, 6vw, 2.4rem); margin: 0; }
+  .me .hi { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ffffffb0; }
+  .me .role { margin: .2rem 0 0; color: var(--gold); font-weight: 700; }
+  .me .status { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .6rem; padding: .7rem .8rem .7rem 1rem; border-radius: 16px; background: #ffffff1f; font-weight: 650; }
+  .me .status.ok { background: #16a34a33; }
+  .me .status a { padding: .5rem 1rem; border-radius: 999px; background: var(--grad-gold); color: #2a1400; text-decoration: none; font-weight: 800; }
+  .me .next-label { margin: 0 0 .4rem; font-size: .8rem; font-weight: 750; color: var(--muted); }
+  .me .countdown { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.2rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .me .countdown b { font: 800 2.6rem/1 var(--display); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .me .countdown p { margin: 0; color: var(--muted); }
+  .me .countdown strong { display: block; color: var(--text); }
+  .me .squad { list-style: none; margin: 0; padding: .8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .5rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .me .squad li { display: flex; align-items: center; gap: .55rem; min-width: 0; font-weight: 650; font-size: .92rem; }
+  .me .squad li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me .squad img, .me .squad .ph { flex: none; width: 36px; height: 36px; border-radius: 12px; object-fit: cover; background: var(--surface-2); display: grid; place-items: center; font-weight: 800; color: var(--muted); }
+  .me .squad .cap { font-size: .68rem; font-weight: 800; color: var(--brand); text-transform: uppercase; }
+  .me .tname { margin: 0 0 .5rem; font: 800 1.3rem var(--display); }
+  .me .tname small { font: 650 .8rem var(--body); color: var(--muted); margin-left: .4rem; }
+  .me .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: 1rem; }
+  .me .stats div { padding: .8rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
+  .me .stats b { display: block; font: 800 1.6rem var(--display); }
+  .me .stats span { font-size: .75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .me tr.mine td { background: color-mix(in srgb, var(--brand) 9%, transparent); }
+  .me .more-link { display: inline-block; margin-top: .8rem; font-weight: 700; color: var(--brand); }
+  .me .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .6rem; }
+  .me .tiles > * { display: grid; gap: .2rem; padding: 1rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); text-decoration: none; color: inherit; text-align: left; font: inherit; cursor: pointer; min-height: 48px; }
+  .me .tiles span { font-size: .82rem; color: var(--muted); }
+  .me .tiles > *:hover { border-color: var(--brand); }
+</style>

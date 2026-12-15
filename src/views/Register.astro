@@ -199,6 +199,7 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
       </div>
       <p class="small muted explore-label">{R.explore}</p>
       <nav class="explore" aria-label={R.explore}>
+        <a href="/me/" class="main">{T.nav.me}</a>
         <a href="/live/">{T.nav.live}</a>
         <a href="/history/">{T.nav.history}</a>
         <a href={path(lang, '/#matchday')}>{T.matchday.eyebrow}</a>
@@ -214,6 +215,7 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
       <h2>{R.doneH} <span class="accent">{R.doneSee}</span></h2>
       <p class="note" data-selection hidden></p>
       <p class="muted" data-done-next>{R.doneNext}</p>
+      <a href="/me/" class="btn btn-primary">{T.nav.me}</a>
     </section>
 
     <p class="foot-links small muted"><button type="button" class="link" data-signout hidden>{R.signout}</button></p>
@@ -231,6 +233,7 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
   .explore { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
   .explore a { padding: .6rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: inherit; font-weight: 650; }
   .explore a:hover { border-color: var(--brand); }
+  .explore a.main { border: 0; background: var(--grad); color: #fff; }
   .head h1 { font-size: clamp(3rem, 10vw, 5rem); margin-bottom: 1.6rem; }
   .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; padding: 0; margin: 0 0 1.6rem; counter-reset: s; }
   .steps li { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; font-weight: 650; color: var(--muted); padding-top: .7rem; border-top: 3px solid var(--line); transition: border-color .3s, color .3s; }

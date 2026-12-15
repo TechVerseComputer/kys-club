@@ -2,7 +2,7 @@
   "name": "KYS Club — Season 2",
   "short_name": "KYS Club",
   "description": "Society cricket tournament: register, pay, and follow every ball live.",
-  "start_url": "/",
+  "start_url": "/me/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f5f3fb",

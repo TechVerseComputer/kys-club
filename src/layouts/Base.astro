@@ -7,6 +7,13 @@ const lang = langOf(Astro.currentLocale);
 const T = t(lang);
 const { title = T.meta.title, description = T.meta.description, noindex = false, translated = false, remind = true } = Astro.props;
 const base = basePath(Astro.url.pathname);
+const here = Astro.url.pathname;
+const tabs = [
+  { href: '/me/', label: T.nav.home, icon: 'M3 11l9-7 9 7v9h-6v-6H9v6H3z' },
+  { href: '/live/', label: T.nav.live, icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5 8c4 2 10 2 14 0M5 16c4-2 10-2 14 0' },
+  { href: '/history/', label: T.nav.history, icon: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4' },
+  { href: '/guide/', label: T.nav.guide, icon: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7' },
+];
 ---
 <!doctype html>
 <html lang={lang}>
@@ -39,6 +46,13 @@ const base = basePath(Astro.url.pathname);
   </head>
   <body>
     <slot />
+    {remind && (
+      <nav class="tabbar" aria-label={T.nav.menu}>
+        {tabs.map((x) => (
+          <a href={x.href} aria-current={here === x.href ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={x.icon} /></svg><span>{x.label}</span></a>
+        ))}
+      </nav>
+    )}
     {remind && (
       <template id="pay-remind" data-title={T.remind.title} data-due={T.remind.due} data-over={T.remind.over} data-soon={T.remind.soon}
         data-pay={T.remind.pay} data-later={T.remind.later} data-href={path(lang, '/register/?pay=1')}></template>

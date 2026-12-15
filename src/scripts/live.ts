@@ -1,14 +1,13 @@
 // Public live scores. Reads only public data (matches, deliveries, teams, standings, stats, public_players).
 // Updates itself: Supabase Realtime pings on every ball (the matches row changes), plus a 30 s refresh as a fallback.
 import { sb } from '../lib/supabase';
+import { esc, when, matchCard, roadHtml, tableHtml } from '../lib/scoreboard';
 import {
-  type Ball, goesThrough, isGroup, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, runRate, summary, thisOver,
+  type Ball, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, runRate, summary, thisOver,
 } from '../lib/score';
 
 type Row = Record<string, any>;
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Time to be announced');
 const chipClass = (b: Ball) => { const l = ballLabel(b); return l === 'W' ? 'cW' : b.runs_bat === 6 ? 'c6' : b.runs_bat === 4 && !b.extra_type ? 'c4' : ''; };
 
 const matchId = Number(new URLSearchParams(location.search).get('m')) || null;
@@ -27,7 +26,6 @@ async function loadNames(ids: string[]) {
   const { data } = await sb.from('public_players').select('id, full_name').in('id', need);
   data?.forEach((p) => names.set(p.id, p.full_name));
 }
-const scoreOf = (m: Row, s: 'a' | 'b') => (m[`balls_${s}`] || m[`runs_${s}`] || m[`wkts_${s}`] ? `${m[`runs_${s}`]}/${m[`wkts_${s}`]} <small>(${overs(m[`balls_${s}`])})</small>` : '');
 
 // ── All matches ──
 async function loadHome() {
@@ -44,20 +42,12 @@ async function loadHome() {
   if (err) return say(err.message);
   teamNames = new Map(tt.data!.map((x) => [x.id, x.name]));
   await loadNames([...bs.data!, ...bw.data!].map((r) => r.player_id));
-  const card = (m: Row) => {
-    const side = (s: 'a' | 'b') => `<span class="tm${m.winner === m[`team_${s}`] ? ' win' : ''}"><span>${esc(teamNames.get(m[`team_${s}`]))}</span><span class="num">${scoreOf(m, s)}</span></span>`;
-    const foot = m.status === 'completed' ? esc(m.result) : m.status === 'live' ? '<span class="livedot">LIVE</span>' : m.status === 'abandoned' ? 'No result' : when(m.starts_at);
-    return `<a class="mrow${m.status === 'live' ? ' is-live' : ''}" href="/live/?m=${m.id}"><span class="head"><span>${esc(m.round ?? '')}</span><span>${m.overs} overs</span></span>${side('a')}${side('b')}<span class="foot">${foot}</span></a>`;
-  };
   const ms = mm.data!;
-  renderRoad(ms);
+  $('#h-road').innerHTML = roadHtml(ms, teamNames);
+  const card = (m: Row) => matchCard(m, teamNames);
   $('#h-live').innerHTML = ms.filter((m) => m.status === 'live').map(card).join('');
   $('#h-matches').innerHTML = ms.length ? ms.filter((m) => m.status !== 'live').map(card).join('') : '<p class="empty">Fixtures will appear here soon.</p>';
-  const table = st.data!.sort((a, b) => b.pts - a.pts || Number(b.nrr ?? -99) - Number(a.nrr ?? -99));
-  $('#h-table').innerHTML = table.length
-    ? `<table><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead><tbody>${table
-        .map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td><b>${r.pts}</b></td><td>${r.nrr == null ? '–' : Number(r.nrr).toFixed(3)}</td></tr>`).join('')}</tbody></table>`
-    : '<p class="empty">Teams will appear here soon.</p>';
+  $('#h-table').innerHTML = tableHtml(st.data!);
   $('#h-bat').innerHTML = bs.data!.length
     ? `<table><thead><tr><th>Batter</th><th>Runs</th><th>SR</th><th>6s</th></tr></thead><tbody>${bs.data!.map((r) => `<tr><td>${esc(nm(r.player_id))}</td><td><b>${r.runs}</b></td><td>${r.strike_rate ?? '–'}</td><td>${r.sixes}</td></tr>`).join('')}</tbody></table>`
     : '<p class="empty">No runs yet.</p>';
@@ -66,24 +56,6 @@ async function loadHome() {
     ? `<table><thead><tr><th>Bowler</th><th>Wkts</th><th>Overs</th><th>Econ</th></tr></thead><tbody>${wk.map((r) => `<tr><td>${esc(nm(r.player_id))}</td><td><b>${r.wickets}</b></td><td>${r.overs}</td><td>${r.economy ?? '–'}</td></tr>`).join('')}</tbody></table>`
     : '<p class="empty">No wickets yet.</p>';
   show('home');
-}
-
-// Group stage → Eliminator → Final → Champion. Ties in a knockout: fewer wickets lost, then coin toss (goesThrough).
-function renderRoad(ms: Row[]) {
-  if (!ms.length) return;
-  const isFinal = (m: Row) => /^\s*final\s*$/i.test(m.round ?? ''); // not semi/quarter-finals
-  const fin = ms.find(isFinal), elim = ms.find((m) => /eliminator/i.test(m.round ?? ''));
-  const league = ms.filter((m) => /^\s*(league|group)/i.test(m.round ?? 'league'));
-  const over = (m?: Row) => !!m && (m.status === 'completed' || m.status === 'abandoned');
-  const done = league.filter(over).length;
-  const vs = (m: Row) => `${teamNames.get(m.team_a)} v ${teamNames.get(m.team_b)}`;
-  const champ = over(fin) ? (goesThrough(fin!) ? teamNames.get(goesThrough(fin!)!) : 'Coin toss') : null;
-  const step = (label: string, value: string, cls: string) => `<li class="${cls}"><small>${label}</small><b>${esc(value)}</b></li>`;
-  $('#h-road').innerHTML =
-    step(league.some((m) => isGroup(m.round)) ? 'Group stage' : 'League', `${done} of ${league.length} played`, elim || fin ? '' : 'now') +
-    step('Eliminator', elim ? vs(elim) : '2nd v 3rd', elim && !over(elim) ? 'now' : '') +
-    step('Final', fin ? vs(fin) : '1st v Eliminator winner', fin && !over(fin) ? 'now' : '') +
-    step('Champion', champ ?? '?', champ ? 'won' : '');
 }
 
 // ── One match ──
