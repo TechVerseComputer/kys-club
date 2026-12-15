@@ -2,8 +2,8 @@
 // Access is enforced by RLS and the admin-only RPCs; this page only shows what the admin may already read.
 import { sb } from '../lib/supabase';
 import { istWhen, payRef } from '../lib/register';
-import { flowStages, fromIstInput, playerStatus, roundRobin, toCsv, toIstInput } from '../lib/admin';
-import { goesThrough, isGroup, overs } from '../lib/score';
+import { dayPlan, flowStages, fromIstInput, playerStatus, roundRobin, toCsv, toIstInput } from '../lib/admin';
+import { goesThrough, overs } from '../lib/score';
 import { loadHistory } from '../lib/history';
 
 type Row = Record<string, any>;
@@ -24,7 +24,9 @@ const byId = (id: string) => profiles.find((p) => p.id === id) ?? {};
 const nm = (id: string | null) => (id ? byId(id).full_name || '—' : '—');
 const teamName = (id: number | null) => teams.find((t) => t.id === id)?.name ?? '—';
 const live = () => teams.filter((t) => t.status !== 'rejected');
-const isFinal = (m: Row) => /final/i.test(m.round ?? '');
+const isFinal = (m: Row) => /^\s*final\s*$/i.test(m.round ?? '');
+const isElim = (m: Row) => /eliminator/i.test(m.round ?? '');
+const groupGames = () => matches.filter((m) => !isFinal(m) && !isElim(m));
 
 function show(view: 'loading' | 'signin' | 'denied' | 'main') {
   document.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== view));
@@ -124,7 +126,8 @@ function standingsTable(rows: Row[]) {
     .join('')}</tbody></table>`;
 }
 function renderOverview(toVerify: number) {
-  const league = matches.filter((m) => !isFinal(m));
+  const league = groupGames();
+  const elim = matches.find(isElim);
   const final = matches.find(isFinal);
   const approved = teams.filter((t) => t.status === 'approved');
   const done = final && (final.status === 'completed' || final.status === 'abandoned');
@@ -140,9 +143,11 @@ function renderOverview(toVerify: number) {
     $('#flow').innerHTML = stages.map((s) => `<li class="${s.state}"${s.state === 'now' ? ' aria-current="step"' : ''}><b>${s.title}</b><span class="muted">${esc(s.detail)}</span></li>`).join('');
   }
   $('#bracket').innerHTML = `
-    <div class="col"><h3>${league.some((m) => isGroup(m.round)) ? 'Group stage' : 'League'}</h3>${league.length ? league.map(mbox).join('') : '<p class="empty">Create the fixtures in the Matches tab.</p>'}</div>
+    <div class="col"><h3>Group stage</h3>${league.length ? league.map(mbox).join('') : '<p class="empty">Create the fixtures in the Matches tab.</p>'}</div>
     <div class="arrow" aria-hidden="true">→</div>
-    <div class="col"><h3>Final</h3>${final ? mbox(final) : '<p class="empty">Group winners</p>'}</div>
+    <div class="col"><h3>Eliminator</h3>${elim ? mbox(elim) : '<p class="empty">2nd v 3rd</p>'}</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="col"><h3>Final</h3>${final ? mbox(final) : '<p class="empty">1st v Eliminator winner</p>'}</div>
     <div class="arrow" aria-hidden="true">→</div>
     <div class="champ"><small>Champion</small><b>${esc(champion ?? '?')}</b></div>`;
   $('#ov-standings').innerHTML = standingsTable(standings);
@@ -297,9 +302,10 @@ function renderMatches() {
         </div>
       </article>`).join('')
     : '<p class="empty">No matches yet. Approve the teams, then press "Create fixtures".</p>';
-  const league = matches.filter((m) => !isFinal(m));
+  const league = groupGames(), groupDone = !!league.length && league.every(finished);
   $<HTMLButtonElement>('#m-league').hidden = league.length > 0;
-  $<HTMLButtonElement>('#m-final').hidden = !league.length || matches.some(isFinal);
+  $<HTMLButtonElement>('#m-elim').hidden = !groupDone || matches.some(isElim) || matches.some(isFinal) || live().length < 3;
+  $<HTMLButtonElement>('#m-final').hidden = !groupDone || matches.some(isFinal) || (live().length >= 3 && !matches.some(isElim));
   const opts = live().map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
   $('#m-a').innerHTML = opts; $('#m-b').innerHTML = opts;
   if (live()[1]) $<HTMLSelectElement>('#m-b').value = String(live()[1].id);
@@ -308,53 +314,43 @@ function renderMatches() {
     $<HTMLInputElement>('#m-venue').value = season.venue ?? '';
   }
 }
-// First match at 8 AM India time on the tournament day.
-const firstStart = () => (season ? new Date(`${String(season.starts_on).slice(0, 10)}T08:00:00+05:30`).getTime() : Date.now());
+// Match day: first ball 9 AM India time; slots from dayPlan() (group games, Eliminator 2nd v 3rd, Final).
+const at = (min: number) => new Date((season ? Date.parse(`${String(season.starts_on).slice(0, 10)}T09:00:00+05:30`) : Date.now()) + min * 60_000).toISOString();
+const finished = (m: Row) => m.status === 'completed' || m.status === 'abandoned';
+// a level knockout (same runs and wickets) is settled by a coin toss the admin enters here
+const tossed = (m: Row) => goesThrough(m) ?? (confirm(`${m.round} is level (same runs and wickets). Coin toss: did ${teamName(m.team_a)} win it?\n\nOK = ${teamName(m.team_a)}, Cancel = ${teamName(m.team_b)}`) ? m.team_a : m.team_b);
+async function addMatches(rows: Row[]) {
+  const { error } = await sb.from('matches').insert(rows.map((r) => ({ tournament_id: season!.id, overs: season!.overs, venue: season!.venue, ...r })));
+  if (error) return say(error.message);
+  await load();
+}
 $('#m-league').addEventListener('click', async () => {
   if (!season) return;
   const approved = teams.filter((t) => t.status === 'approved');
   if (approved.length < 2) return say('Approve at least 2 teams first (Teams & captains tab).');
-  if (approved.length === 4) {
-    // Lucky draw: shuffle, then 1st v 2nd is Group A and 3rd v 4th is Group B. Cancel and press again to redraw.
-    const d = [...approved].sort(() => Math.random() - 0.5);
-    if (!confirm(`Lucky draw:\n\nGroup A: ${d[0].name} v ${d[1].name}\nGroup B: ${d[2].name} v ${d[3].name}\n\nCreate these at ${istWhen(new Date(firstStart()).toISOString())} and 75 minutes later? (Cancel, then press the button again to redraw.)`)) return;
-    const rows = [[d[0], d[1], 'Group A'], [d[2], d[3], 'Group B']].map(([a, b, round], i) => ({
-      tournament_id: season!.id, round, team_a: (a as Row).id, team_b: (b as Row).id, overs: season!.overs, venue: season!.venue,
-      starts_at: new Date(firstStart() + i * 75 * 60_000).toISOString(),
-    }));
-    const { error } = await sb.from('matches').insert(rows);
-    if (error) return say(error.message);
-    return load();
-  }
   const pairs = roundRobin(approved.map((t) => t.id));
-  if (!confirm(`Create ${pairs.length} league matches (every team plays every other team once), starting ${istWhen(new Date(firstStart()).toISOString())}, about 75 minutes apart?`)) return;
-  const rows = pairs.map(([a, b], i) => ({
-    tournament_id: season!.id, round: 'League', team_a: a, team_b: b, overs: season!.overs, venue: season!.venue,
-    starts_at: new Date(firstStart() + i * 75 * 60_000).toISOString(),
-  }));
-  const { error } = await sb.from('matches').insert(rows);
-  if (error) return say(error.message);
-  await load();
+  const plan = dayPlan(pairs.length);
+  if (!confirm(`Create ${pairs.length} group matches (every team plays every other team once), from ${istWhen(at(0))}, 65 minutes apart?`)) return;
+  await addMatches(pairs.map(([a, b], i) => ({ round: 'Group', team_a: a, team_b: b, starts_at: at(plan.group[i]) })));
+});
+$('#m-elim').addEventListener('click', async () => {
+  if (!season) return;
+  const group = groupGames();
+  if (!group.every(finished)) return say('Finish (or abandon) all group matches first.');
+  const [, b, c] = standings;
+  if (!c) return say('The Eliminator needs at least 3 teams in the points table.');
+  if (!confirm(`Create the Eliminator: ${b.name} (2nd) vs ${c.name} (3rd)? The winner plays ${standings[0].name} in the final.`)) return;
+  await addMatches([{ round: 'Eliminator', team_a: b.team_id, team_b: c.team_id, starts_at: at(dayPlan(group.length).eliminator) }]);
 });
 $('#m-final').addEventListener('click', async () => {
   if (!season) return;
-  const league = matches.filter((m) => !isFinal(m));
-  if (league.some((m) => m.status === 'scheduled' || m.status === 'live')) return say('Finish (or abandon) all group matches first.');
-  const groups = league.filter((m) => isGroup(m.round)).sort((x, y) => String(x.round).localeCompare(String(y.round)));
-  let ids: number[];
-  if (groups.length) {
-    // each group winner; a level group game (same runs and wickets) is settled by a coin toss the admin enters here
-    ids = groups.map((m) => goesThrough(m) ?? (confirm(`${m.round} is level (same runs and wickets). Coin toss: did ${teamName(m.team_a)} win it?\n\nOK = ${teamName(m.team_a)}, Cancel = ${teamName(m.team_b)}`) ? m.team_a : m.team_b));
-  } else {
-    if (!standings[1]) return say('Need at least 2 teams in the points table.');
-    ids = [standings[0].team_id, standings[1].team_id];
-  }
-  const [a, b] = ids;
+  const group = groupGames(), elim = matches.find(isElim);
+  if (!group.every(finished)) return say('Finish (or abandon) all group matches first.');
+  if (elim && !finished(elim)) return say('Finish the Eliminator first.');
+  if (!standings[1]) return say('Need at least 2 teams in the points table.');
+  const a = standings[0].team_id, b = elim ? tossed(elim) : standings[1].team_id;
   if (!confirm(`Create the final: ${teamName(a)} vs ${teamName(b)}?`)) return;
-  const last = Math.max(firstStart(), ...league.map((m) => (m.starts_at ? Date.parse(m.starts_at) : 0)));
-  const { error } = await sb.from('matches').insert({ tournament_id: season.id, round: 'Final', team_a: a, team_b: b, overs: season.overs, venue: season.venue, starts_at: new Date(last + 90 * 60_000).toISOString() });
-  if (error) return say(error.message);
-  await load();
+  await addMatches([{ round: 'Final', team_a: a, team_b: b, starts_at: at(dayPlan(group.length).final) }]);
 });
 $('#matches').addEventListener('change', async (e) => {
   const el = e.target as HTMLInputElement;

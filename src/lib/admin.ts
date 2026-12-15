@@ -33,6 +33,14 @@ export const toIstInput = (iso: string | null) =>
 export const fromIstInput = (v: string) => (v ? new Date(`${v}:00+05:30`).toISOString() : null);
 
 /** Every team plays every other team once (circle method, so teams get breaks between games where possible). */
+/** Match-day timetable in minutes after 9:00 AM: group games 65 min apart, then the Eliminator,
+ *  then the Final 75 min later. With 4 teams (6 group games) the final starts 4:45 PM and ends about 6 PM. */
+export function dayPlan(groupGames: number) {
+  const group = Array.from({ length: groupGames }, (_, i) => i * 65);
+  const eliminator = groupGames * 65;
+  return { group, eliminator, final: eliminator + 75 };
+}
+
 export function roundRobin<T>(teams: T[]): [T, T][] {
   const t: (T | null)[] = teams.length % 2 ? [...teams, null] : [...teams];
   const n = t.length, out: [T, T][] = [];
@@ -63,7 +71,7 @@ export function flowStages(x: {
     ['select', 'Player selection', x.selectionAt ? `Rating + lucky draw${x.venue ? ` · ${x.venue}` : ''}` : 'Date not set', past(x.selectionAt)],
     ['squads', 'Squads', `${x.placed} players placed`, x.squadsReady],
     ['league', 'Group stage', x.league.total ? `${x.league.done} of ${x.league.total} played` : 'Fixtures not created', !!x.league.total && x.league.done === x.league.total],
-    ['final', 'Final', x.final.exists ? (x.final.result ?? 'Group winners') : 'Group winners', x.final.done],
+    ['final', 'Final', x.final.exists ? (x.final.result ?? '1st v Eliminator winner') : '1st v Eliminator winner', x.final.done],
     ['champion', 'Champion', x.champion ?? 'To be decided', !!x.champion],
   ];
   const firstOpen = raw.findIndex((r) => !r[3]);

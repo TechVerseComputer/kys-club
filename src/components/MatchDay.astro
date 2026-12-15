@@ -1,10 +1,12 @@
 ---
 import { langOf, t } from '../i18n';
+import { dayPlan, roundRobin } from '../lib/admin';
 const T = t(langOf(Astro.currentLocale)).matchday;
-// Same plan the admin "Create fixtures" button uses: Group A at 8 AM, Group B 75 min later, final 90 min after that.
-const clock = (min: number) => new Date(Date.UTC(2000, 0, 1, 8, min)).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
-const groups = [[T.groupA, '1', '2', clock(0)], [T.groupB, '3', '4', clock(75)]];
-const finalAt = clock(75 + 90);
+// Same timetable the admin buttons create: 6 group games from 9 AM, Eliminator (2nd v 3rd), then the Final.
+const clock = (min: number) => new Date(Date.UTC(2000, 0, 1, 9, min)).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
+const pairs = roundRobin(['1', '2', '3', '4']);
+const plan = dayPlan(pairs.length);
+const league = pairs.map(([a, b], i) => [a, b, clock(plan.group[i])]);
 ---
 <section id="matchday" class="wrap section">
   <div class="section-head reveal">
@@ -16,20 +18,25 @@ const finalAt = clock(75 + 90);
   <ol class="flow reveal">
     <li class="stage">
       <h3>{T.league}</h3>
-      {groups.map(([g, a, b, time]) => (
+      {league.map(([a, b, time], i) => (
         <div class="m">
           <span class="time num">{time}</span>
           <span class="vs"><b class={`t t${a}`}>{T.team} {a}</b><small>v</small><b class={`t t${b}`}>{T.team} {b}</b></span>
-          <span class="no">{g}</span>
+          <span class="no num">M{i + 1}</span>
         </div>
       ))}
     </li>
-    <li class="arrow" aria-hidden="true"><span class="brk">{T.break}</span></li>
+    <li class="arrow" aria-hidden="true"></li>
     <li class="stage">
-      <h3>{T.final}</h3>
+      <h3>{T.playoffs}</h3>
+      <div class="m">
+        <span class="time num">{clock(plan.eliminator)}</span>
+        <span class="vs"><b>{T.eliminator}</b><small>·</small>{T.elimVs}</span>
+      </div>
+      <p class="po-arrow" aria-hidden="true">↓</p>
       <div class="m fin">
-        <span class="time num">{finalAt}</span>
-        <span class="vs"><b>{T.top2}</b></span>
+        <span class="time num">{clock(plan.final)}</span>
+        <span class="vs"><b>{T.final}</b><small>·</small>{T.top2}</span>
       </div>
     </li>
     <li class="arrow" aria-hidden="true"></li>
@@ -60,6 +67,8 @@ const finalAt = clock(75 + 90);
   .t4 { background: linear-gradient(135deg, #ec4899, #9d174d); }
   .no { font-size: .75rem; font-weight: 700; color: var(--muted); }
   .fin { background: var(--grad); color: #fff; border: 0; }
+  .fin small { color: #fffc; }
+  .po-arrow { margin: -.2rem 0; text-align: center; color: var(--muted); font-weight: 800; }
   .fin .time { color: #fff; }
   .arrow { position: relative; display: grid; place-items: center; min-height: 2.4rem; }
   .arrow::before { content: '↓'; font-size: 1.5rem; font-weight: 800; color: var(--muted); }

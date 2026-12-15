@@ -82,7 +82,8 @@ import Nav from '../components/Nav.astro';
   .is-live .livedot { color: #fff; }
   .livedot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: blinkdot 1.2s infinite; }
   @keyframes blinkdot { 50% { opacity: .25; } }
-  .road { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; }
+  .road { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+  @media (max-width: 560px) { .road { grid-template-columns: 1fr 1fr; } }
   .road:empty { display: none; }
   .road li { display: grid; gap: .15rem; padding: .7rem .9rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); min-width: 0; }
   .road small { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }

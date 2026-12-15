@@ -95,6 +95,7 @@ import '../styles/history.css';
           <p class="muted small" id="m-help">Create the fixtures, then pick who scores each match. That person opens <b>/score/</b> on their phone.</p>
           <div class="acts-row">
             <button type="button" class="btn btn-primary btn-sm" id="m-league">Create fixtures</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="m-elim">Create Eliminator (2nd v 3rd)</button>
             <button type="button" class="btn btn-ghost btn-sm" id="m-final">Create final</button>
           </div>
         </div>
@@ -302,7 +303,7 @@ import '../styles/history.css';
 
   /* bracket */
   .bracket { display: grid; gap: 1rem; align-items: center; }
-  @media (min-width: 900px) { .bracket { grid-template-columns: 2fr auto 1.2fr auto 1fr; } }
+  @media (min-width: 900px) { .bracket { grid-template-columns: 2fr auto 1.2fr auto 1.2fr auto 1fr; } }
   .bracket .col { display: grid; gap: .6rem; }
   .bracket .col h3 { margin: 0; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
   .bracket .arrow { font-size: 1.6rem; color: var(--muted); text-align: center; }

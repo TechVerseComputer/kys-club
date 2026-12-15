@@ -68,18 +68,21 @@ async function loadHome() {
   show('home');
 }
 
-// Group stage → Final → Champion. Ties: fewer wickets lost, then coin toss (goesThrough).
+// Group stage → Eliminator → Final → Champion. Ties in a knockout: fewer wickets lost, then coin toss (goesThrough).
 function renderRoad(ms: Row[]) {
   if (!ms.length) return;
   const isFinal = (m: Row) => /^\s*final\s*$/i.test(m.round ?? ''); // not semi/quarter-finals
-  const league = ms.filter((m) => /^\s*(league|group)/i.test(m.round ?? 'league')), fin = ms.find(isFinal);
-  const done = league.filter((m) => m.status === 'completed' || m.status === 'abandoned').length;
-  const over = fin && (fin.status === 'completed' || fin.status === 'abandoned');
-  const champ = over ? (goesThrough(fin) ? teamNames.get(goesThrough(fin)!) : 'Coin toss') : null;
+  const fin = ms.find(isFinal), elim = ms.find((m) => /eliminator/i.test(m.round ?? ''));
+  const league = ms.filter((m) => /^\s*(league|group)/i.test(m.round ?? 'league'));
+  const over = (m?: Row) => !!m && (m.status === 'completed' || m.status === 'abandoned');
+  const done = league.filter(over).length;
+  const vs = (m: Row) => `${teamNames.get(m.team_a)} v ${teamNames.get(m.team_b)}`;
+  const champ = over(fin) ? (goesThrough(fin!) ? teamNames.get(goesThrough(fin!)!) : 'Coin toss') : null;
   const step = (label: string, value: string, cls: string) => `<li class="${cls}"><small>${label}</small><b>${esc(value)}</b></li>`;
   $('#h-road').innerHTML =
-    step(league.some((m) => isGroup(m.round)) ? 'Group stage' : 'League', `${done} of ${league.length} played`, fin ? '' : 'now') +
-    step('Final', fin ? `${teamNames.get(fin.team_a)} v ${teamNames.get(fin.team_b)}` : 'Group winners', fin && !over ? 'now' : '') +
+    step(league.some((m) => isGroup(m.round)) ? 'Group stage' : 'League', `${done} of ${league.length} played`, elim || fin ? '' : 'now') +
+    step('Eliminator', elim ? vs(elim) : '2nd v 3rd', elim && !over(elim) ? 'now' : '') +
+    step('Final', fin ? vs(fin) : '1st v Eliminator winner', fin && !over(fin) ? 'now' : '') +
     step('Champion', champ ?? '?', champ ? 'won' : '');
 }
 

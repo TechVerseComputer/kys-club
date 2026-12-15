@@ -1,7 +1,7 @@
 // Unit tests for src/lib/score.ts and the fixture / flow-chart helpers. Run: node tests/score.test.mjs
 import assert from 'node:assert/strict';
 import { ballArgs, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, oversByBowler, summary, allowedWickets, goesThrough, isGroup } from '../src/lib/score.ts';
-import { roundRobin, flowStages } from '../src/lib/admin.ts';
+import { roundRobin, flowStages, dayPlan } from '../src/lib/admin.ts';
 
 let id = 0;
 const B = (o) => ({ id: ++id, innings: 1, over_no: 0, ball_no: 1, striker: 'S', non_striker: 'N', bowler: 'X',
@@ -91,4 +91,10 @@ assert.equal(goesThrough({ ...gm, wkts_a: 4, wkts_b: 4 }), null, 'still level: c
 assert.equal(goesThrough({ ...gm, status: 'abandoned', wkts_a: 0, wkts_b: 0 }), null);
 assert.equal(goesThrough({ ...gm, status: 'live' }), null, 'not finished');
 assert.ok(isGroup('Group A') && !isGroup('Final') && !isGroup(null));
+// 4 teams: 6 group games from 9:00, Eliminator 3:30 PM, Final 4:45 PM, done by 6 PM (final slot 75 min)
+const dp = dayPlan(6);
+assert.deepEqual(dp.group, [0, 65, 130, 195, 260, 325]);
+assert.equal(dp.eliminator, 390);
+assert.equal(dp.final, 465);
+assert.ok(dp.final + 75 <= 9 * 60, 'final ends by 6 PM');
 console.log('score + fixtures OK');
