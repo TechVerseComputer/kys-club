@@ -14,6 +14,7 @@ import Nav from '../components/Nav.astro';
     <section data-view="home" hidden>
       <p class="eyebrow">Season 2 · 26 Jan 2027</p>
       <h1>Live <span class="accent">scores.</span></h1>
+      <ol class="road" id="h-road" aria-label="Tournament progress"></ol>
       <div id="h-live"></div>
       <div class="two">
         <section><h2>Matches</h2><div class="mlist" id="h-matches"></div></section>
@@ -81,6 +82,13 @@ import Nav from '../components/Nav.astro';
   .is-live .livedot { color: #fff; }
   .livedot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: blinkdot 1.2s infinite; }
   @keyframes blinkdot { 50% { opacity: .25; } }
+  .road { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; }
+  .road:empty { display: none; }
+  .road li { display: grid; gap: .15rem; padding: .7rem .9rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); min-width: 0; }
+  .road small { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .road b { font-size: .92rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .road .now { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent); }
+  .road .won { background: linear-gradient(160deg, #fff7d6, #ffe7a3); border-color: #fcd34d; color: #92400e; }
   #h-live:not(:empty) { margin-bottom: 1rem; display: grid; gap: .7rem; }
 
   .tw { overflow-x: auto; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }

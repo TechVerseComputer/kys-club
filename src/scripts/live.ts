@@ -50,6 +50,7 @@ async function loadHome() {
     return `<a class="mrow${m.status === 'live' ? ' is-live' : ''}" href="/live/?m=${m.id}"><span class="head"><span>${esc(m.round ?? '')}</span><span>${m.overs} overs</span></span>${side('a')}${side('b')}<span class="foot">${foot}</span></a>`;
   };
   const ms = mm.data!;
+  renderRoad(ms);
   $('#h-live').innerHTML = ms.filter((m) => m.status === 'live').map(card).join('');
   $('#h-matches').innerHTML = ms.length ? ms.filter((m) => m.status !== 'live').map(card).join('') : '<p class="empty">Fixtures will appear here soon.</p>';
   const table = st.data!.sort((a, b) => b.pts - a.pts || Number(b.nrr ?? -99) - Number(a.nrr ?? -99));
@@ -65,6 +66,21 @@ async function loadHome() {
     ? `<table><thead><tr><th>Bowler</th><th>Wkts</th><th>Overs</th><th>Econ</th></tr></thead><tbody>${wk.map((r) => `<tr><td>${esc(nm(r.player_id))}</td><td><b>${r.wickets}</b></td><td>${r.overs}</td><td>${r.economy ?? '–'}</td></tr>`).join('')}</tbody></table>`
     : '<p class="empty">No wickets yet.</p>';
   show('home');
+}
+
+// League → Final → Champion. A tied or abandoned final goes to the league topper (team_a of the final).
+function renderRoad(ms: Row[]) {
+  if (!ms.length) return;
+  const isFinal = (m: Row) => /^\s*final\s*$/i.test(m.round ?? ''); // not semi/quarter-finals
+  const league = ms.filter((m) => /^\s*(league|group)/i.test(m.round ?? 'league')), fin = ms.find(isFinal);
+  const done = league.filter((m) => m.status === 'completed' || m.status === 'abandoned').length;
+  const over = fin && (fin.status === 'completed' || fin.status === 'abandoned');
+  const champ = over ? teamNames.get(fin.winner ?? fin.team_a) : null;
+  const step = (label: string, value: string, cls: string) => `<li class="${cls}"><small>${label}</small><b>${esc(value)}</b></li>`;
+  $('#h-road').innerHTML =
+    step('League', `${done} of ${league.length} played`, fin ? '' : 'now') +
+    step('Final', fin ? `${teamNames.get(fin.team_a)} v ${teamNames.get(fin.team_b)}` : 'Top 2', fin && !over ? 'now' : '') +
+    step('Champion', champ ?? '?', champ ? 'won' : '');
 }
 
 // ── One match ──

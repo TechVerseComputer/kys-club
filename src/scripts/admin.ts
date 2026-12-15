@@ -120,7 +120,8 @@ function renderOverview(toVerify: number) {
   const league = matches.filter((m) => !isFinal(m));
   const final = matches.find(isFinal);
   const approved = teams.filter((t) => t.status === 'approved');
-  const champion = final?.status === 'completed' && final.winner ? teamName(final.winner) : null;
+  // Tied or abandoned final: the league topper wins (the final is created with team_a = league #1).
+  const champion = final?.status === 'completed' || final?.status === 'abandoned' ? teamName(final.winner ?? final.team_a) : null;
   if (season) {
     const stages = flowStages({
       now: Date.now(), regCloses: season.reg_closes_at, payCloses: season.pay_closes_at, selectionAt: season.selection_at, venue: season.selection_venue,
