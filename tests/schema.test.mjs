@@ -14,6 +14,7 @@ create table storage.objects (id serial, bucket_id text, name text);
 create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
 create publication supabase_realtime;`);
 await db.exec(readFileSync(new URL('../docs/03-schema.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/011-super-over.sql', import.meta.url), 'utf8')); // safe to run again
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -148,6 +149,40 @@ await db.exec(`insert into matches(tournament_id,round,team_a,team_b,overs,statu
 const tg = await one(`select played, nrr, runs_for, balls_for, runs_against, balls_against from standings where team_id=1`);
 ok(Number(tg.played) === 2 && Number(tg.nrr) === -13.905, 'standings: all out by squad size, final excluded ' + JSON.stringify(tg));
 await db.exec(`delete from matches where id > 2`);
+// super over: a tie goes to 1-over super overs (out at 2 wickets) until someone wins; super overs stay out of NRR and stats.
+// Tigers (C, P1, P2) bat first; Lions (A, Q1, Q2) batted second, so they bat first in super over 1; super over 2 swaps back.
+await as(A);
+const cRuns = async () => Number((await one(`select coalesce(sum(runs),0) r from batting_stats where player_id='${C}'`)).r);
+const cBefore = await cRuns();
+await db.exec(`update tournaments set players_per_side=8 where id=1; insert into matches(tournament_id,round,team_a,team_b,overs) values (1,'Group',1,2,1)`);
+const so = (await one(`select max(id)::int id from matches`)).id;
+await db.exec(`select start_match(${so}, 1, 'bat')`);
+const sob = (st, ns, bw, x = '1') => db.exec(`select record_ball(${so},'${st}','${ns}','${bw}',${x})`);
+const sm = () => one(`select * from matches where id=${so}`);
+for (let i = 0; i < 6; i++) await sob(C, P1, Q1);          // Tigers 6/0
+for (let i = 0; i < 6; i++) await sob(A, Q1, C);           // Lions 6/0: tied
+let x = await sm();
+ok(x.status === 'live' && x.current_innings === 3 && x.winner === null && x.result === 'Match tied · super over' && x.runs_a === 6 && x.runs_b === 6, 'tie goes to a super over ' + JSON.stringify(x));
+ok(!(await q(`select 1 from standings where team_id=1 and played > 1`)).length, 'unfinished super over not in the table');
+await expectErr(`select record_ball(${so},'${C}','${P1}','${Q1}',1)`, 'batting team');  // Lions bat first in the super over
+await sob(A, Q1, P2, '4'); await sob(A, Q1, P2, "0,null,0,'bowled'");
+ok((await sm()).current_innings === 3, 'super over: 1 wicket, still batting');
+await sob(Q1, Q2, P2, "0,null,0,'bowled'");                 // Lions 4/2: all out at 2 wickets
+ok((await sm()).current_innings === 4, 'super over: out at 2 wickets');
+await sob(C, P1, Q2, '4'); await sob(C, P1, Q2, "0,null,0,'bowled'"); await sob(P1, P2, Q2, "0,null,0,'bowled'"); // Tigers 4/2: tied again
+x = await sm();
+ok(x.status === 'live' && x.current_innings === 5, 'tied super over: another one ' + JSON.stringify(x));
+for (let i = 0; i < 6; i++) await sob(C, P1, A);           // Tigers bat first in super over 2: 6/0
+await sob(A, Q1, P1, '0'); await sob(A, Q1, P1, "0,null,0,'bowled'");
+await sob(Q1, Q2, P1, "0,null,0,'bowled'");                 // Lions 0/2
+x = await sm();
+ok(x.status === 'completed' && Number(x.winner) === 1 && x.result === 'Match tied · Tigers won the super over (2): Tigers 6/0, Lions 0/2' && x.runs_a === 6 && x.runs_b === 6, 'super over 2 decides it ' + JSON.stringify(x));
+ok((await cRuns()) - cBefore === 6, 'super over runs not in player stats');
+const tSt = await one(`select won from standings where team_id=1`);
+ok(Number(tSt.won) >= 1, 'super over win counts as a win');
+await db.exec(`select undo_last_ball(${so})`);
+ok((await sm()).status === 'live' && (await sm()).current_innings === 6, 'undo reopens the super over');
+await db.exec(`delete from deliveries where match_id=${so}; delete from matches where id=${so}; update tournaments set players_per_side=8 where id=1`);
 await as(A); await db.exec(`update tournaments set players_per_side=3 where id=1`);
 
 // ── Privileges + RLS as real API roles (not superuser) ──

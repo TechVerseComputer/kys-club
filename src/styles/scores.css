@@ -80,3 +80,4 @@
 .nrr-how p { margin: .5rem 0; color: var(--muted); }
 .nrr-how ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; }
 .rk { display: inline-block; min-width: 1.6rem; color: var(--muted); font-weight: 700; }
+.so-line { margin: .4rem 0 0; padding: .35rem .7rem; border-radius: 10px; background: #ffffff1f; font-weight: 700; font-size: .88rem; color: var(--gold); }

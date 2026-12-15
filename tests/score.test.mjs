@@ -42,12 +42,12 @@ assert.deepEqual([c.striker, c.nonStriker], [null, 'N'], 'new batter needed on s
 c = crease([B({ runs_bat: 1, wicket_type: 'run_out', dismissed: 'S' })]);
 assert.deepEqual([c.striker, c.nonStriker], ['N', null], 'run out after a run: new batter at the other end');
 
-// free hit after a no ball, kept through a wide, gone after a legal ball
-assert.equal(crease([B({ extra_type: 'noball', extras: 1 })]).freeHit, true);
-assert.equal(crease([B({ extra_type: 'noball', extras: 1 }), B({ extra_type: 'wide', extras: 1 })]).freeHit, true);
-assert.equal(crease([B({ extra_type: 'noball', extras: 1 }), B({})]).freeHit, false);
-assert.ok(!allowedWickets(null, true).includes('bowled'), 'no bowled on a free hit');
-assert.ok(allowedWickets('wide', false).includes('stumped') && !allowedWickets('wide', false).includes('lbw'));
+// no free hit (club rule): every way out is allowed on the ball after a no ball; on the no ball itself only run out etc.
+assert.equal('freeHit' in crease([B({ extra_type: 'noball', extras: 1 })]), false);
+assert.ok(allowedWickets(null).includes('bowled'), 'bowled allowed after a no ball');
+assert.ok(!allowedWickets('noball').includes('bowled'), 'no bowled on the no ball itself');
+assert.ok(allowedWickets('wide').includes('stumped') && !allowedWickets('wide').includes('lbw'));
+assert.ok(!commentary(B({ extra_type: 'noball', extras: 1 }), name).text.includes('free hit'));
 
 // innings: 4, wd, 6, W(c Fin b Xav), 1lb, 2 …
 const inn = [
@@ -124,4 +124,14 @@ console.log('score + fixtures OK');
   // old database without the working columns: falls back to the rounded nrr
   assert.deepEqual(rankTable([{ team_id: 1, pts: 2, nrr: '-0.5' }, { team_id: 2, pts: 2, nrr: '0.25' }]).map((r) => r.team_id), [2, 1]);
   console.log('ok points table order');
+}
+
+// ── Super over sides: B batted second, so B bats first in super over 1; they alternate after that ──
+{
+  const { battingSide, inningsLabel, maxBalls } = await import('../src/lib/score.ts');
+  const m = { team_a: 1, team_b: 2, batting_first: 1, overs: 6 };
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((i) => battingSide(m, i)), [1, 2, 2, 1, 1, 2]);
+  assert.deepEqual([2, 3, 4, 5].map(inningsLabel), ['', 'Super over', 'Super over', 'Super over 2']);
+  assert.deepEqual([maxBalls(m, 2), maxBalls(m, 3)], [36, 6]);
+  console.log('ok super over sides');
 }

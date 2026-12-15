@@ -120,8 +120,8 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
 
   @media (min-width: 1024px) {
     .hero-grid { grid-template-columns: 1fr 1.15fr; }
-    .stage { padding: 0; margin-right: -4%; }
-    /* pop-out: the players break through the curved bottom edge of the banner */
-    .art { translate: 0 20%; }
+    .stage { padding: 0; }
+    /* stays inside the hero: top of the headline to the bottom of the countdown card */
+    .art { width: min(600px, 100%); }
   }
 </style>

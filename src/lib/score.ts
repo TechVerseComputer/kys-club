@@ -69,10 +69,9 @@ export function summary(balls: Ball[]) {
  * null = the scorer must pick (new batter after a wicket, new bowler after an over).
  */
 export function crease(balls: Ball[]) {
-  let freeHit = false;
-  for (const x of balls) freeHit = x.extra_type === 'noball' ? true : isLegal(x) ? false : freeHit; // a wide keeps the free hit
+  // club rule: no free hit after a no ball
   const last = balls.at(-1);
-  if (!last) return { striker: null, nonStriker: null, bowler: null, lastOverBowler: null, freeHit };
+  if (!last) return { striker: null, nonStriker: null, bowler: null, lastOverBowler: null };
   let s: string | null = last.striker, ns: string | null = last.non_striker;
   if (ranRuns(last) % 2) [s, ns] = [ns, s];
   if (last.wicket_type) { if (s === last.dismissed) s = null; else if (ns === last.dismissed) ns = null; }
@@ -83,7 +82,6 @@ export function crease(balls: Ball[]) {
     striker: s, nonStriker: ns,
     bowler: overDone ? null : last.bowler,
     lastOverBowler: overDone ? last.bowler : prevOverBowler(balls, last.over_no),
-    freeHit,
   };
 }
 const prevOverBowler = (balls: Ball[], over: number) => balls.filter((b) => b.over_no === over - 1).at(-1)?.bowler ?? null;
@@ -102,8 +100,8 @@ export const thisOver = (balls: Ball[]) => {
 };
 
 /** Wicket types allowed on this kind of ball (international rules). */
-export function allowedWickets(extra: Extra, freeHit: boolean): string[] {
-  if (freeHit || extra === 'noball') return ['run_out', 'obstructing', 'retired_hurt', 'retired_out'];
+export function allowedWickets(extra: Extra): string[] {
+  if (extra === 'noball') return ['run_out', 'obstructing', 'retired_hurt', 'retired_out'];
   if (extra === 'wide') return ['stumped', 'run_out', 'hit_wicket', 'obstructing', 'retired_hurt', 'retired_out'];
   if (extra === 'bye' || extra === 'legbye') return ['run_out', 'obstructing', 'retired_hurt', 'retired_out'];
   return Object.keys(WICKETS);
@@ -194,7 +192,7 @@ export function commentary(b: Ball, name: Name) {
   else if (b.runs_bat === 6) what = 'SIX';
   else if (b.runs_bat === 4 && !b.extra_type) what = 'FOUR';
   else if (b.extra_type === 'wide') what = b.extras > 1 ? `wide, ${b.extras} runs` : 'wide';
-  else if (b.extra_type === 'noball') what = `no ball${b.runs_bat ? `, ${b.runs_bat} off the bat` : ''} — free hit next`;
+  else if (b.extra_type === 'noball') what = `no ball${b.runs_bat ? `, ${b.runs_bat} off the bat` : ''}`;
   else if (b.extra_type === 'bye') what = `${b.extras} bye${b.extras > 1 ? 's' : ''}`;
   else if (b.extra_type === 'legbye') what = `${b.extras} leg bye${b.extras > 1 ? 's' : ''}`;
   else what = b.runs_bat ? `${b.runs_bat} run${b.runs_bat > 1 ? 's' : ''}` : 'no run';
@@ -242,3 +240,19 @@ export function rankTable<T extends Standing>(rows: T[], games: GameRow[] = []):
 /** "45 runs in 6.0 overs (7.50 an over)": the NRR working for one side of the sum. */
 export const perOver = (runs: number | string, balls: number | string) =>
   `${Number(runs)} in ${overs(Number(balls))} ov = ${Number(balls) ? ((6 * Number(runs)) / Number(balls)).toFixed(3) : '0.000'}`;
+
+// ── Super over: a tied match goes to 1-over super overs (2 wickets) until someone wins ──
+// Innings 1–2 are the match; 3–4 the first super over, 5–6 the next, and so on. The side that batted second
+// bats first in the super over (and they alternate after that). Super over runs don't count in NRR or player stats.
+// Same rule as bat_team() in docs/migrations/011-super-over.sql.
+type Sides = { team_a: number; team_b: number; batting_first: number | null };
+export function battingSide(m: Sides, inn: number) {
+  const first = m.batting_first ?? m.team_a, second = first === m.team_a ? m.team_b : m.team_a;
+  const pairFirst = Math.floor((inn - 1) / 2) % 2 === 0 ? first : second;
+  return inn % 2 ? pairFirst : pairFirst === first ? second : first;
+}
+export const isSuperOver = (inn: number) => inn > 2;
+export const maxBalls = (m: { overs: number }, inn: number) => (inn > 2 ? 6 : m.overs * 6);
+export const SUPER_OVER_WICKETS = 2;
+/** "Super over", "Super over 2", … for innings 3+, '' for the match itself. */
+export const inningsLabel = (inn: number) => (inn > 2 ? `Super over${inn > 4 ? ` ${Math.floor((inn - 1) / 2)}` : ''}` : '');

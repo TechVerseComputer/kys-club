@@ -319,7 +319,7 @@ function renderMatches() {
 const at = (min: number) => new Date((season ? Date.parse(`${String(season.starts_on).slice(0, 10)}T09:00:00+05:30`) : Date.now()) + min * 60_000).toISOString();
 const finished = (m: Row) => m.status === 'completed' || m.status === 'abandoned';
 // a level knockout (same runs and wickets) is settled by a coin toss the admin enters here
-const tossed = (m: Row) => goesThrough(m) ?? (confirm(`${m.round} is level (same runs and wickets). Coin toss: did ${teamName(m.team_a)} win it?\n\nOK = ${teamName(m.team_a)}, Cancel = ${teamName(m.team_b)}`) ? m.team_a : m.team_b);
+const tossed = (m: Row) => goesThrough(m) ?? (confirm(`${m.round} was abandoned with both sides level. Coin toss: did ${teamName(m.team_a)} win it?\n\nOK = ${teamName(m.team_a)}, Cancel = ${teamName(m.team_b)}`) ? m.team_a : m.team_b);
 async function addMatches(rows: Row[]) {
   const { error } = await sb.from('matches').insert(rows.map((r) => ({ tournament_id: season!.id, overs: season!.overs, venue: season!.venue, ...r })));
   if (error) return say(error.message);

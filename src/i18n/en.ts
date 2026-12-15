@@ -107,7 +107,7 @@ export default {
     team: 'Team',
     top2: '1st v Eliminator winner',
     break: 'Break',
-    rules: ['Win = 2 points · tie or no result = 1 each', 'Equal points? Better net run rate ranks higher, then the head-to-head winner, then a coin toss', 'Tied Eliminator or final? Fewer wickets lost wins, then coin toss', 'Every team plays at least 3 matches'],
+    rules: ['Win = 2 points · no result = 1 each', 'Equal points? Better net run rate ranks higher, then the head-to-head winner, then a coin toss', 'Tied match? 1-over super over (out at 2 wickets), and another if it is tied too', 'No free hit after a no ball', 'Every team plays at least 3 matches'],
     note: 'Times are planned. The live page shows the exact times on the day.',
   },
   groups: {

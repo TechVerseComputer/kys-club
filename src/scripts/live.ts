@@ -3,7 +3,7 @@
 import { sb } from '../lib/supabase';
 import { esc, when, matchCard, roadHtml, tableHtml } from '../lib/scoreboard';
 import {
-  type Ball, ballLabel, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, runRate, summary, thisOver,
+  type Ball, ballLabel, battingSide, inningsLabel, maxBalls, battingCard, bowlingCard, chase, commentary, crease, fallOfWickets, overs, runRate, summary, thisOver,
 } from '../lib/score';
 
 type Row = Record<string, any>;
@@ -77,19 +77,26 @@ async function loadMatch(id: number) {
   const first = m.batting_first ?? m.team_a, second = first === m.team_a ? m.team_b : m.team_a;
   const inn1 = balls.filter((b) => b.innings === 1), inn2 = balls.filter((b) => b.innings === 2);
   const s1 = summary(inn1), s2 = summary(inn2);
-  const batting = m.current_innings === 1 ? first : second;
+  const ci = m.current_innings, batting = battingSide(m, ci);
+  const innOf = (i: number) => balls.filter((b) => b.innings === i);
+  const soPairs = [...new Set(balls.filter((b) => b.innings > 2).map((b) => Math.floor((b.innings - 1) / 2)))]; // 1 = first super over
   const side = (team: number, s: ReturnType<typeof summary>, started: boolean) =>
     `<div class="side${m.status === 'live' && team !== batting ? ' dim' : ''}"><b>${t(team)}</b><span class="sc num">${started ? `${s.runs}/${s.wkts} <small>(${s.overs} ov)</small>` : '<small>Yet to bat</small>'}</span></div>`;
   $('#m-meta').textContent = `${m.round ?? ''} · ${m.overs} overs${m.venue ? ` · ${m.venue}` : ''}`;
   $('#m-status').innerHTML = m.status === 'live' ? '<span class="livedot" style="color:#fff">LIVE</span>' : esc(m.status === 'scheduled' ? when(m.starts_at) : m.status);
   $('#m-sides').innerHTML = m.status === 'scheduled'
     ? `<div class="side"><b>${t(m.team_a)}</b></div><div class="side"><b>${t(m.team_b)}</b></div>`
-    : side(first, s1, true) + side(second, s2, m.current_innings === 2 || inn2.length > 0);
-  const cur = m.current_innings === 1 ? inn1 : inn2, sc = m.current_innings === 1 ? s1 : s2;
+    : side(first, s1, true) + side(second, s2, ci >= 2 || inn2.length > 0) + soPairs.map((p) => {
+        const a = innOf(2 * p + 1), b = innOf(2 * p + 2), sa = summary(a), sb = summary(b);
+        return `<p class="so-line">${inningsLabel(2 * p + 1)}: ${t(battingSide(m, 2 * p + 1))} ${sa.runs}/${sa.wkts}${b.length || ci > 2 * p + 1 ? ` · ${t(battingSide(m, 2 * p + 2))} ${b.length ? `${sb.runs}/${sb.wkts}` : 'to bat'}` : ''}</p>`;
+      }).join('')
+  const cur = innOf(ci), sc = summary(cur);
   let line = '';
   if (m.status === 'completed' || m.status === 'abandoned') line = esc(m.result ?? 'No result');
   else if (m.status === 'scheduled') line = 'Match starts soon';
-  else if (m.current_innings === 2) { const c = chase(s1.runs + 1, s2.runs, s2.legal, m.overs * 6); line = `${t(second)} need ${c.need} from ${c.left} balls · RRR ${c.rrr}`; }
+  else if (ci > 2 && !cur.length && ci % 2) line = `Match tied! ${inningsLabel(ci)}: ${t(batting)} bat first (1 over, out at 2 wickets)`;
+  else if (ci % 2 === 0) { const c = chase(summary(innOf(ci - 1)).runs + 1, sc.runs, sc.legal, maxBalls(m, ci)); line = `${ci > 2 ? `${inningsLabel(ci)}: ` : ''}${t(batting)} need ${c.need} from ${c.left} balls${ci > 2 ? '' : ` · RRR ${c.rrr}`}`; }
+  else if (ci > 2) line = `${inningsLabel(ci)}: ${t(batting)} batting`;
   else line = `${m.toss_winner ? `${t(m.toss_winner)} won the toss and chose to ${m.toss_decision} · ` : ''}Run rate ${runRate(sc.runs, sc.legal)}`;
   $('#m-line').innerHTML = line;
   $('#m-over').innerHTML = m.status === 'live' ? thisOver(cur).map((b) => `<li class="${chipClass(b)}">${ballLabel(b)}</li>`).join('') : '';
@@ -107,16 +114,20 @@ async function loadMatch(id: number) {
   // commentary, newest first, with an innings-break marker
   const items = [...balls].reverse().map((b, i, arr) => {
     const c = commentary(b, nm);
-    const brk = b.innings === 2 && arr[i + 1]?.innings === 1 ? `<li class="brk">Innings break · ${t(second)} need ${s1.runs + 1} to win</li>` : '';
+    const prev = arr[i + 1];
+    const brk = !prev || prev.innings === b.innings ? ''
+      : b.innings === 2 ? `<li class="brk">Innings break · ${t(second)} need ${s1.runs + 1} to win</li>`
+      : b.innings % 2 ? `<li class="brk">Match tied · ${inningsLabel(b.innings)} · ${t(battingSide(m, b.innings))} bat first</li>`
+      : `<li class="brk">${inningsLabel(b.innings)} · ${t(battingSide(m, b.innings))} need ${summary(innOf(b.innings - 1)).runs + 1} to win</li>`;
     return `<li><span class="at">${c.at}</span><span class="lb ${chipClass(b)}">${c.label}</span><span>${esc(c.text)}${c.remark ? `<em>${esc(c.remark)}</em>` : ''}</span></li>${brk}`;
   });
   $('#m-comm').innerHTML = items.join('') || '<li class="brk">No balls bowled yet.</li>';
 
   // full scorecard
-  const inningsCard = (team: number, bb: Ball[]) => {
+  const inningsCard = (team: number, bb: Ball[], label = '') => {
     if (!bb.length) return '';
     const s = summary(bb), bat = battingCard(bb, nm), bowl = bowlingCard(bb), fow = fallOfWickets(bb, nm);
-    return `<h2>${t(team)} · ${s.runs}/${s.wkts} (${s.overs} ov)</h2>
+    return `<h2>${label ? `${label} · ` : ''}${t(team)} · ${s.runs}/${s.wkts} (${s.overs} ov)</h2>
       <div class="tw"><table><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>${bat
         .map((r) => `<tr><td><b>${esc(nm(r.id))}</b><small>${esc(r.out ?? 'not out')}</small></td><td><b>${r.runs}</b></td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td><td>${r.sr}</td></tr>`).join('')}
         <tr><td>Extras <small>wd ${s.wd}, nb ${s.nb}, b ${s.b}, lb ${s.lb}</small></td><td colspan="5">${s.extras}</td></tr>
@@ -125,7 +136,8 @@ async function loadMatch(id: number) {
       <div class="tw"><table><thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th><th>Wd</th><th>Nb</th></tr></thead><tbody>${bowl
         .map((r) => `<tr><td><b>${esc(nm(r.id))}</b></td><td>${r.overs}</td><td>${r.maidens}</td><td>${r.runs}</td><td><b>${r.wkts}</b></td><td>${r.econ}</td><td>${r.wd}</td><td>${r.nb}</td></tr>`).join('')}</tbody></table></div>`;
   };
-  $('#m-card').innerHTML = (inningsCard(first, inn1) + inningsCard(second, inn2)) || '<p class="empty">The scorecard starts with the first ball.</p>';
+  const soCards = soPairs.flatMap((p) => [2 * p + 1, 2 * p + 2]).map((i) => inningsCard(battingSide(m, i), innOf(i), inningsLabel(i))).join('');
+  $('#m-card').innerHTML = (inningsCard(first, inn1) + inningsCard(second, inn2) + soCards) || '<p class="empty">The scorecard starts with the first ball.</p>';
   show('match');
 }
 

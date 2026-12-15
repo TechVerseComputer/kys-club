@@ -2,7 +2,7 @@
 // right teams, bowling rules. This screen works out who is on strike, offers only valid choices, and shows the over.
 import { sb } from '../lib/supabase';
 import {
-  type Ball, type Extra, WICKETS, allowedWickets, ballArgs, ballLabel, chase, commentary, crease, isOut, oversByBowler,
+  type Ball, type Extra, WICKETS, allowedWickets, battingSide, inningsLabel, maxBalls, SUPER_OVER_WICKETS, ballArgs, ballLabel, chase, commentary, crease, isOut, oversByBowler,
   runRate, summary, thisOver,
 } from '../lib/score';
 
@@ -99,7 +99,7 @@ $<HTMLFormElement>('#toss').addEventListener('submit', async (e) => {
   show('live');
 });
 
-const battingTeam = () => (m.current_innings === 1 ? m.batting_first : m.batting_first === m.team_a ? m.team_b : m.team_a);
+const battingTeam = () => battingSide(m, m.current_innings);
 const bowlingTeam = () => (battingTeam() === m.team_a ? m.team_b : m.team_a);
 const inn = () => balls.filter((b) => b.innings === m.current_innings);
 
@@ -116,26 +116,28 @@ async function refresh(resetCrease: boolean) {
 }
 
 function render() {
-  const cur = inn(), s = summary(cur), first = summary(balls.filter((b) => b.innings === 1));
-  const max = m.overs * 6;
-  $('#bat-name').textContent = teamNames.get(battingTeam()) ?? '';
+  const ci = m.current_innings, so = inningsLabel(ci);
+  const cur = inn(), s = summary(cur), first = summary(balls.filter((b) => b.innings === ci - 1)); // innings being chased
+  const max = maxBalls(m, ci);
+  $('#bat-name').textContent = `${teamNames.get(battingTeam()) ?? ''}${so ? ` · ${so}` : ''}`;
   $('#total').textContent = `${s.runs}/${s.wkts}`;
-  $('#ov').textContent = `(${s.overs} / ${m.overs} ov)`;
+  $('#ov').textContent = `(${s.overs} / ${max / 6} ov)`;
   let rates = `Run rate ${runRate(s.runs, s.legal)} · Extras ${s.extras}`;
   if (m.status === 'completed') rates = `Run rate ${runRate(s.runs, s.legal)}`;
-  else if (m.current_innings === 2) {
+  else if (ci % 2 === 0) {
     const c = chase(first.runs + 1, s.runs, s.legal, max);
     rates = `Target ${first.runs + 1} · need ${c.need} from ${c.left} balls · RRR ${c.rrr}`;
-  } else if (!cur.length && m.status === 'live') rates = 'First ball coming up';
+  } else if (!cur.length && m.status === 'live') rates = so ? `${so}: 1 over, out at ${SUPER_OVER_WICKETS} wickets` : 'First ball coming up';
   $('#rates').textContent = rates;
   $('#over').innerHTML = thisOver(cur).map((b) => { const l = ballLabel(b); return `<li class="c${l === 'W' ? 'W' : b.runs_bat === 6 ? 6 : b.runs_bat === 4 && !b.extra_type ? 4 : ''}">${l}</li>`; }).join('');
 
   const done = m.status === 'completed';
-  $('#result').hidden = !done && !(m.current_innings === 2 && !cur.length);
-  $('#result').textContent = done ? m.result : `Innings break — ${teamNames.get(battingTeam())} need ${first.runs + 1} to win`;
+  $('#result').hidden = !done && !(ci > 1 && !cur.length);
+  $('#result').textContent = done ? m.result
+    : ci % 2 === 0 ? `${so || 'Innings break'} — ${teamNames.get(battingTeam())} need ${first.runs + 1} to win`
+    : `Match tied! ${so} — ${teamNames.get(battingTeam())} bat first: 1 over, out at ${SUPER_OVER_WICKETS} wickets`;
   $('#controls').hidden = done;
   const cr = crease(cur);
-  $('#freehit').hidden = done || !cr.freeHit;
 
   // crease choices: batters not out, the other batter excluded; bowlers not over the limit, not the last over's bowler
   const outIds = new Set(cur.filter(isOut).map((b) => b.dismissed));
@@ -155,7 +157,7 @@ function render() {
   document.querySelectorAll<HTMLButtonElement>('[data-extra]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.extra === extra)));
   $('#extra-hint').textContent = {
     wide: 'Wide: tap the runs the batters RAN (0 = just the wide). 1 extra is added for the wide.',
-    noball: 'No ball: tap the runs off the BAT (0 if none). 1 extra is added. Next ball is a free hit.',
+    noball: 'No ball: tap the runs off the BAT (0 if none). 1 extra is added. No free hit.',
     bye: 'Byes: tap the runs they ran (ball missed the bat and the keeper).',
     legbye: 'Leg byes: tap the runs they ran (ball hit the body).',
   }[extra ?? ''] ?? 'Tap the runs the batters scored. Pick an extra first for wides, no balls, byes.';
@@ -214,7 +216,7 @@ $('#pad').addEventListener('click', (e) => {
 
 // ── Wicket ──
 function wicketForm() {
-  const types = allowedWickets(extra, crease(inn()).freeHit);
+  const types = allowedWickets(extra);
   const t = $<HTMLSelectElement>('#w-type');
   if (!types.includes(t.value)) t.innerHTML = types.map((k) => `<option value="${k}">${WICKETS[k]}</option>`).join('');
   const both = ['run_out', 'obstructing', 'retired_hurt', 'retired_out'].includes(t.value);
