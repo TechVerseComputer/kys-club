@@ -18,7 +18,7 @@ const links = [
 ---
 <header class:list={['nav', { solid }]}>
   <nav class="wrap nav-in" aria-label={T.nav.menu}>
-    <a href={path(lang, '/')} class="logo display" aria-label="KYS Club — Kalika Mata Sports Club"><Image src={logo} alt="" width={40} height={42} widths={[40, 80]} sizes="40px" loading="eager" class="crest" />KYS<span>Club</span></a>
+    <a href={path(lang, '/')} class="logo display" aria-label="Kalika Mata Yuva Sports Club — home"><Image src={logo} alt="" width={40} height={42} widths={[40, 80]} sizes="40px" loading="eager" class="crest" /><span class="nm">Kalika <span>Mata</span><small>Yuva Sports Club</small></span></a>
     <ul class="links">
       {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
@@ -83,8 +83,12 @@ const links = [
   .nav-in { position: relative; display: flex; align-items: center; gap: 1.2rem; height: 68px; }
   .logo { display: inline-flex; align-items: center; gap: .55rem; color: inherit; font-size: 1.5rem; text-decoration: none; letter-spacing: -.03em; margin-right: auto; font-family: var(--display); font-weight: 800; line-height: 1; }
   .logo :global(.crest) { width: 40px; height: auto; filter: drop-shadow(0 3px 6px #0003); }
-  .logo span { margin-left: -.3rem; background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .solid .logo span { background: var(--grad); -webkit-background-clip: text; background-clip: text; }
+  .nm { font-size: 1.3rem; white-space: nowrap; }
+  .nm small { display: block; margin-top: .2rem; font: 700 .68rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+  .nm > span { background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @media (max-width: 420px) { .logo { gap: .4rem; } .logo :global(.crest) { width: 34px; } .nm { font-size: 1.02rem; } .nm small { font-size: .52rem; letter-spacing: .03em; } }
+  @media (max-width: 350px) { .nm { display: none; } }
+  .solid .nm > span { background: var(--grad); -webkit-background-clip: text; background-clip: text; }
   .links { display: none; list-style: none; gap: 1.6rem; margin: 0; padding: 0; }
   .links a { text-decoration: none; color: inherit; opacity: .85; font-weight: 650; font-size: .95rem; padding-block: .75rem; transition: opacity .2s; }
   .links a:hover { opacity: 1; }
