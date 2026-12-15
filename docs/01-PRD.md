@@ -11,7 +11,7 @@ Run the society's cricket tournament (Season 2, from 26 Jan 2027) online: sign-u
 | **Visitor** | See home, tournaments, fixtures, live scores, results, public player cards |
 | **Player** | Register profile, pay registration fee, join a team (by captain invite), see own stats & grade |
 | **Captain** | A player who registers a team in a tournament, adds players, pays entry fee |
-| **Selector** | Assesses players at trials → system suggests Group A/B/C |
+| **Selector** | Selection committee member: rates players from their own knowledge → system suggests Group A/B/C |
 | **Scorer** | Runs the live-score screen for assigned matches |
 | **Admin** | Everything: tournaments, fixtures, verify payments, confirm grades, approve teams, assign roles |
 
@@ -25,11 +25,19 @@ Run the society's cricket tournament (Season 2, from 26 Jan 2027) online: sign-u
 - Status: `registered` → `paid` → `graded`.
 
 ### 2. Player selection — Group A / B / C
-- At trials a selector scores each player 1–10 on **batting, bowling, fielding, fitness** (+ **keeping**, optional).
+- Each selection-committee member (2–3 people, no trial day for Season 2) scores each player 1–10 on **batting, bowling, fielding, fitness** (+ **keeping**, optional).
 - **Overall = 60% × best of (batting, bowling, keeping) + 20% fielding + 20% fitness.** Specialists are judged on their main skill, so a pure batter is not pulled down by weak bowling.
 - Overall suggests a group: **A (best) ≥ 7.5 · B (average) ≥ 5.0 · C (normal) < 5.0**.
-- Admin confirms or overrides the group. Assessment history is kept.
+- Scores from several selectors are averaged. Admin confirms or overrides the group and then **locks** groups before the draw. Groups are hidden from players and captains until the draw. Assessment history is kept.
 - Uses: balanced team drafts, group-only tournaments (e.g. "Group B Cup"), team caps (e.g. max 3 Group A players per team).
+
+### 2b. Team selection — online lucky draw (Season 2)
+- Captains do **not** pick players. Admin opens a live **Draft Room** (big screen + captains watching on phones).
+- Each "Draw" reveals one player card and assigns it to a team: all Group A first, then B, then C, dealt equally across teams.
+- The captain counts in their own group (an A-grade captain's team draws one fewer A).
+- If a group doesn't divide evenly, leftovers go one each to teams chosen by lot — no team gets two extra.
+- The shuffle is generated and its fingerprint published **before** the draw, so anyone can verify it afterwards.
+- Teams are published after the draw; captains can't swap players.
 
 ### 3. Team registration with entry fee
 - Captain creates a team for an open tournament (name, logo).

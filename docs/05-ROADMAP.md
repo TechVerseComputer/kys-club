@@ -26,10 +26,12 @@ Each phase ends with something usable. Tick the done-criteria before moving on.
 ## Phase 3 — Selection A/B/C (2 days)
 - [ ] Selector screen: list players, score criteria 1–10, see suggested group
 - [ ] Admin confirms/overrides group; grade badge on player cards
-- **Done when:** all trial players have a confirmed group
+- [ ] Admin locks groups; groups hidden from players/captains until the draw
+- [ ] Draft Room: live lucky draw (A → B → C, equal per team, captain counts in own group, published shuffle)
+- **Done when:** all registered players have a locked group and every approved team has its squad from the draw
 
 ## Phase 4 — Teams & entry fees (2–3 days)
-- [ ] Captain creates team, adds players (search by name), pays entry fee
+- [ ] Captain creates team and pays entry fee (squad comes from the lucky draw, not captain picks)
 - [ ] Rules enforced by DB: squad size, one team per player, Group A cap, deadline, max teams
 - [ ] Admin approves teams; tournament page shows confirmed teams
 - **Done when:** a full tournament fills up with paid, approved teams
