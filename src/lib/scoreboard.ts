@@ -1,5 +1,5 @@
 // HTML for match cards, the tournament road and the points table. Shared by /live/ and /me/.
-import { goesThrough, isGroup, overs } from './score';
+import { goesThrough, isGroup, overs, rankTable, exactNrr, perOver } from './score';
 
 type Row = Record<string, any>;
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -29,10 +29,18 @@ export function roadHtml(ms: Row[], teams: Map<number, string>) {
     step('Champion', champ ?? '?', champ ? 'won' : '');
 }
 
-export function tableHtml(rows: Row[], mine?: number | null) {
-  const t = [...rows].sort((a, b) => b.pts - a.pts || Number(b.nrr ?? -99) - Number(a.nrr ?? -99));
-  return t.length
-    ? `<table><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead><tbody>${t
-        .map((r) => `<tr${r.team_id === mine ? ' class="mine"' : ''}><td><b>${esc(r.name)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td><b>${r.pts}</b></td><td>${r.nrr == null ? '–' : Number(r.nrr).toFixed(3)}</td></tr>`).join('')}</tbody></table>`
-    : '<p class="empty">Teams will appear here soon.</p>';
+export const nrrText = (r: Row) => (Number(r.played) - Number(r.no_result ?? 0) > 0 ? exactNrr(r as any).toFixed(3).replace(/^(?=\d)/, '+').replace('+0.000', '0.000') : '–');
+
+/** Points table in the official order (see rankTable), with the NRR working underneath for anyone to check. */
+export function tableHtml(rows: Row[], games: Row[] = [], mine?: number | null) {
+  const t = rankTable(rows as any[], games as any[]) as Row[];
+  if (!t.length) return '<p class="empty">Teams will appear here soon.</p>';
+  const level = t.some((r) => r.level);
+  const working = t.some((r) => r.balls_for != null)
+    ? `<details class="nrr-how"><summary>How NRR is worked out</summary><p>Runs scored per over minus runs conceded per over, over all completed group games. A side bowled out counts its full overs. No-result games are left out.</p><ul>${t
+        .map((r) => `<li><b>${esc(r.name)}</b> scored ${perOver(r.runs_for, r.balls_for)} · conceded ${perOver(r.runs_against, r.balls_against)} · <b>NRR ${nrrText(r)}</b></li>`).join('')}</ul></details>`
+    : '';
+  return `<div class="tw"><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead><tbody>${t
+      .map((r, i) => `<tr${r.team_id === mine ? ' class="mine"' : ''}><td><span class="rk">${i + 1}${r.level ? '=' : ''}</span><b>${esc(r.name)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td><b>${r.pts}</b></td><td>${nrrText(r)}</td></tr>`).join('')}</tbody></table></div>`
+    + (level ? '<p class="level-note">= level on points, net run rate and head-to-head. The order is settled by a coin toss on the day.</p>' : '') + working;
 }

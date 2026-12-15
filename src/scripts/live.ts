@@ -47,7 +47,7 @@ async function loadHome() {
   const card = (m: Row) => matchCard(m, teamNames);
   $('#h-live').innerHTML = ms.filter((m) => m.status === 'live').map(card).join('');
   $('#h-matches').innerHTML = ms.length ? ms.filter((m) => m.status !== 'live').map(card).join('') : '<p class="empty">Fixtures will appear here soon.</p>';
-  $('#h-table').innerHTML = tableHtml(st.data!);
+  $('#h-table').innerHTML = tableHtml(st.data!, ms);
   $('#h-bat').innerHTML = bs.data!.length
     ? `<table><thead><tr><th>Batter</th><th>Runs</th><th>SR</th><th>6s</th></tr></thead><tbody>${bs.data!.map((r) => `<tr><td>${esc(nm(r.player_id))}</td><td><b>${r.runs}</b></td><td>${r.strike_rate ?? '–'}</td><td>${r.sixes}</td></tr>`).join('')}</tbody></table>`
     : '<p class="empty">No runs yet.</p>';

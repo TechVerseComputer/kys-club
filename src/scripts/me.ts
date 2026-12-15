@@ -96,7 +96,7 @@ async function load() {
 
   // ── Tournament ──
   $('#me-road').innerHTML = roadHtml(ms, teams);
-  $('#me-table').innerHTML = tableHtml(st?.data ?? [], teamId);
+  $('#me-table').innerHTML = tableHtml(st?.data ?? [], ms, teamId);
   show('home');
   return ms.some((m) => m.status === 'live');
 }

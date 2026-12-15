@@ -98,3 +98,30 @@ assert.equal(dp.eliminator, 390);
 assert.equal(dp.final, 465);
 assert.ok(dp.final + 75 <= 9 * 60, 'final ends by 6 PM');
 console.log('score + fixtures OK');
+
+// ── Points table order and NRR (worked by hand) ──
+{
+  const { rankTable, exactNrr } = await import('../src/lib/score.ts');
+  // A: 60/2 in 6 ov, lost to B who made 61/3 in 4.2 ov (26 balls). B NRR = 61/(26/6) - 60/6 = 4.0769…
+  assert.equal(exactNrr({ team_id: 2, pts: 2, nrr: null, runs_for: 61, balls_for: 26, runs_against: 60, balls_against: 36 }).toFixed(4), '4.0769');
+  // all out for 40 in 3 overs counts 6 overs (the view already gives 36 balls): 40/6 - 41/(20/6) = -5.633…
+  assert.equal(exactNrr({ team_id: 1, pts: 0, nrr: null, runs_for: 40, balls_for: 36, runs_against: 41, balls_against: 20 }).toFixed(3), '-5.633');
+  const g = (a, b, w) => ({ status: 'completed', round: 'Group', team_a: a, team_b: b, winner: w });
+  const row = (id, pts, rf, bf, ra, ba) => ({ team_id: id, pts, nrr: null, runs_for: rf, balls_for: bf, runs_against: ra, balls_against: ba });
+  // points first, then exact NRR (1.0004 beats 1.0001 even though both round to 1.000)
+  const t1 = rankTable([row(1, 2, 100, 60, 90, 60), row(2, 4, 50, 60, 60, 60), row(3, 2, 100.004, 60, 90, 60)]);
+  assert.deepEqual(t1.map((r) => r.team_id), [2, 3, 1]);
+  assert.ok(t1.every((r) => !r.level));
+  // same points and same NRR: head-to-head winner goes above
+  const t2 = rankTable([row(1, 4, 120, 72, 120, 72), row(2, 4, 120, 72, 120, 72)], [g(1, 2, 2)]);
+  assert.deepEqual(t2.map((r) => r.team_id), [2, 1]);
+  assert.ok(t2.every((r) => !r.level));
+  // same points, NRR, and their game tied: coin toss needed
+  const t3 = rankTable([row(1, 3, 120, 72, 120, 72), row(2, 3, 120, 72, 120, 72), row(3, 6, 1, 6, 0, 6)], [g(1, 2, null)]);
+  assert.deepEqual(t3.map((r) => !!r.level), [false, true, true]);
+  // a knockout result does not count as head-to-head
+  assert.ok(rankTable([row(1, 2, 60, 36, 60, 36), row(2, 2, 60, 36, 60, 36)], [{ ...g(1, 2, 1), round: 'Eliminator' }]).every((r) => r.level));
+  // old database without the working columns: falls back to the rounded nrr
+  assert.deepEqual(rankTable([{ team_id: 1, pts: 2, nrr: '-0.5' }, { team_id: 2, pts: 2, nrr: '0.25' }]).map((r) => r.team_id), [2, 1]);
+  console.log('ok points table order');
+}

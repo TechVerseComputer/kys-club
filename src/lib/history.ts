@@ -1,7 +1,8 @@
 // Past seasons: champion, final, points table, results, top players and squads.
 // Public data only, so the same view works on /history/ (everyone) and in the admin History tab.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { goesThrough, overs } from './score';
+import { goesThrough, overs, rankTable } from './score';
+import { nrrText } from './scoreboard';
 
 type Row = Record<string, any>;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -33,8 +34,7 @@ export async function loadHistory(sb: SupabaseClient): Promise<string> {
     const ms = mm.data!.filter((m) => m.tournament_id === s.id);
     const fin = ms.find(isFinal);
     const champ = fin ? goesThrough(fin) : null; // tie: fewer wickets lost, still level = coin toss (not stored)
-    const table = st.data!.filter((r) => r.tournament_id === s.id)
-      .sort((a, b) => b.pts - a.pts || Number(b.nrr ?? -99) - Number(a.nrr ?? -99));
+    const table = rankTable(st.data!.filter((r) => r.tournament_id === s.id), ms);
     const bat = bs.data!.filter((r) => r.tournament_id === s.id).slice(0, 3);
     const bowl = bw.data!.filter((r) => r.tournament_id === s.id && r.wickets > 0).slice(0, 3);
     const score = (m: Row, x: 'a' | 'b') => `${m[`runs_${x}`]}/${m[`wkts_${x}`]} <small>(${overs(m[`balls_${x}`])})</small>`;
@@ -47,7 +47,7 @@ export async function loadHistory(sb: SupabaseClient): Promise<string> {
       </header>
       <div class="hs-grid">
         <section><h3>Points table</h3><div class="hs-tw"><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead><tbody>${table
-          .map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td><b>${r.pts}</b></td><td>${r.nrr == null ? '–' : Number(r.nrr).toFixed(3)}</td></tr>`).join('')}</tbody></table></div></section>
+          .map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td><b>${r.pts}</b></td><td>${nrrText(r)}</td></tr>`).join('')}</tbody></table></div></section>
         <section><h3>Top players</h3><ul class="hs-top">
           ${bat.map((r, i) => `<li><span class="hs-badge bat">${i === 0 ? 'Most runs' : 'Runs'}</span><b>${esc(who.get(r.player_id))}</b><span>${r.runs} runs · SR ${r.strike_rate ?? '–'}</span></li>`).join('')}
           ${bowl.map((r, i) => `<li><span class="hs-badge bowl">${i === 0 ? 'Most wickets' : 'Wickets'}</span><b>${esc(who.get(r.player_id))}</b><span>${r.wickets} wkts · econ ${r.economy ?? '–'}</span></li>`).join('')}

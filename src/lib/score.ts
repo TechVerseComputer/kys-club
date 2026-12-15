@@ -207,3 +207,38 @@ export function chase(target: number, runs: number, legal: number, maxBalls: num
   return { need, left, rrr: left ? ((6 * need) / left).toFixed(2) : '–' };
 }
 export const runRate = (runs: number, legal: number) => (legal ? ((6 * runs) / legal).toFixed(2) : '0.00');
+
+// ── Points table order (the same everywhere: live page, dashboard, history, admin buttons) ──
+// 1. points  2. net run rate (exact, not the rounded 3 decimals)  3. head-to-head group result between the two
+// 4. still level: coin toss on the day; `level` marks those rows so admin is asked and fans see why.
+type Standing = { team_id: number; pts: number | string; nrr: number | string | null; runs_for?: number | string; balls_for?: number | string; runs_against?: number | string; balls_against?: number | string };
+type GameRow = { status: string; round: string | null; team_a: number; team_b: number; winner: number | null };
+
+/** NRR = runs scored per over − runs conceded per over (all out counts the full overs; no-result games left out). */
+export function exactNrr(r: Standing): number {
+  const bf = Number(r.balls_for ?? 0), ba = Number(r.balls_against ?? 0);
+  if (bf > 0 && ba > 0) return (6 * Number(r.runs_for)) / bf - (6 * Number(r.runs_against)) / ba;
+  return r.nrr == null ? 0 : Number(r.nrr); // older database without the working columns, or no completed game yet
+}
+
+export function rankTable<T extends Standing>(rows: T[], games: GameRow[] = []): (T & { level?: boolean })[] {
+  const nrr = new Map(rows.map((r) => [r.team_id, exactNrr(r)]));
+  const same = (a: T, b: T) => Number(a.pts) === Number(b.pts) && byNrr(a, b) === 0;
+  const byNrr = (a: T, b: T) => { const d = nrr.get(b.team_id)! - nrr.get(a.team_id)!; return Math.abs(d) < 1e-9 ? 0 : d; };
+  const h2h = (a: T, b: T) => {
+    const g = games.find((m) => m.status === 'completed' && /^\s*(league|group)/i.test(m.round ?? 'league') &&
+      ((m.team_a === a.team_id && m.team_b === b.team_id) || (m.team_a === b.team_id && m.team_b === a.team_id)));
+    return g?.winner === a.team_id ? -1 : g?.winner === b.team_id ? 1 : 0;
+  };
+  const out = [...rows].sort((a, b) => Number(b.pts) - Number(a.pts) || byNrr(a, b) || h2h(a, b) || a.team_id - b.team_id) as (T & { level?: boolean })[];
+  // head-to-head only settles a pair; three or more teams fully level, or a tied/no-result meeting, need a coin toss
+  out.forEach((r, i) => {
+    const group = out.filter((x) => same(x, r));
+    if (group.length > 2 || (group.length === 2 && h2h(group[0], group[1]) === 0)) r.level = true;
+  });
+  return out;
+}
+
+/** "45 runs in 6.0 overs (7.50 an over)": the NRR working for one side of the sum. */
+export const perOver = (runs: number | string, balls: number | string) =>
+  `${Number(runs)} in ${overs(Number(balls))} ov = ${Number(balls) ? ((6 * Number(runs)) / Number(balls)).toFixed(3) : '0.000'}`;

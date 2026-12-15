@@ -567,7 +567,12 @@ create view standings with (security_invoker = true) as
                / nullif(sum(case when r.wf >= r.ao_f then r.overs * 6 else r.bf end) filter (where r.status = 'completed'), 0)
            - 6.0 * sum(r.ra) filter (where r.status = 'completed')
                / nullif(sum(case when r.wa >= r.ao_a then r.overs * 6 else r.ba end) filter (where r.status = 'completed'), 0)
-         , 3) as nrr
+         , 3) as nrr,
+         -- the working behind NRR, so anyone can check it (balls: all out counts the full overs)
+         coalesce(sum(r.rf) filter (where r.status = 'completed'), 0)                                                      as runs_for,
+         coalesce(sum(case when r.wf >= r.ao_f then r.overs * 6 else r.bf end) filter (where r.status = 'completed'), 0) as balls_for,
+         coalesce(sum(r.ra) filter (where r.status = 'completed'), 0)                                                      as runs_against,
+         coalesce(sum(case when r.wa >= r.ao_a then r.overs * 6 else r.ba end) filter (where r.status = 'completed'), 0) as balls_against
   from teams t
   left join r on r.team_id = t.id
   where t.status = 'approved'

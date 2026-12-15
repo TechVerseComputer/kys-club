@@ -145,7 +145,7 @@ await as(Q2); await expectErr(`select set_ball_remark(${first.id}, 'x')`, 'assig
 // points table: a team all out by squad size (2 of 3) counts full overs in NRR; knockout rounds are left out
 await db.exec(`insert into matches(tournament_id,round,team_a,team_b,overs,status,batting_first,current_innings,runs_a,wkts_a,balls_a,runs_b,wkts_b,balls_b,winner) values
   (1,'League',1,2,6,'completed',1,2,10,2,12,11,0,6,2), (1,'Final',1,2,6,'completed',1,2,100,0,36,0,2,6,1)`);
-const tg = await one(`select played, nrr from standings where team_id=1`);
+const tg = await one(`select played, nrr, runs_for, balls_for, runs_against, balls_against from standings where team_id=1`);
 ok(Number(tg.played) === 2 && Number(tg.nrr) === -13.905, 'standings: all out by squad size, final excluded ' + JSON.stringify(tg));
 await db.exec(`delete from matches where id > 2`);
 await as(A); await db.exec(`update tournaments set players_per_side=3 where id=1`);
@@ -196,6 +196,11 @@ ok(Number(el.team_a) === tbl[1] && Number(el.team_b) === tbl[2], 'demo Eliminato
 ok(Number(fi.team_a) === tbl[0] && [el.team_a, el.team_b].map(Number).includes(Number(fi.team_b)), 'demo Final is 1st v Eliminator side');
 console.log('demo:', (await q(`select m.round, a.name a, b.name b, m.result from matches m join teams a on a.id=m.team_a join teams b on b.id=m.team_b where m.tournament_id = ${s1.id} order by m.id`)).map((r) => `${r.round}: ${r.a} v ${r.b} — ${r.result}`).join('\n'));
 ok((await q(`select played from standings where tournament_id = ${s1.id}`)).every((r) => Number(r.played) === 3), 'demo final not in the table');
+// the NRR working columns give exactly the rounded nrr the view shows
+for (const r of await q(`select * from standings where tournament_id = ${s1.id}`)) {
+  const exact = (6 * r.runs_for) / r.balls_for - (6 * r.runs_against) / r.balls_against;
+  ok(Math.abs(exact - Number(r.nrr)) < 0.0005, `nrr working matches for ${r.name}: ${exact} vs ${r.nrr}`);
+}
 ok((await one(`select id from current_season()`)).id === cur, 'demo season does not replace the current season');
 await db.exec(`delete from tournaments where name = 'Season 1'; delete from auth.users where email like 'kysdemo.%@gmail.com'`);
 ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'`)).n === 0, 'demo removed cleanly');

@@ -3,7 +3,8 @@
 import { sb } from '../lib/supabase';
 import { istWhen, payRef } from '../lib/register';
 import { dayPlan, flowStages, fromIstInput, playerStatus, roundRobin, toCsv, toIstInput } from '../lib/admin';
-import { goesThrough, overs } from '../lib/score';
+import { exactNrr, goesThrough, overs, rankTable } from '../lib/score';
+import { nrrText } from '../lib/scoreboard';
 import { loadHistory } from '../lib/history';
 
 type Row = Record<string, any>;
@@ -70,7 +71,7 @@ async function load() {
   if (err) return say(`Could not load data: ${err.message}. If it mentions a missing column, run docs/migrations/006-scoring.sql.`);
   profiles = p.data!.filter((x) => !x.email.startsWith('kysdemo.')); // demo Season 1 players (docs/migrations/009)
   payments = pay.data!; teams = t.data!; squads = sq.data!; matches = m.data!;
-  standings = st.data!.sort((a, b) => b.pts - a.pts || Number(b.nrr ?? -99) - Number(a.nrr ?? -99));
+  standings = rankTable(st.data!, m.data!);
   batStats = bs.data!; bowlStats = bw.data!;
   render();
   fillSettings();
@@ -122,7 +123,7 @@ function mbox(m: Row) {
 function standingsTable(rows: Row[]) {
   if (!rows.length) return '<p class="empty">No approved teams yet.</p>';
   return `<table><thead><tr><th>#</th><th>Team</th><th class="r">P</th><th class="r">W</th><th class="r">L</th><th class="r">T/NR</th><th class="r">Pts</th><th class="r">NRR</th></tr></thead><tbody>${rows
-    .map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r.name)}</b></td><td class="r num">${r.played}</td><td class="r num">${r.won}</td><td class="r num">${r.lost}</td><td class="r num">${Number(r.tied) + Number(r.no_result)}</td><td class="r num"><b>${r.pts}</b></td><td class="r num">${r.nrr == null ? '–' : Number(r.nrr).toFixed(3)}</td></tr>`)
+    .map((r, i) => `<tr><td>${i + 1}${r.level ? "=" : ""}</td><td><b>${esc(r.name)}</b></td><td class="r num">${r.played}</td><td class="r num">${r.won}</td><td class="r num">${r.lost}</td><td class="r num">${Number(r.tied) + Number(r.no_result)}</td><td class="r num"><b>${r.pts}</b></td><td class="r num">${nrrText(r)}</td></tr>`)
     .join('')}</tbody></table>`;
 }
 function renderOverview(toVerify: number) {
@@ -333,13 +334,24 @@ $('#m-league').addEventListener('click', async () => {
   if (!confirm(`Create ${pairs.length} group matches (every team plays every other team once), from ${istWhen(at(0))}, 65 minutes apart?`)) return;
   await addMatches(pairs.map(([a, b], i) => ({ round: 'Group', team_a: a, team_b: b, starts_at: at(plan.group[i]) })));
 });
+// Teams level on points, NRR and head-to-head (rankTable marks them): the admin records the coin toss before the order is used.
+function tossLevel(places: number) {
+  const t = [...standings];
+  for (let i = 0; i < Math.min(places, t.length) - 1; i++) {
+    const a = t[i], b = t[i + 1];
+    if (a.level && b.level && Number(a.pts) === Number(b.pts) && Math.abs(exactNrr(a) - exactNrr(b)) < 1e-9 &&
+        !confirm(`${a.name} and ${b.name} are level on points, net run rate and head-to-head. Toss a coin in front of both captains.\n\nOK = ${a.name} won the toss (ranks ${i + 1})\nCancel = ${b.name} won the toss`)) [t[i], t[i + 1]] = [b, a];
+  }
+  return t;
+}
 $('#m-elim').addEventListener('click', async () => {
   if (!season) return;
   const group = groupGames();
   if (!group.every(finished)) return say('Finish (or abandon) all group matches first.');
-  const [, b, c] = standings;
+  const order = tossLevel(4);
+  const [, b, c] = order;
   if (!c) return say('The Eliminator needs at least 3 teams in the points table.');
-  if (!confirm(`Create the Eliminator: ${b.name} (2nd) vs ${c.name} (3rd)? The winner plays ${standings[0].name} in the final.`)) return;
+  if (!confirm(`Create the Eliminator: ${b.name} (2nd) vs ${c.name} (3rd)? The winner plays ${order[0].name} in the final.`)) return;
   await addMatches([{ round: 'Eliminator', team_a: b.team_id, team_b: c.team_id, starts_at: at(dayPlan(group.length).eliminator) }]);
 });
 $('#m-final').addEventListener('click', async () => {
@@ -348,7 +360,10 @@ $('#m-final').addEventListener('click', async () => {
   if (!group.every(finished)) return say('Finish (or abandon) all group matches first.');
   if (elim && !finished(elim)) return say('Finish the Eliminator first.');
   if (!standings[1]) return say('Need at least 2 teams in the points table.');
-  const a = standings[0].team_id, b = elim ? tossed(elim) : standings[1].team_id;
+  const order = tossLevel(elim ? 1 : 2);
+  // with an Eliminator, 1st is the team that did not play it (the toss, if any, was done when it was created)
+  const a = elim ? standings.find((r) => r.team_id !== elim.team_a && r.team_id !== elim.team_b)!.team_id : order[0].team_id;
+  const b = elim ? tossed(elim) : order[1].team_id;
   if (!confirm(`Create the final: ${teamName(a)} vs ${teamName(b)}?`)) return;
   await addMatches([{ round: 'Final', team_a: a, team_b: b, starts_at: at(dayPlan(group.length).final) }]);
 });
