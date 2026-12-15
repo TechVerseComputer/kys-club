@@ -3,11 +3,13 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import { SEASON } from '../data/season';
-import { langOf, t } from '../i18n';
-const R = t(langOf(Astro.currentLocale)).reg;
+import { langOf, path, t } from '../i18n';
+const lang = langOf(Astro.currentLocale);
+const T = t(lang);
+const R = T.reg;
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 ---
-<Base title={R.title} description={R.description} translated>
+<Base title={R.title} description={R.description} translated remind={false}>
   <Nav solid />
   <main class="wrap reg">
     <header class="head">
@@ -183,6 +185,26 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
     </section>
 
     <!-- 4 · Done -->
+    <section class="panel center" data-view="later" hidden>
+      <div class="done-card">
+        <img data-photo alt="" />
+        <p class="display done-name" data-name></p>
+        <p class="done-meta"><span data-role-line>{R.registered}</span> · {R.tshirtShort} <b data-size></b></p>
+      </div>
+      <h2>{R.laterH}</h2>
+      <p class="note" id="later-due"></p>
+      <p class="muted">{R.laterP}</p>
+      <div class="later-actions">
+        <button type="button" class="btn btn-primary" id="pay-now">{R.payNow}</button>
+      </div>
+      <p class="small muted explore-label">{R.explore}</p>
+      <nav class="explore" aria-label={R.explore}>
+        <a href="/live/">{T.nav.live}</a>
+        <a href="/history/">{T.nav.history}</a>
+        <a href={path(lang, '/#matchday')}>{T.matchday.eyebrow}</a>
+      </nav>
+    </section>
+
     <section class="panel center" data-view="done" hidden>
       <div class="done-card">
         <img data-photo alt="" />
@@ -204,6 +226,11 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 
 <style>
   .reg { max-width: 760px; padding-block: 120px 5rem; }
+  .later-actions { display: flex; justify-content: center; margin: 1.2rem 0; }
+  .explore-label { margin: 1.4rem 0 .5rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .explore { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .explore a { padding: .6rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: inherit; font-weight: 650; }
+  .explore a:hover { border-color: var(--brand); }
   .head h1 { font-size: clamp(3rem, 10vw, 5rem); margin-bottom: 1.6rem; }
   .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; padding: 0; margin: 0 0 1.6rem; counter-reset: s; }
   .steps li { display: flex; flex-direction: column; gap: .4rem; font-size: .78rem; font-weight: 650; color: var(--muted); padding-top: .7rem; border-top: 3px solid var(--line); transition: border-color .3s, color .3s; }

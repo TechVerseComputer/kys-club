@@ -2,10 +2,10 @@
 import '../styles/global.css';
 import { LANGS, langOf, path, basePath, t } from '../i18n';
 
-interface Props { title?: string; description?: string; noindex?: boolean; translated?: boolean }
+interface Props { title?: string; description?: string; noindex?: boolean; translated?: boolean; remind?: boolean }
 const lang = langOf(Astro.currentLocale);
 const T = t(lang);
-const { title = T.meta.title, description = T.meta.description, noindex = false, translated = false } = Astro.props;
+const { title = T.meta.title, description = T.meta.description, noindex = false, translated = false, remind = true } = Astro.props;
 const base = basePath(Astro.url.pathname);
 ---
 <!doctype html>
@@ -38,9 +38,20 @@ const base = basePath(Astro.url.pathname);
   </head>
   <body>
     <slot />
+    {remind && (
+      <template id="pay-remind" data-title={T.remind.title} data-due={T.remind.due} data-over={T.remind.over} data-soon={T.remind.soon}
+        data-pay={T.remind.pay} data-later={T.remind.later} data-href={path(lang, '/register/?pay=1')}></template>
+    )}
+    {remind && (
+      // Load the reminder only for signed-in visitors (Supabase keeps the session in localStorage).
+      <script is:inline>
+        try { if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) document.documentElement.dataset.signedIn = ''; } catch {}
+      </script>
+    )}
     <script is:inline>
       // installable web app (see public/sw.js)
       if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     </script>
+    {remind && <script>if (document.documentElement.dataset.signedIn !== undefined) import('../scripts/pay-reminder');</script>}
   </body>
 </html>

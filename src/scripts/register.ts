@@ -14,7 +14,7 @@ const L = R.js;
 const istWhen = (iso: string) => ist(iso, `${lang}-IN`);
 
 type Row = Record<string, any>;
-const STEP = { loading: 0, signin: 0, profile: 1, choose: 2, pay: 2, wait: 2, blocked: 2, done: 3 } as const;
+const STEP = { loading: 0, signin: 0, profile: 1, choose: 2, pay: 2, wait: 2, blocked: 2, later: 3, done: 3 } as const;
 type View = keyof typeof STEP;
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -109,6 +109,8 @@ async function route() {
   if (!open?.utr && closed(tournament?.pay_closes_at)) {
     return blocked(L.lateH, L.lateP);
   }
+  // picked a pay-by date earlier: they're registered and can use the app; ?pay opens the payment screen
+  if (open?.pay_by && !back.has('pay')) return showLater(open);
   return showPay(open, rejected);
 }
 
@@ -283,7 +285,7 @@ async function showPay(open: Row | null, rejected?: Row) {
   $('#qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   $<HTMLInputElement>('#utr').value = payment!.utr ?? '';
   $('#switch').hidden = !!payment!.utr;
-  showLater();
+  setupLater();
   show('pay');
 }
 
@@ -292,7 +294,7 @@ const istDay = (ms: number) => new Date(ms + 5.5 * 3600e3).toISOString().slice(0
 const dayLabel = (d: string) => new Date(`${String(d).slice(0, 10)}T00:00:00+05:30`).toLocaleDateString(`${lang}-IN`, { day: 'numeric', month: 'short', year: 'numeric' });
 const lastPayDay = () => { const end = tournament?.pay_closes_at ?? tournament?.reg_closes_at; return end ? istDay(Date.parse(end)) : ''; };
 
-function showLater() {
+function setupLater() {
   const input = $<HTMLInputElement>('#pay_by');
   input.min = istDay(Date.now());
   input.max = lastPayDay();
@@ -324,7 +326,7 @@ $<HTMLFormElement>('#later-form').addEventListener('submit', async (e) => {
   busy(btn, false, '');
   if (error) return say(friendly(error.message));
   payment = data;
-  showLater();
+  showLater(data);
 });
 
 // Undo the unpaid choice (payment, and the team if captain) and go back to choosing.
@@ -373,8 +375,19 @@ function showWait(p: Row) {
 }
 $('#edit-utr').addEventListener('click', () => payment && showPay(payment));
 
+function showLater(p: Row) {
+  payment = p;
+  $<HTMLImageElement>('[data-view="later"] [data-photo]').src = profile.photo_url ?? '';
+  setText('[data-name]', profile.full_name);
+  setText('[data-size]', profile.tshirt_size ?? '—');
+  setText('[data-role-line]', team ? `${R.captainOf} · ${team.name}` : R.registered);
+  $('#later-due').textContent = L.laterDue(`₹${Number(p.amount)}`, dayLabel(p.pay_by));
+  show('later');
+}
+$('#pay-now').addEventListener('click', () => showPay(payment));
+
 function showDone() {
-  $<HTMLImageElement>('[data-photo]').src = profile.photo_url ?? '';
+  $<HTMLImageElement>('[data-view="done"] [data-photo]').src = profile.photo_url ?? '';
   setText('[data-name]', profile.full_name);
   setText('[data-size]', profile.tshirt_size ?? '—');
   setText('[data-role-line]', team ? `${R.captainOf} · ${team.name}` : R.registered);
