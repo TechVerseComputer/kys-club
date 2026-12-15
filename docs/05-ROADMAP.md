@@ -24,7 +24,7 @@ Each phase ends with something usable. Tick the done-criteria before moving on.
 - **Done when:** a real player can register and pay, admin verifies in < 10 s
 
 ## Phase 3 — Selection A/B/C (2 days)
-- [ ] Selector screen: list players, score criteria 1–10, see suggested group
+- [ ] Rating-meeting screen (admin, on a shared screen): list players with photos, enter agreed batting/bowling/fielding 1–10, see suggested group live
 - [ ] Admin confirms/overrides group; grade badge on player cards
 - [ ] Admin locks groups; groups hidden from players/captains until the draw
 - [ ] Draft Room: live lucky draw (A → B → C, equal per team, captain counts in own group, published shuffle)

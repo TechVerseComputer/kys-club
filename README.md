@@ -54,7 +54,7 @@ npm run test:db    # database logic tests (in-memory Postgres)
 - **Captain:** ₹999 team entry fee per team — non-refundable, T&C apply. **Captains pay ₹999 only**: it covers their own player registration (no ₹299).
 - **Player:** ₹299 registration — non-refundable, includes a T-shirt. **Gmail sign-in only**; name, contact number, clear photo (+ flat number, T-shirt size).
 - **Matches start Tuesday 26 Jan 2027** (Season 2). Season facts live in `src/data/season.ts`.
-- **Groups:** A = best / all-rounders and top performers, B = average, C = rising (learners). A **selection committee** (2–3 people, ideally not captains) rates every player **from their own knowledge** (no trial day); ratings are averaged and the committee can override. Groups stay hidden until the draw.
+- **Groups:** A = best / all-rounders and top performers, B = average, C = rising (learners). **All captains rate together** in one meeting, from their own knowledge (no trial day): for each player they agree one score per aspect, which the admin enters on a shared screen. Groups stay hidden from players until the draw. The random draw means no captain gains by rating unfairly.
 - **Team selection = online lucky draw**, not captain picks. After the groups are locked, the admin runs a live Draft Room on a big screen; each click reveals the next player and drops them into a team. All A first, then B, then C, dealt equally across teams. The captain counts in their own group. Leftovers in a group go one each to teams chosen by lot (never two extra to one team). The shuffle is fixed and published before the draw, so anyone can check it wasn't changed.
 - Terms & conditions: `/terms` — **draft, needs committee review** (items in [brackets]).
 
@@ -62,6 +62,6 @@ npm run test:db    # database logic tests (in-memory Postgres)
 
 1. ~~Which sport?~~ **Cricket** (decided). Default format T20, 11-a-side; overs and players-per-side are set per tournament (box/tape-ball cricket works too).
 2. ~~Country / currency?~~ **India / INR / UPI** (decided).
-3. **Grading** — committee rates from knowledge (decided). Rated on **batting, bowling, fielding** (decided). Formula proposed: 50% stronger of batting/bowling + 25% the other + 25% fielding; A ≥ 7.5, B ≥ 5.0. Group size shares (e.g. ~25% A / 35% B / 40% C) — still to confirm.
+3. **Grading** — captains rate together, from knowledge (decided). Rated on **batting, bowling, fielding** (decided). Formula proposed: 50% stronger of batting/bowling + 25% the other + 25% fielding; A ≥ 7.5, B ≥ 5.0. Group size shares (e.g. ~25% A / 35% B / 40% C) — still to confirm.
 4. ~~Fees?~~ **Both**: ₹999 per team (captain) + ₹299 per player (decided). Captain pays **₹999 only** (decided).
 5. T&C open items: refund if a non-member pays by mistake; refund if the whole tournament is cancelled; T-shirt size cut-off and collection; organiser contact.

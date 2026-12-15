@@ -11,7 +11,7 @@ Run the society's cricket tournament (Season 2, from 26 Jan 2027) online: sign-u
 | **Visitor** | See home, tournaments, fixtures, live scores, results, public player cards |
 | **Player** | Register profile, pay registration fee, join a team (by captain invite), see own stats & grade |
 | **Captain** | A player who registers a team in a tournament, adds players, pays entry fee |
-| **Selector** | Selection committee member: rates players from their own knowledge → system suggests Group A/B/C |
+| **Selector** | The admin entering the captains' agreed ratings in the rating meeting → system suggests Group A/B/C |
 | **Scorer** | Runs the live-score screen for assigned matches |
 | **Admin** | Everything: tournaments, fixtures, verify payments, confirm grades, approve teams, assign roles |
 
@@ -25,10 +25,10 @@ Run the society's cricket tournament (Season 2, from 26 Jan 2027) online: sign-u
 - Status: `registered` → `paid` → `graded`.
 
 ### 2. Player selection — Group A / B / C
-- Each selection-committee member (2–3 people, no trial day for Season 2) scores each player 1–10 on **batting, bowling and fielding** (3 aspects, decided).
+- **All captains sit together** in one rating meeting (no trial day for Season 2) and agree a score for each player 1–10 on **batting, bowling and fielding** (3 aspects, decided).
 - **Overall = 50% × stronger of (batting, bowling) + 25% × the other one + 25% × fielding.** All-rounders score highest (Group A = best all-rounders / top performers); a star specialist with good fielding can still reach A (e.g. 10 bat, 3 bowl, 8 field = 7.75).
 - Overall suggests a group: **A (best) ≥ 7.5 · B (average) ≥ 5.0 · C (normal) < 5.0**.
-- Scores from several selectors are averaged. Admin confirms or overrides the group and then **locks** groups before the draw. Groups are hidden from players and captains until the draw. Assessment history is kept.
+- The admin enters the agreed scores on a shared screen (one rating per player) and can adjust the group if the captains agree. Admin then **locks** groups before the draw. Groups are hidden from players until the draw. The rating meeting happens after captain registration closes. Assessment history is kept.
 - Uses: balanced team drafts, group-only tournaments (e.g. "Group B Cup"), team caps (e.g. max 3 Group A players per team).
 
 ### 2b. Team selection — online lucky draw (Season 2)
