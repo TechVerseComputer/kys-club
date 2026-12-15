@@ -5,10 +5,10 @@ import logo from '../assets/club-logo.png';
 import { SEASON } from '../data/season';
 import '../styles/history.css';
 ---
-<Base title={`Admin — KYS Club ${SEASON.name}`} description="KYS Club admin" noindex remind={false}>
+<Base title={`Admin — Kalika Mata Yuva Sports Club ${SEASON.name}`} description="Kalika Mata Yuva Sports Club admin" noindex remind={false}>
   <header class="top">
     <div class="wrap top-in">
-      <a href="/" class="logo display" aria-label="KYS Club home"><Image src={logo} alt="" width={34} height={35} widths={[34, 68]} sizes="34px" loading="eager" class="crest" />KYS<span>Club</span></a>
+      <a href="/" class="logo display" aria-label="Kalika Mata Yuva Sports Club home"><Image src={logo} alt="" width={34} height={35} widths={[34, 68]} sizes="34px" loading="eager" class="crest" />Kalika <span>Mata</span></a>
       <span class="tag">Admin</span>
       <button type="button" class="link" data-signout hidden>Sign out</button>
     </div>
@@ -89,6 +89,7 @@ import '../styles/history.css';
       </div>
 
       <div role="tabpanel" id="pane-teams" aria-labelledby="tab-teams" hidden>
+        <p><a class="btn btn-gold btn-sm" href="/draw/" target="_blank" rel="noopener">Open the lucky draw screen</a> <span class="muted small">Players are picked there, one tap each, while everyone watches.</span></p>
         <div class="team-grid" id="teams"></div>
       </div>
 

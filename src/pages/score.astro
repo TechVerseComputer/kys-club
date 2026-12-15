@@ -1,12 +1,14 @@
 ---
 // Scorer screen: the user the admin assigned to a match records it ball by ball from their phone.
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import logo from '../assets/club-logo.png';
 const pad = [0, 1, 2, 3, 4, 6];
 ---
-<Base title="Scorer — KYS Club" description="KYS Club scorer" noindex remind={false}>
+<Base title="Scorer — Kalika Mata Yuva Sports Club" description="Kalika Mata Yuva Sports Club scorer" noindex remind={false}>
   <header class="top">
     <div class="wrap top-in">
-      <a href="/" class="logo display">KYS<span>Club</span></a>
+      <a href="/" class="logo display" aria-label="Kalika Mata Yuva Sports Club home"><Image src={logo} alt="" width={32} height={33} widths={[32, 64]} sizes="32px" loading="eager" class="crest" /><span class="nm">Kalika <span>Mata</span></span></a>
       <span class="tag">Scorer</span>
       <a href="/score/" class="link" id="all" hidden>All matches</a>
       <button type="button" class="link" data-signout hidden>Sign out</button>
@@ -109,8 +111,10 @@ const pad = [0, 1, 2, 3, 4, 6];
   .top { border-bottom: 1px solid var(--line); background: #ffffffeb; position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px); }
   .top-in { display: flex; align-items: center; gap: .8rem; min-height: 60px; }
   .top-in .link { white-space: nowrap; font-size: .9rem; }
-  .top .logo { font-size: 1.4rem; text-decoration: none; color: var(--text); }
-  .top .logo span { color: var(--accent); }
+  .top .logo { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.25rem; text-decoration: none; color: var(--text); white-space: nowrap; }
+  .top .logo :global(.crest) { width: 32px; height: auto; }
+  .top .nm span { color: var(--accent); }
+  @media (max-width: 400px) { .top .nm { display: none; } }
   .top .tag { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--brand); background: #ffe4ec; padding: .2rem .5rem; border-radius: 6px; }
   #all { margin-left: auto; }
   #all[hidden] + .link { margin-left: auto; }

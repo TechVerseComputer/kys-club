@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import '../styles/scores.css';
 ---
-<Base title="My dashboard — KYS Club" description="Your matches, your team and the tournament table." noindex>
+<Base title="My dashboard — Kalika Mata Yuva Sports Club" description="Your matches, your team and the tournament table." noindex>
   <Nav solid translated={false} />
   <main class="wrap lv me">
     <p class="alert" id="alert" role="alert" hidden></p>
@@ -44,6 +44,7 @@ import '../styles/scores.css';
         <h2 id="h-more">More</h2>
         <nav class="tiles" aria-labelledby="h-more">
           <a href="/live/"><b>Live scores</b><span>Every match, ball by ball</span></a>
+          <a href="/draw/"><b>Lucky draw</b><span>Watch the teams being picked</span></a>
           <a href="/history/"><b>History</b><span>Past seasons and champions</span></a>
           <a href="/guide/"><b>User guide</b><span>How the app works</span></a>
           <a href="/#faq"><b>Rules & questions</b><span>Fees, format, ties</span></a>

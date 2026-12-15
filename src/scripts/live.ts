@@ -72,7 +72,7 @@ async function loadMatch(id: number) {
   }
   await loadNames(balls.flatMap((b) => [b.striker, b.non_striker, b.bowler, b.fielder ?? '']));
   const t = (id: number) => esc(teamNames.get(id));
-  document.title = `${teamNames.get(m.team_a)} vs ${teamNames.get(m.team_b)} — KYS Club live`;
+  document.title = `${teamNames.get(m.team_a)} vs ${teamNames.get(m.team_b)} — Kalika Mata Yuva Sports Club live`;
 
   const first = m.batting_first ?? m.team_a, second = first === m.team_a ? m.team_b : m.team_a;
   const inn1 = balls.filter((b) => b.innings === 1), inn2 = balls.filter((b) => b.innings === 2);

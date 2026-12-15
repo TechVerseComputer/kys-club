@@ -15,6 +15,7 @@ create function storage.foldername(name text) returns text[] language sql as $$ 
 create publication supabase_realtime;`);
 await db.exec(readFileSync(new URL('../docs/03-schema.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/011-super-over.sql', import.meta.url), 'utf8')); // safe to run again
+await db.exec(readFileSync(new URL('../docs/migrations/013-lucky-draw.sql', import.meta.url), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -239,5 +240,28 @@ for (const r of await q(`select * from standings where tournament_id = ${s1.id}`
 ok((await one(`select id from current_season()`)).id === cur, 'demo season does not replace the current season');
 await db.exec(`delete from tournaments where name = 'Season 1'; delete from auth.users where email like 'kysdemo.%@gmail.com'`);
 ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'`)).n === 0, 'demo removed cleanly');
+
+// lucky draw: 3 teams, 9 paid players (3 A, 3 B, 2 C, 1 ungraded) -> each team gets one of each group
+{
+  await as(A);
+  const ids = Array.from({ length: 12 }, (_, i) => `00000000-0000-0000-0000-0000000007${String(i).padStart(2, '0')}`);
+  await db.exec(`insert into auth.users(id,email) select id::uuid, 'draw' || right(id, 2) || '@gmail.com' from unnest(array['${ids.join("','")}']) id`);
+  const gr = ['A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', null];
+  await db.exec(`update profiles set reg_paid = false`); // only this block's players are in the draw
+  for (let i = 0; i < 12; i++) await db.exec(`update profiles set full_name='Draw ${i}', reg_paid=${i < 9}, grade=${i < 9 && gr[i] ? `'${gr[i]}'` : 'null'} where id='${ids[i]}'`);
+  const tid = (await one(`insert into tournaments (name, format, starts_on, ends_on, reg_closes_at, overs, players_per_side, entry_fee, max_teams, min_squad, max_squad, status)
+    values ('Draw test', 'league', '2030-01-01', '2030-01-01', now() + interval '1 day', 6, 7, 999, 3, 1, 8, 'open') returning id`)).id;
+  for (let k = 0; k < 3; k++) await db.exec(`insert into teams (tournament_id, name, captain_id, status) values (${tid}, 'DT${k}', '${ids[9 + k]}', 'approved')`);
+  await as(C); await expectErr(`select draw_next(${tid})`, 'Admins only');
+  await as(A);
+  ok((await q(`select * from draw_pool(${tid})`)).length === 9, 'draw pool: paid players, not captains');
+  const order = [];
+  for (let i = 0; i < 9; i++) order.push((await one(`select draw_next(${tid}) r`)).r);
+  await expectErr(`select draw_next(${tid})`, 'Everyone has been drawn');
+  ok(order.map((r) => r.grade ?? '-').join('') === 'AAABBBCC-', 'draw order A, B, C, then ungraded: ' + order.map((r) => r.grade).join());
+  const mix = await q(`select tp.team_id, string_agg(coalesce(p.grade, '-'), '' order by p.grade) g, count(drawn_at)::int d from team_players tp join profiles p on p.id = tp.player_id where tp.tournament_id = ${tid} group by tp.team_id`);
+  ok(mix.length === 3 && mix.filter((m) => m.g.startsWith('ABC')).length === 2 && mix.every((m) => m.g.startsWith('AB')) && mix.every((m) => m.d === 3), 'every team gets an equal share: ' + JSON.stringify(mix));
+  await db.exec(`delete from tournaments where id = ${tid}; delete from auth.users where email like 'draw%@gmail.com'`);
+}
 
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

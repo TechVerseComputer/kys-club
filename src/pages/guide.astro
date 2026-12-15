@@ -6,7 +6,7 @@ import { SEASON } from '../data/season';
 
 type Step = { img: string; h: string; p: string[]; wide?: boolean };
 const player: Step[] = [
-  { img: '01-home', h: 'Open the site', p: ['Open the KYS Club link on your phone. The home page shows the date, fees, how the day works and the countdown.', 'Tap <b>Get the app</b> to put KYS Club on your home screen. It opens like an app, no Play Store needed.'] },
+  { img: '01-home', h: 'Open the site', p: ['Open the Kalika Mata Yuva Sports Club link on your phone. The home page shows the date, fees, how the day works and the countdown.', 'Tap <b>Get the app</b> to put Kalika Mata Yuva Sports Club on your home screen. It opens like an app, no Play Store needed.'] },
   { img: '02-matchday', h: 'See the match day', p: [`All 4 teams play each other once from 9:00 AM. The group topper goes to the final. 2nd and 3rd play the <b>Eliminator</b> at 3:30 PM, and its winner plays the <b>Final</b> at 4:45 PM.`] },
   { img: '03-signin', h: 'Sign in with Gmail', p: ['Tap <b>Register</b>, then <b>Continue with Google</b>. Use your own Gmail account. Other email IDs do not work.'] },
   { img: '04-profile', h: 'Fill your details', p: ['Add a clear face photo (no sunglasses or cap), your full name, mobile number, flat number and T-shirt size, then save.'] },
@@ -14,20 +14,21 @@ const player: Step[] = [
   { img: '06-pay', h: 'Pay by UPI', p: ['Scan the QR code or tap <b>Pay with UPI app</b>. Check the amount, pay, then type the 12-digit UTR / transaction ID from your receipt and tap <b>Submit payment</b>.', 'The committee checks it and confirms your place.'] },
   { img: '06b-later', h: 'Or pay later', p: ['Not ready to pay? Tap <b>Skip for now — pay later</b> and pick the date you will pay by. You are registered and can use the whole app.', 'Tap <b>Pay now</b> on this screen any time.'] },
   { img: '10-reminder', h: 'Payment reminders', p: ['Until you pay, a reminder pops up once a day and a bar stays at the bottom of every page. Tap <b>Pay now</b> to finish, or <b>Remind me later</b>.'] },
+  { img: '06c-draw', h: 'Watch the lucky draw', p: ['On the selection day, open <b>Lucky draw</b> from your dashboard. Every pick shows live: the name spins, lands, and goes into a team.', 'The app picks at random, Group A first, then B, then C, so every team gets the same share of each group. Nobody chooses who goes where.'] },
   { img: '07-live', h: 'Follow the scores', p: ['<b>Live score</b> shows where the day is (Group stage, Eliminator, Final, Champion), the live match, all results and the points table. Tap <b>How NRR is worked out</b> under the table to check every team\'s net run rate yourself.'] },
   { img: '08-match', h: 'Ball by ball', p: ['Tap any match for the live score, the batters and bowler, every ball and the full scorecard. It updates by itself.'] },
   { img: '09-history', h: 'Past seasons', p: ['<b>History</b> shows every finished season: the champion, the points table, top batters and bowlers, all results and squads.'] },
 ];
 const staff: Step[] = [
   { img: '11-score', h: 'Scoring a match', p: ['The person picked as scorer opens <b>/score/</b> on their phone and chooses the match. Do the toss, pick the batters and bowler, then tap the runs for each ball.', 'Use <b>Wide</b>, <b>No ball</b>, <b>Bye</b> and <b>Leg bye</b> before the runs for extras, and <b>OUT</b> for a wicket. The live page updates for everyone.'] },
-  { img: '12-admin', h: 'Admin dashboard', wide: true, p: ['Admins open <b>/admin/</b>. The dashboard shows the counts, the tournament flow and the match flow.', '<b>To verify</b>: check each UTR against the bank and approve the payment. <b>Players</b> and <b>Teams & captains</b>: approve teams and see who is where.'] },
+  { img: '12-admin', h: 'Admin dashboard', wide: true, p: ['Admins open <b>/admin/</b>. The dashboard shows the counts, the tournament flow and the match flow.', '<b>To verify</b>: check each UTR against the bank and approve the payment. <b>Players</b> and <b>Teams & captains</b>: approve teams and see who is where.', 'On the selection day, tap <b>Open the lucky draw screen</b> in <b>Teams & captains</b>, put it on a big screen, and tap <b>Draw next player</b> for each pick.'] },
   { img: '13-admin-matches', h: 'Running match day', wide: true, p: ['In <b>Matches</b>: tap <b>Create fixtures</b> for the 6 group games (from 9:00 AM, 65 minutes apart). When all are done, <b>Create Eliminator</b> (2nd v 3rd), then <b>Create final</b> (1st v Eliminator winner).', 'Pick a scorer for each match. Table order: points, then net run rate, then the head-to-head winner. If two teams are still level, the app asks you for the coin toss. A tied match goes to a 1-over super over (out at 2 wickets): the scorer keeps scoring and the app sets up the super over by itself. There is no free hit after a no ball.', '<b>Settings</b>: UPI ID, fees, number of teams, match day and registration dates.'] },
 ];
 ---
-<Base title="User guide — KYS Club" description="How to use the KYS Club web app: register, pay, follow live scores, and run match day.">
+<Base title="User guide — Kalika Mata Yuva Sports Club" description="How to use the Kalika Mata Yuva Sports Club web app: register, pay, follow live scores, and run match day.">
   <Nav solid translated={false} />
   <main class="wrap guide">
-    <p class="eyebrow">KYS Club · User guide</p>
+    <p class="eyebrow">Kalika Mata Yuva Sports Club · User guide</p>
     <h1>How to use <span class="accent">the app.</span></h1>
     <p class="lead">Everything from sign-up to the final, in {player.length} quick steps. Scorers and the committee: see <a href="#staff">scoring and admin</a> below.</p>
 

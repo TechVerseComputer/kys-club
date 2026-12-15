@@ -535,7 +535,7 @@ $<HTMLFormElement>('#settings').addEventListener('submit', async (e) => {
 // Ready-made announcement for the society WhatsApp group.
 $('#s-copy').addEventListener('click', async () => {
   if (!season?.selection_at) return say('Set the player selection date and time first.');
-  const msg = `KYS Club ${season.name}: player selection (captains' rating + lucky draw) on ${istWhen(season.selection_at)}${season.selection_venue ? ` at ${season.selection_venue}` : ' (venue to be announced)'}. All registered players and captains, please be there.`;
+  const msg = `Kalika Mata Yuva Sports Club ${season.name}: player selection (captains' rating + lucky draw) on ${istWhen(season.selection_at)}${season.selection_venue ? ` at ${season.selection_venue}` : ' (venue to be announced)'}. All registered players and captains, please be there.`;
   await navigator.clipboard.writeText(msg);
   $('#s-msg').textContent = 'Message copied.';
 });

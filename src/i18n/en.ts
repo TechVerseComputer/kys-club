@@ -4,13 +4,13 @@ import { SEASON as S } from '../data/season';
 
 export default {
   meta: {
-    title: 'KYS Club — Season 2 Society Cricket Tournament · 31 Jan',
-    description: `KYS Club Season 2: our society cricket tournament on 31 Jan 2027. Captain ₹${S.captainFee} per team, player ₹${S.playerFee} with T-shirt. Live score, ball by ball.`,
+    title: 'Kalika Mata Yuva Sports Club — Season 2 Society Cricket Tournament · 31 Jan',
+    description: `Kalika Mata Yuva Sports Club Season 2: our society cricket tournament on 31 Jan 2027. Captain ₹${S.captainFee} per team, player ₹${S.playerFee} with T-shirt. Live score, ball by ball.`,
   },
   nav: { fees: 'Fees', how: 'How it works', live: 'Live score', me: 'My dashboard', home: 'Home', guide: 'Guide', history: 'History', faq: 'Questions', register: 'Register', skip: 'Skip to content', lang: 'Choose language', menu: 'Main' },
   app: {
     install: 'Get the app',
-    title: 'Install the KYS Club app',
+    title: 'Install the Kalika Mata Yuva Sports Club app',
     ios: 'On iPhone: tap the Share button in Safari, then “Add to Home Screen”.',
     android: 'On Android: open the ⋮ menu in Chrome, then “Install app” or “Add to Home screen”.',
     close: 'Close',
@@ -160,8 +160,8 @@ export default {
   footer: { tag: 'Society cricket tournament', terms: 'Terms & conditions', tcNote: '' },
   remind: { soon: 'Your registration is saved. Pay {amt} to confirm your place in the team.', title: 'Payment pending', due: 'Pay {amt} by {date} to confirm your place in the team.', over: 'Your pay-by date ({date}) has passed. Pay {amt} now to keep your place.', pay: 'Pay now', later: 'Remind me later' },
   reg: {
-    title: 'Register — KYS Club Season 2',
-    description: `Register for KYS Club Season 2: join as a player (₹${S.playerFee}, with T-shirt) or register a team as captain (₹${S.captainFee}).`,
+    title: 'Register — Kalika Mata Yuva Sports Club Season 2',
+    description: `Register for Kalika Mata Yuva Sports Club Season 2: join as a player (₹${S.playerFee}, with T-shirt) or register a team as captain (₹${S.captainFee}).`,
     eyebrow: 'Season 2 · Registration',
     h1a: 'Join the',
     h1b: 'team.',
