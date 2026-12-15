@@ -51,7 +51,7 @@ npm run test:db    # database logic tests (in-memory Postgres)
 ## Season 2 rules (decided)
 
 - **Private society tournament** — members only, no outsiders. Players give their flat number; the admin checks it before approving payment.
-- **Captain:** ₹999 team entry fee per team — non-refundable, T&C apply.
+- **Captain:** ₹999 team entry fee per team — non-refundable, T&C apply. **Captains pay ₹999 only**: it covers their own player registration (no ₹299).
 - **Player:** ₹299 registration — non-refundable, includes a T-shirt. **Gmail sign-in only**; name, contact number, clear photo (+ flat number, T-shirt size).
 - **Matches start Tuesday 26 Jan 2027** (Season 2). Season facts live in `src/data/season.ts`.
 - Terms & conditions: `/terms` — **draft, needs committee review** (items in [brackets]).
@@ -61,5 +61,5 @@ npm run test:db    # database logic tests (in-memory Postgres)
 1. ~~Which sport?~~ **Cricket** (decided). Default format T20, 11-a-side; overs and players-per-side are set per tournament (box/tape-ball cricket works too).
 2. ~~Country / currency?~~ **India / INR / UPI** (decided).
 3. **Grading formula** — proposed: 60% best of batting/bowling/keeping + 20% fielding + 20% fitness (see PRD). OK?
-4. ~~Fees?~~ **Both**: ₹999 per team (captain) + ₹299 per player (decided). Does the captain also pay the ₹299 player fee?
+4. ~~Fees?~~ **Both**: ₹999 per team (captain) + ₹299 per player (decided). Captain pays **₹999 only** (decided).
 5. T&C open items: refund if a non-member pays by mistake; refund if the whole tournament is cancelled; T-shirt size cut-off and collection; organiser contact.

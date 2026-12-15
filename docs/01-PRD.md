@@ -34,7 +34,7 @@ Run the society's cricket tournament (Season 2, from 26 Jan 2027) online: sign-u
 ### 3. Team registration with entry fee
 - Captain creates a team for an open tournament (name, logo).
 - Captain adds registered players; a player can be in only **one team per tournament**.
-- Captain pays the **₹999 team entry fee (non-refundable, T&C apply)** → admin verifies → team `approved`. Captain must have a complete profile and accepted T&C.
+- Captain pays the **₹999 team entry fee (non-refundable, T&C apply)** → admin verifies → team `approved`. Captain must have a complete profile and accepted T&C. **The ₹999 covers the captain's own player registration** — captains cannot pay the ₹299 player fee; verifying the team entry marks the captain registered.
 - Tournament rules enforced: max teams, min/max squad size, registration deadline, optional group caps.
 
 ### 4. Money collection

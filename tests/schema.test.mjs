@@ -59,10 +59,12 @@ await expectErr(`insert into payments(purpose,team_id,amount) values ('team_entr
 await db.exec(`update profiles set full_name='Captain', phone='+919876543210', photo_url='${C}/photo.webp', flat_no='B-702', tshirt_size='L', terms_accepted_at=now() where id='${C}'`);
 await db.exec(`insert into payments(purpose,team_id,amount) values ('team_entry',1,1)`);
 ok(Number((await one(`select amount from payments where purpose='team_entry'`)).amount) === 999, 'captain entry fee 999');
+await expectErr(`insert into payments(purpose,amount) values ('player_registration',1)`, "Captains don't pay the player fee");
 await expectErr(`insert into payments(purpose,team_id,amount) values ('team_entry',1,1)`, 'payments_one_team');
 await db.exec(`update payments set utr='UTR123456' where purpose='team_entry'`);
 await as(A); await db.exec(`select verify_payment((select id from payments where purpose='team_entry'),true)`);
 ok((await one(`select status from teams where id=1`)).status === 'approved', 'team approved');
+ok((await one(`select reg_paid from profiles where id='${C}'`)).reg_paid === true, 'captain registered by team entry (no ₹299)');
 await expectErr(`select verify_payment((select id from payments where purpose='team_entry'),true)`, 'not pending');
 await db.exec(`insert into teams(tournament_id,name) values (1,'Lions'); select set_team_status(2,'approved');
   insert into team_players values (2,1,'${A}'),(2,1,'${Q1}'),(2,1,'${Q2}');`);

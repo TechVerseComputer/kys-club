@@ -224,6 +224,10 @@ begin
       where t.id = new.team_id and t.captain_id = new.payer_id;
     if not found then raise exception 'Only the team captain can pay the entry fee'; end if;
   else
+    -- Captains pay ₹999 only: the team entry covers their own player registration.
+    if exists (select 1 from teams where captain_id = new.payer_id and status <> 'rejected') then
+      raise exception 'Captains don''t pay the player fee — your team entry fee covers it';
+    end if;
     select reg_fee into new.amount from club_settings where id = 1;
   end if;
   return new;
@@ -242,9 +246,9 @@ begin
    returning * into p;
   if not found then raise exception 'Payment % is not pending', p_id; end if;
   if p_ok then
-    if p.purpose = 'team_entry' then update teams set status = 'approved' where id = p.team_id;
-    else update profiles set reg_paid = true where id = p.payer_id;
-    end if;
+    if p.purpose = 'team_entry' then update teams set status = 'approved' where id = p.team_id; end if;
+    -- player fee, or captain's team entry (which includes the captain's registration)
+    update profiles set reg_paid = true where id = p.payer_id;
   end if;
 end $$;
 
