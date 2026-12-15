@@ -1,12 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import logo from '../assets/club-logo.png';
 import { SEASON } from '../data/season';
 import '../styles/history.css';
 ---
 <Base title={`Admin — KYS Club ${SEASON.name}`} description="KYS Club admin" noindex remind={false}>
   <header class="top">
     <div class="wrap top-in">
-      <a href="/" class="logo display">KYS<span>Club</span></a>
+      <a href="/" class="logo display" aria-label="KYS Club home"><Image src={logo} alt="" width={34} height={35} widths={[34, 68]} sizes="34px" loading="eager" class="crest" />KYS<span>Club</span></a>
       <span class="tag">Admin</span>
       <button type="button" class="link" data-signout hidden>Sign out</button>
     </div>
@@ -198,7 +200,8 @@ import '../styles/history.css';
   .top { border-bottom: 1px solid var(--line); background: #ffffffeb; position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px); }
   .top-in { display: flex; align-items: center; gap: 1rem; min-height: 64px; }
   .top .wrap { width: min(1400px, 100% - 2.5rem); } /* same edges as the dashboard below */
-  .top .logo { font-size: 1.5rem; text-decoration: none; color: var(--text); }
+  .top .logo { display: inline-flex; align-items: center; gap: .45rem; font-size: 1.5rem; text-decoration: none; color: var(--text); }
+  .top .logo :global(.crest) { width: 34px; height: auto; }
   .top .logo span { color: var(--accent); }
   .top .link { margin-left: auto; }
   .adm { padding-block: 1.6rem 5rem; width: min(1400px, 100% - 2.5rem); }

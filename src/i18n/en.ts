@@ -7,7 +7,7 @@ export default {
     title: 'KYS Club — Season 2 Society Cricket Tournament · 31 Jan',
     description: `KYS Club Season 2: our society cricket tournament on 31 Jan 2027. Captain ₹${S.captainFee} per team, player ₹${S.playerFee} with T-shirt. Live score, ball by ball.`,
   },
-  nav: { fees: 'Fees', how: 'How it works', live: 'Live score', history: 'History', faq: 'Questions', register: 'Register', skip: 'Skip to content', lang: 'Choose language', menu: 'Main' },
+  nav: { fees: 'Fees', how: 'How it works', live: 'Live score', guide: 'Guide', history: 'History', faq: 'Questions', register: 'Register', skip: 'Skip to content', lang: 'Choose language', menu: 'Main' },
   app: {
     install: 'Get the app',
     title: 'Install the KYS Club app',

@@ -1,4 +1,4 @@
--- Demo "Season 1" (26 Jan 2026) so the History page has something to show.
+-- Demo "Season 1" (26 Jan 2025) so the History page has something to show.
 -- 4 superhero teams × 7 players, 6 league matches + a final, scored ball by ball (made-up, repeatable).
 -- Run in Supabase → SQL editor, after 005–008. Running it again does nothing.
 -- The demo players are sign-in-less accounts named kysdemo.…@gmail.com; nobody can log in as them.
@@ -69,7 +69,7 @@ declare
   grades text[] := array['A','A','B','B','B','C','C'];
   pairs int[][] := array[[1,2],[3,4],[1,3],[2,4],[1,4],[2,3]];
   uid uuid; top bigint[];
-  start timestamptz := '2026-01-26 08:00+05:30';
+  start timestamptz := '2025-01-26 08:00+05:30';
 begin
   if exists (select 1 from tournaments where name = 'Season 1') then
     raise notice 'Season 1 already exists, nothing to do'; return;
@@ -80,7 +80,7 @@ begin
   -- 'open' with a future deadline only while the squads go in (the team checks need it), completed at the end
   insert into tournaments (name, format, venue, starts_on, ends_on, reg_closes_at, overs, players_per_side,
                            entry_fee, max_teams, min_squad, max_squad, status)
-  values ('Season 1', 'league', 'Society ground', '2026-01-26', '2026-01-26', now() + interval '1 day', 6, 7,
+  values ('Season 1', 'league', 'Society ground', '2025-01-26', '2025-01-26', now() + interval '1 day', 6, 7,
           999, 4, 7, 8, 'open')
   returning id into tid;
 
@@ -118,5 +118,5 @@ begin
     returning id into mid;
   perform pg_temp.demo_play(mid);
 
-  update tournaments set status = 'completed', reg_closes_at = '2026-01-10 23:59+05:30' where id = tid;
+  update tournaments set status = 'completed', reg_closes_at = '2025-01-10 23:59+05:30' where id = tid;
 end $$;

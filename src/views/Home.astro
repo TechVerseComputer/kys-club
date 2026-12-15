@@ -1,5 +1,7 @@
 ---
 // Home page, shared by / (English), /hi/ and /mr/.
+import { Image } from 'astro:assets';
+import logo from '../assets/club-logo.png';
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
@@ -30,8 +32,8 @@ const T = t(langOf(Astro.currentLocale));
   </main>
   <footer class="foot">
     <div class="wrap foot-in">
-      <span class="logo">KYS<span>Club</span></span>
-      <span>{T.footer.tag} · <a href="/terms">{T.footer.terms}</a> {T.footer.tcNote} · © {new Date().getFullYear()} KYS Club</span>
+      <span class="logo"><Image src={logo} alt="" width={56} height={58} widths={[56, 112]} sizes="56px" loading="eager" class="crest" /><span class="nm">KYS<span>Club</span><small>Kalika Mata Sports Club</small></span></span>
+      <span>{T.footer.tag} · <a href="/terms">{T.footer.terms}</a> {T.footer.tcNote} · <a href="/guide/">{T.nav.guide}</a> · © {new Date().getFullYear()} KYS Club</span>
     </div>
   </footer>
 </Base>
@@ -46,6 +48,8 @@ const T = t(langOf(Astro.currentLocale));
   .foot { margin-top: clamp(4rem, 9vw, 6rem); background: #17132a; color: #d9d4ea; }
   .foot-in { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding-block: 2.4rem; font-size: .92rem; }
   .foot a { color: #fff; }
-  .logo { font: 800 1.4rem var(--display); letter-spacing: -.03em; color: #fff; }
-  .logo span { margin-left: .25rem; background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .logo { display: inline-flex; align-items: center; gap: .7rem; font: 800 1.4rem var(--display); letter-spacing: -.03em; color: #fff; }
+  .logo :global(.crest) { width: 56px; height: auto; }
+  .nm small { display: block; font: 600 .72rem/1.3 var(--body); letter-spacing: .04em; opacity: .75; }
+  .nm > span { margin-left: .25rem; background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
 </style>

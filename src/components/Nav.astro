@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/club-logo.png';
 import { LANGS, langOf, path, basePath, t } from '../i18n';
 interface Props { solid?: boolean; translated?: boolean } // solid: white bar from the start (pages without the gradient hero)
 const { solid = false, translated = true } = Astro.props;
@@ -10,12 +12,13 @@ const links = [
   { href: path(lang, '/#journey'), label: T.nav.how },
   { href: '/live/', label: T.nav.live }, // live scores page is English only for now
   { href: '/history/', label: T.nav.history },
+  { href: '/guide/', label: T.nav.guide }, // English only for now
   { href: path(lang, '/#faq'), label: T.nav.faq },
 ];
 ---
 <header class:list={['nav', { solid }]}>
   <nav class="wrap nav-in" aria-label={T.nav.menu}>
-    <a href={path(lang, '/')} class="logo display">KYS<span>Club</span></a>
+    <a href={path(lang, '/')} class="logo display" aria-label="KYS Club — Kalika Mata Sports Club"><Image src={logo} alt="" width={40} height={42} widths={[40, 80]} sizes="40px" loading="eager" class="crest" />KYS<span>Club</span></a>
     <ul class="links">
       {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
@@ -78,8 +81,9 @@ const links = [
   .nav.solid { color: var(--text); }
   .nav.solid::before { opacity: 1; }
   .nav-in { position: relative; display: flex; align-items: center; gap: 1.2rem; height: 68px; }
-  .logo { font-size: 1.5rem; text-decoration: none; letter-spacing: -.03em; margin-right: auto; font-family: var(--display); font-weight: 800; line-height: 1; }
-  .logo span { margin-left: .25rem; background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .logo { display: inline-flex; align-items: center; gap: .55rem; color: inherit; font-size: 1.5rem; text-decoration: none; letter-spacing: -.03em; margin-right: auto; font-family: var(--display); font-weight: 800; line-height: 1; }
+  .logo :global(.crest) { width: 40px; height: auto; filter: drop-shadow(0 3px 6px #0003); }
+  .logo span { margin-left: -.3rem; background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .solid .logo span { background: var(--grad); -webkit-background-clip: text; background-clip: text; }
   .links { display: none; list-style: none; gap: 1.6rem; margin: 0; padding: 0; }
   .links a { text-decoration: none; color: inherit; opacity: .85; font-weight: 650; font-size: .95rem; padding-block: .75rem; transition: opacity .2s; }
