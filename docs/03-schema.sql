@@ -136,13 +136,13 @@ end $$;
 create trigger team_players_check before insert on team_players for each row execute function check_squad();
 
 -- ───────────────────────── Selection (Group A/B/C) ─────────────────────────
--- Overall = 60% best primary skill (batting / bowling / keeping) + 20% fielding + 20% fitness,
+-- Overall = 50% best of batting/bowling + 25% the other one + 25% fielding,
 -- so a pure batter or pure bowler isn't dragged down by the skill they don't do.
 create table player_assessments (
   id              bigint generated always as identity primary key,
   player_id       uuid not null references profiles on delete cascade,
   assessor_id     uuid not null references profiles,
-  scores          jsonb not null,                             -- {"batting":8,"bowling":4,"keeping":null,"fielding":7,"fitness":6}
+  scores          jsonb not null,                             -- {"batting":8,"bowling":4,"fielding":7}
   overall         numeric(4,2) not null check (overall between 1 and 10),
   suggested_grade text generated always as
                   (case when overall >= 7.5 then 'A' when overall >= 5 then 'B' else 'C' end) stored,
@@ -151,17 +151,18 @@ create table player_assessments (
 
 create function assess_player(p_player uuid, p_scores jsonb) returns text
 language plpgsql security definer set search_path = public as $$
-declare lo numeric; hi numeric; best numeric; o numeric; g text;
+declare lo numeric; hi numeric; bat numeric; bowl numeric; o numeric; g text;
 begin
   if not has_role('selector') then raise exception 'Selectors only'; end if;
-  if not p_scores ?& array['batting','bowling','fielding','fitness'] then
-    raise exception 'batting, bowling, fielding and fitness scores are required';
+  if not p_scores ?& array['batting','bowling','fielding'] then
+    raise exception 'batting, bowling and fielding scores are required';
   end if;
   select min(v), max(v) into lo, hi
     from (select value::numeric v from jsonb_each_text(p_scores) where value is not null) s;
   if lo < 1 or hi > 10 then raise exception 'Each score must be 1–10'; end if;
-  best := greatest((p_scores->>'batting')::numeric, (p_scores->>'bowling')::numeric, (p_scores->>'keeping')::numeric);
-  o := 0.6 * best + 0.2 * (p_scores->>'fielding')::numeric + 0.2 * (p_scores->>'fitness')::numeric;
+  bat := (p_scores->>'batting')::numeric; bowl := (p_scores->>'bowling')::numeric;
+  -- all-rounders score highest; a top specialist can still reach A with good fielding
+  o := 0.5 * greatest(bat, bowl) + 0.25 * least(bat, bowl) + 0.25 * (p_scores->>'fielding')::numeric;
   insert into player_assessments (player_id, assessor_id, scores, overall)
     values (p_player, auth.uid(), p_scores, round(o, 2)) returning suggested_grade into g;
   return g;

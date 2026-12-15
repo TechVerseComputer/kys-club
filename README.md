@@ -62,6 +62,6 @@ npm run test:db    # database logic tests (in-memory Postgres)
 
 1. ~~Which sport?~~ **Cricket** (decided). Default format T20, 11-a-side; overs and players-per-side are set per tournament (box/tape-ball cricket works too).
 2. ~~Country / currency?~~ **India / INR / UPI** (decided).
-3. **Grading** — committee rates from knowledge (decided). Formula proposed: 60% best of batting/bowling/keeping + 20% fielding + 20% fitness; A ≥ 7.5, B ≥ 5.0. Group size shares (e.g. ~25% A / 35% B / 40% C) — still to confirm.
+3. **Grading** — committee rates from knowledge (decided). Rated on **batting, bowling, fielding** (decided). Formula proposed: 50% stronger of batting/bowling + 25% the other + 25% fielding; A ≥ 7.5, B ≥ 5.0. Group size shares (e.g. ~25% A / 35% B / 40% C) — still to confirm.
 4. ~~Fees?~~ **Both**: ₹999 per team (captain) + ₹299 per player (decided). Captain pays **₹999 only** (decided).
 5. T&C open items: refund if a non-member pays by mistake; refund if the whole tournament is cancelled; T-shirt size cut-off and collection; organiser contact.

@@ -10,10 +10,10 @@ const cells: [number, number][] = [];
 for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!finder(x, y) && rnd() > 0.52) cells.push([x, y]);
 
 const skills = [
-  { k: 'Batting', v: 9 }, { k: 'Bowling', v: 4 }, { k: 'Fielding', v: 7 }, { k: 'Fitness', v: 8 },
+  { k: 'Batting', v: 9 }, { k: 'Bowling', v: 8 }, { k: 'Fielding', v: 8 },
 ];
-// 60% best primary skill + 20% fielding + 20% fitness (docs/01-PRD.md)
-const overall = (0.6 * 9 + 0.2 * 7 + 0.2 * 8).toFixed(1);
+// 50% stronger of batting/bowling + 25% the other + 25% fielding (docs/01-PRD.md)
+const overall = (0.5 * 9 + 0.25 * 8 + 0.25 * 8).toFixed(1);
 const squad = [
   { i: 'RK', g: 'a' }, { i: 'AS', g: 'a' }, { i: 'VM', g: 'b' }, { i: 'JD', g: 'b' }, { i: 'PT', g: 'c' }, { i: 'NS', g: 'b' },
 ];

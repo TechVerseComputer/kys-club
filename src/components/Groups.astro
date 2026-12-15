@@ -1,20 +1,20 @@
 ---
 const groups = [
-  { g: 'A', name: 'Elite', min: '7.5+', d: 'Top performers. Capped per team so no side stacks all the stars.' },
-  { g: 'B', name: 'Contender', min: '5.0 – 7.4', d: 'Solid, match-ready players pushing for the top group.' },
-  { g: 'C', name: 'Rising', min: 'Under 5.0', d: 'Developing players. Play more, improve, get re-graded.' },
+  { g: 'A', name: 'Elite', min: '7.5+', d: 'Best all-rounders and top performers. Shared equally in the draw, so no side stacks the stars.' },
+  { g: 'B', name: 'Contender', min: '5.0 – 7.4', d: 'Solid in any one form of the game.' },
+  { g: 'C', name: 'Rising', min: 'Under 5.0', d: 'Learners. Play more, improve, move up next season.' },
 ];
 const formula = [
-  { w: 60, t: 'Best skill', s: 'batting, bowling or keeping' },
-  { w: 20, t: 'Fielding', s: '' },
-  { w: 20, t: 'Fitness', s: '' },
+  { w: 50, t: 'Stronger skill', s: 'batting or bowling' },
+  { w: 25, t: 'The other one', s: 'all-rounders win here' },
+  { w: 25, t: 'Fielding', s: '' },
 ];
 ---
 <section id="groups" class="wrap section">
   <div class="section-head reveal">
     <p class="eyebrow">Player selection</p>
     <h2>Three groups.<br /><span class="muted">One fair game.</span></h2>
-    <p class="muted">Every player is rated at trials and placed in a group. Tournaments can be open, group-only, or cap Group A players per team.</p>
+    <p class="muted">A selection committee rates every player on batting, bowling and fielding. Then an online lucky draw shares each group equally across the teams.</p>
   </div>
 
   <div class="grid">

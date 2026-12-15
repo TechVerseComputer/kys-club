@@ -40,12 +40,14 @@ ok((await one(`select reg_paid from profiles where id='${P1}'`)).reg_paid === tr
 
 // grading: specialist batter 9 bat / 2 bowl, 6 field, 7 fit -> 0.6*9+1.2+1.4 = 8.0 -> A
 await as(A);
-ok((await one(`select assess_player('${G}', '{"batting":9,"bowling":2,"fielding":6,"fitness":7}') g`)).g === 'A', 'specialist batter = A');
-ok((await one(`select assess_player('${P1}', '{"batting":5,"bowling":4,"fielding":5,"fitness":5}') g`)).g === 'B', '5.0 = B'); ok((await one(`select assess_player('${P2}', '{"batting":4,"bowling":3,"fielding":5,"fitness":5}') g`)).g === 'C', '4.4 = C');
-await expectErr(`select assess_player('${G}', '{"batting":11,"bowling":2,"fielding":6,"fitness":7}')`, '1–10');
+ok((await one(`select assess_player('${G}', '{"batting":8,"bowling":8,"fielding":7}') g`)).g === 'A', 'all-rounder 7.75 = A');
+ok((await one(`select assess_player('${G}', '{"batting":9,"bowling":2,"fielding":6}') g`)).g === 'B', 'specialist batter 6.5 = B');
+ok((await one(`select assess_player('${G}', '{"batting":10,"bowling":3,"fielding":8}') g`)).g === 'A', 'star batter 7.75 = A');
+ok((await one(`select assess_player('${P1}', '{"batting":5,"bowling":5,"fielding":5}') g`)).g === 'B', '5.0 = B'); ok((await one(`select assess_player('${P2}', '{"batting":4,"bowling":4,"fielding":5}') g`)).g === 'C', '4.25 = C');
+await expectErr(`select assess_player('${G}', '{"batting":11,"bowling":2,"fielding":6}')`, '1–10');
 await expectErr(`select assess_player('${G}', '{"batting":5}')`, 'required');
 await db.exec(`select set_grade('${G}','A')`);
-await as(C); await expectErr(`select assess_player('${G}', '{"batting":5,"bowling":5,"fielding":5,"fitness":5}')`, 'Selectors only');
+await as(C); await expectErr(`select assess_player('${G}', '{"batting":5,"bowling":5,"fielding":5}')`, 'Selectors only');
 
 // tournament: 1 over, 3-a-side (all out = 2 wickets), no Group A allowed
 await as(A);

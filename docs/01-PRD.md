@@ -25,8 +25,8 @@ Run the society's cricket tournament (Season 2, from 26 Jan 2027) online: sign-u
 - Status: `registered` → `paid` → `graded`.
 
 ### 2. Player selection — Group A / B / C
-- Each selection-committee member (2–3 people, no trial day for Season 2) scores each player 1–10 on **batting, bowling, fielding, fitness** (+ **keeping**, optional).
-- **Overall = 60% × best of (batting, bowling, keeping) + 20% fielding + 20% fitness.** Specialists are judged on their main skill, so a pure batter is not pulled down by weak bowling.
+- Each selection-committee member (2–3 people, no trial day for Season 2) scores each player 1–10 on **batting, bowling and fielding** (3 aspects, decided).
+- **Overall = 50% × stronger of (batting, bowling) + 25% × the other one + 25% × fielding.** All-rounders score highest (Group A = best all-rounders / top performers); a star specialist with good fielding can still reach A (e.g. 10 bat, 3 bowl, 8 field = 7.75).
 - Overall suggests a group: **A (best) ≥ 7.5 · B (average) ≥ 5.0 · C (normal) < 5.0**.
 - Scores from several selectors are averaged. Admin confirms or overrides the group and then **locks** groups before the draw. Groups are hidden from players and captains until the draw. Assessment history is kept.
 - Uses: balanced team drafts, group-only tournaments (e.g. "Group B Cup"), team caps (e.g. max 3 Group A players per team).
