@@ -1,7 +1,7 @@
 // Admin dashboard: overview + flow chart, payments, players, teams & captains, matches & scorers, stats, settings.
 // Access is enforced by RLS and the admin-only RPCs; this page only shows what the admin may already read.
 import { sb } from '../lib/supabase';
-import { istWhen, payRef, profileComplete } from '../lib/register';
+import { isOffline, istWhen, normalizePhone, payRef, profileComplete } from '../lib/register';
 import { dayPlan, flowStages, fromIstInput, playerStatus, roundRobin, toCsv, toIstInput } from '../lib/admin';
 import { exactNrr, goesThrough, overs, rankTable } from '../lib/score';
 import { nrrText } from '../lib/scoreboard';
@@ -276,7 +276,7 @@ function renderPlayers() {
   const gradeOpts = (g: string | null) => ['', 'A', 'B', 'C'].map((x) => `<option value="${x}"${(g ?? '') === x ? ' selected' : ''}>${x || '—'}</option>`).join('');
   $('#players').innerHTML = shown.length
     ? shown.map(({ p, joined, st }) => `<tr>
-      <td><span class="who">${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="" loading="lazy" />` : ''}<span>${esc(p.full_name || '—')}<br /><span class="muted small">${esc(p.email)}</span></span></span></td>
+      <td><span class="who">${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="" loading="lazy" />` : ''}<span>${esc(p.full_name || '—')}<br /><span class="muted small">${isOffline(p) ? 'No Gmail · added by admin' : esc(p.email)}</span></span></span></td>
       <td>${esc(p.flat_no ?? '—')}</td><td>${p.phone ? `<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>` : '—'}</td><td>${esc(p.tshirt_size ?? '—')}</td>
       <td><select data-grade="${p.id}" aria-label="Group for ${esc(p.full_name)}">${gradeOpts(p.grade)}</select></td>
       <td>${p.reg_paid ? `<select data-team="${p.id}" aria-label="Team for ${esc(p.full_name)}">${teamOpts(squadOf(p.id))}</select>` : '<span class="muted">not paid</span>'}</td>
@@ -288,9 +288,26 @@ function renderPlayers() {
     ? `T-shirts for registered players: ${['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'].filter((s) => sizes.has(s)).map((s) => `${s} × ${sizes.get(s)}`).join(' · ')}`
     : 'No registered players yet.';
   csvRows = [['Name', 'Email', 'Mobile', 'Flat', 'T-shirt', 'Group', 'Team', 'Joined as', 'Status'],
-    ...rows.map(({ p, joined, st }) => [p.full_name, p.email, p.phone, p.flat_no, p.tshirt_size, p.grade, teamName(squadOf(p.id)), joined, st.label])];
+    ...rows.map(({ p, joined, st }) => [p.full_name, isOffline(p) ? 'No Gmail' : p.email, p.phone, p.flat_no, p.tshirt_size, p.grade, teamName(squadOf(p.id)), joined, st.label])];
 }
 $('#p-search').addEventListener('input', renderPlayers);
+$('#off-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = (id: string) => $<HTMLInputElement>(id).value.trim();
+  const phone = normalizePhone(v('#off-phone'));
+  if (v('#off-name').length < 2 || !v('#off-flat') || !v('#off-size')) return say('Fill in the name, flat number and T-shirt size.');
+  if (!phone) return say('Enter a 10-digit Indian mobile number.');
+  if (!$<HTMLInputElement>('#off-terms').checked) return say('The player must agree to the terms first.');
+  const { data: id, error } = await sb.rpc('add_offline_player', { p_name: v('#off-name'), p_phone: phone, p_flat: v('#off-flat'), p_tshirt: v('#off-size'), p_terms_ok: true });
+  if (error) return say(error.message.includes('function') ? `${error.message}. Run docs/migrations/015-offline-players.sql in Supabase.` : error.message);
+  if ($<HTMLInputElement>('#off-cash').checked) {
+    const c = await sb.rpc('record_cash', { p_payer: id });
+    if (c.error) { await load(); return say(`Player added, but the cash wasn't recorded: ${c.error.message}`); }
+  }
+  (e.target as HTMLFormElement).reset();
+  await load();
+  say(null);
+});
 $('#p-filter').addEventListener('change', renderPlayers);
 $('#players').addEventListener('change', async (e) => {
   const el = e.target as HTMLSelectElement;

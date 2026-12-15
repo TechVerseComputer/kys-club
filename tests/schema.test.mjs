@@ -17,6 +17,7 @@ await db.exec(readFileSync(new URL('../docs/03-schema.sql', import.meta.url), 'u
 await db.exec(readFileSync(new URL('../docs/migrations/011-super-over.sql', import.meta.url), 'utf8')); // safe to run again
 await db.exec(readFileSync(new URL('../docs/migrations/013-lucky-draw.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/014-ledger.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/015-offline-players.sql', import.meta.url), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -308,6 +309,22 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   await db.exec(`insert into expenses(item, amount, paid_to) values ('T-shirts', 4500, 'Printer')`);
   ok(Number((await one(`select sum(amount) s from expenses`)).s) === 4500, 'expense recorded');
   await db.exec(`update tournaments set pay_closes_at = null where id = (select id from current_season()); delete from payments where payer_id='${X}'; delete from auth.users where id='${X}'`);
+}
+
+// players without Gmail: only an admin can add one; nobody can sign up with such an address; they pay cash and register
+{
+  await expectErr(`insert into auth.users(id,email) values ('00000000-0000-0000-0000-000000000951','offline.0123456789abcdef0123456789abcdef@kysc.invalid')`, 'Only Gmail');
+  await as(C); await expectErr(`select add_offline_player('Ramesh Kale', '+919812300001', 'G-5', 'L', true)`, 'Admins only');
+  await as(A);
+  await expectErr(`select add_offline_player('Ramesh Kale', '+919812300001', 'G-5', 'L', false)`, 'agree to the terms');
+  const oid = (await one(`select add_offline_player('Ramesh Kale', '+919812300001', 'G-5', 'L', true) id`)).id;
+  const op = await one(`select email, full_name, photo_url, profile_complete(id) ok from profiles where id = '${oid}'`);
+  ok(/^offline\.[0-9a-f]{32}@kysc\.invalid$/.test(op.email) && op.full_name === 'Ramesh Kale' && op.photo_url === null && op.ok === true, 'no-Gmail player added, complete without photo ' + JSON.stringify(op));
+  await expectErr(`select add_offline_player('Someone Else', '+919812300001', 'G-6', 'M', true)`, 'already registered');
+  await db.exec(`select record_cash('${oid}')`);
+  ok((await one(`select reg_paid from profiles where id = '${oid}'`)).reg_paid === true, 'no-Gmail player pays cash and is registered');
+  ok((await one(`select count(*)::int n from profiles where email = 'u03@gmail.com'`)).n === 1, 'Gmail profiles unchanged');
+  await db.exec(`delete from payments where payer_id = '${oid}'; delete from auth.users where id = '${oid}'`);
 }
 
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);
