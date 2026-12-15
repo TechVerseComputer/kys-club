@@ -140,7 +140,7 @@ export default {
       { q: 'How do I pay?', a: 'By UPI. Scan the QR code or tap "Pay with UPI app". The amount is filled in for you. After paying, type the UTR number from your UPI app. The admin checks it.' },
       { q: 'Can I get my money back?', a: 'No. Both fees are non-refundable. The player fee pays for your T-shirt.' },
       { q: 'How are groups A, B and C decided?', a: 'All captains sit together and rate each player from 1 to 10 for batting, bowling and fielding. 7.5 and above is Group A, 5 to 7.4 is Group B, below 5 is Group C. Then the lucky draw shares each group equally between the teams.' },
-      { q: 'What are the important dates?', a: `Register by ${S.regBy}. Pay by ${S.payBy}. Player selection (rating + lucky draw): ${S.selection}. We will tell registered players and captains the place. Matches: ${S.startLabel}.` },
+      { q: 'What are the important dates?', a: `Register by ${S.regBy}. Pay by ${S.payBy}. Player selection (rating + lucky draw): ${S.selection}, early so the T-shirts can be printed with team logos. Only paid players go into the draw. We will tell registered players and captains the place. Matches: ${S.startLabel}.` },
       { q: 'When are the matches?', a: `All matches are on one day: Sunday, ${S.startLabel}. 4 teams, 7–8 players each. You can see the live score here.` },
     ],
   },

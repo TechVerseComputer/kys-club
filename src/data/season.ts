@@ -8,8 +8,8 @@ export const SEASON = {
   teams: '4 teams',
   // Defaults shown on the public pages. The live values are in the admin dashboard → Settings.
   regBy: '5 Jan',
-  payBy: '10 Jan',
-  selection: 'Sun 24 Jan, 7 PM',
+  payBy: '9 Jan', // the day before the draw: only paid players go into it
+  selection: 'Sun 10 Jan, 7 PM', // early, so T-shirts can be printed with team logos
   squad: '7–8 players each',
   captainFee: 999, // per team, paid by the captain, non-refundable
   playerFee: 299, // per player, includes T-shirt, non-refundable
