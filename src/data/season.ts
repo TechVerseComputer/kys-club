@@ -4,6 +4,9 @@ export const SEASON = {
   start: '2027-01-26T00:00:00+05:30', // first match day (IST)
   startLabel: '26 Jan 2027',
   startDay: 'Tuesday · Republic Day',
+  format: 'One-day tournament', // all matches on 26 Jan
+  teams: '3–4 teams',
+  squad: '7–8 players each',
   captainFee: 999, // per team, paid by the captain, non-refundable
   playerFee: 299, // per player, includes T-shirt, non-refundable
 };

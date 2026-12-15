@@ -25,7 +25,7 @@ grant delete on payments to authenticated;
 drop policy if exists "own cancel unpaid" on payments;
 create policy "own cancel unpaid" on payments for delete using (payer_id = auth.uid() and status = 'pending' and utr is null);
 
--- Season 2. Placeholders to confirm: end date, registration close, max teams (edit in Table Editor → tournaments).
-insert into tournaments (name, format, starts_on, ends_on, reg_closes_at, max_teams, status)
-select 'Season 2', 'league', '2027-01-26', '2027-02-28', '2027-01-15 23:59+05:30', 12, 'open'
+-- Season 2: one day (26 Jan), max 4 teams of 7–8 players. Placeholders to confirm: overs, registration close.
+insert into tournaments (name, format, starts_on, ends_on, reg_closes_at, overs, players_per_side, max_teams, min_squad, max_squad, status)
+select 'Season 2', 'league', '2027-01-26', '2027-01-26', '2027-01-15 23:59+05:30', 6, 8, 4, 7, 8, 'open'
 where not exists (select 1 from tournaments where name = 'Season 2');

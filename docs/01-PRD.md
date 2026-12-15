@@ -1,7 +1,7 @@
 # 01 — Product Requirements
 
 ## Goal
-Run the society's cricket tournament (Season 2, from 26 Jan 2027) online: sign-up → pay → get graded → join a team → play → follow live scores and stats.
+Run the society's cricket tournament (Season 2: one day, 26 Jan 2027, 3–4 teams of 7–8 players) online: sign-up → pay → get graded → join a team → play → follow live scores and stats.
 
 **Private:** society members only — no outsiders. Flat number is checked by the admin before a payment is verified.
 
