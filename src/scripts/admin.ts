@@ -4,6 +4,7 @@ import { sb } from '../lib/supabase';
 import { istWhen, payRef } from '../lib/register';
 import { flowStages, fromIstInput, playerStatus, roundRobin, toCsv, toIstInput } from '../lib/admin';
 import { overs } from '../lib/score';
+import { loadHistory } from '../lib/history';
 
 type Row = Record<string, any>;
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -65,12 +66,18 @@ async function load() {
   ]);
   const err = [p, pay, t, sq, m, st, bs, bw].find((x) => x.error)?.error;
   if (err) return say(`Could not load data: ${err.message}. If it mentions a missing column, run docs/migrations/006-scoring.sql.`);
-  profiles = p.data!; payments = pay.data!; teams = t.data!; squads = sq.data!; matches = m.data!;
+  profiles = p.data!.filter((x) => !x.email.startsWith('kysdemo.')); // demo Season 1 players (docs/migrations/009)
+  payments = pay.data!; teams = t.data!; squads = sq.data!; matches = m.data!;
   standings = st.data!.sort((a, b) => b.pts - a.pts || Number(b.nrr ?? -99) - Number(a.nrr ?? -99));
   batStats = bs.data!; bowlStats = bw.data!;
   render();
   fillSettings();
+  if (!historyShown) {
+    historyShown = true;
+    loadHistory(sb).then((html) => ($('#history').innerHTML = html), (e) => ($('#history').innerHTML = `<p class="hs-empty">${esc(e.message ?? e)}</p>`));
+  }
 }
+let historyShown = false;
 
 /** "84/3 (5.2)" once that side has batted, else empty. */
 const scoreOf = (m: Row, side: 'a' | 'b') =>
@@ -460,6 +467,7 @@ function fillSettings() {
   input('bowler_overs').value = season.bowler_overs ?? '';
   ['reg_closes_at', 'pay_closes_at', 'selection_at'].forEach((k) => (input(k).value = toIstInput(season![k])));
   input('selection_venue').value = season.selection_venue ?? '';
+  input('starts_on').value = String(season.starts_on).slice(0, 10);
   sb.from('club_settings').select('upi_vpa').single().then(({ data }) => (input('upi_vpa').value = data?.upi_vpa === 'change-me@upi' ? '' : data?.upi_vpa ?? ''));
 }
 $<HTMLFormElement>('#settings').addEventListener('submit', async (e) => {
@@ -474,9 +482,11 @@ $<HTMLFormElement>('#settings').addEventListener('submit', async (e) => {
   if (!(pps >= 2 && pps <= 11)) return say('Players per side must be 2 to 11.');
   if (bo && !(Number(bo) >= 1)) return say('Max overs per bowler must be at least 1, or empty.');
   if (!input('reg_closes_at').value) return say('Set when registration closes.');
+  const day = input('starts_on').value;
+  if (!day) return say('Set the match day.');
   const vpa = input('upi_vpa').value.trim();
   if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(vpa)) return say('Enter a valid UPI ID, like name@okaxis.');
-  const row: Row = { max_teams: max, overs: ov, players_per_side: pps, bowler_overs: bo ? Number(bo) : null, selection_venue: input('selection_venue').value.trim() || null };
+  const row: Row = { max_teams: max, overs: ov, players_per_side: pps, bowler_overs: bo ? Number(bo) : null, selection_venue: input('selection_venue').value.trim() || null, starts_on: day, ends_on: day };
   ['reg_closes_at', 'pay_closes_at', 'selection_at'].forEach((k) => (row[k] = fromIstInput(input(k).value)));
   const btn = $<HTMLButtonElement>('#s-save');
   btn.disabled = true;

@@ -181,4 +181,17 @@ ok((await q(`select * from profiles`)).length === 0, 'visitor sees no private pr
 await expectErr(`insert into teams(tournament_id,name) values (1,'Ghost')`, 'permission denied');
 await db.exec('reset role');
 
+// Demo Season 1 (docs/migrations/009): 4 teams x 7, 6 league games + final, all scored; running it again does nothing.
+const cur = (await one(`select id from current_season()`)).id;
+const demo = readFileSync(new URL('../docs/migrations/009-demo-season-1.sql', import.meta.url), 'utf8');
+await db.exec(demo); await db.exec(demo);
+const s1 = await one(`select id, status from tournaments where name = 'Season 1'`);
+ok(s1.status === 'completed', 'demo season completed');
+ok((await one(`select count(*)::int n from team_players where tournament_id = ${s1.id}`)).n === 28, 'demo squads 4 x 7');
+ok((await one(`select count(*)::int n from matches where tournament_id = ${s1.id} and status = 'completed' and result is not null`)).n === 7, 'demo 7 matches decided');
+ok((await q(`select played from standings where tournament_id = ${s1.id}`)).every((r) => Number(r.played) === 3), 'demo final not in the table');
+ok((await one(`select id from current_season()`)).id === cur, 'demo season does not replace the current season');
+await db.exec(`delete from tournaments where name = 'Season 1'; delete from auth.users where email like 'kysdemo.%@gmail.com'`);
+ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'`)).n === 0, 'demo removed cleanly');
+
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

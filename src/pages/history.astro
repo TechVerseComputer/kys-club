@@ -1,0 +1,26 @@
+---
+// Past seasons for everyone: champion, points table, top players, results and squads.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import '../styles/history.css';
+---
+<Base title="History — KYS Club" description="Past KYS Club seasons: champions, points tables, top players, results and squads.">
+  <Nav solid translated={false} />
+  <main class="wrap hist">
+    <p class="eyebrow">KYS Club · Past seasons</p>
+    <h1>Hall of <span class="accent">fame.</span></h1>
+    <div id="history" aria-live="polite"><p class="hs-empty">Loading…</p></div>
+  </main>
+</Base>
+
+<script>
+  import { sb } from '../lib/supabase';
+  import { loadHistory } from '../lib/history';
+  const el = document.getElementById('history')!;
+  loadHistory(sb).then((html) => (el.innerHTML = html), (e) => (el.innerHTML = `<p class="hs-empty">Could not load past seasons: ${String(e.message ?? e).replace(/</g, '&lt;')}</p>`));
+</script>
+
+<style>
+  .hist { padding-block: 100px 5rem; max-width: 1080px; }
+  .hist h1 { font-size: clamp(2.8rem, 9vw, 4.6rem); margin: .4rem 0 1.4rem; }
+</style>

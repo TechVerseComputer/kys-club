@@ -1,11 +1,11 @@
 // Single source for season facts shown on the site. Fees must match docs/03-schema.sql defaults.
 export const SEASON = {
   name: 'Season 2',
-  start: '2027-01-26T00:00:00+05:30', // first match day (IST)
-  startLabel: '26 Jan 2027',
-  startDay: 'Tuesday · Republic Day',
-  format: 'One-day tournament', // all matches on 26 Jan
-  teams: '3 teams',
+  start: '2027-01-31T00:00:00+05:30', // first match day (IST)
+  startLabel: '31 Jan 2027',
+  startDay: 'Sunday',
+  format: 'One-day tournament', // all matches on 31 Jan
+  teams: '4 teams',
   // Defaults shown on the public pages. The live values are in the admin dashboard → Settings.
   regBy: '5 Jan',
   payBy: '10 Jan',

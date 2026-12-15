@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SEASON } from '../data/season';
+import '../styles/history.css';
 ---
 <Base title={`Admin — KYS Club ${SEASON.name}`} description="KYS Club admin" noindex>
   <header class="top">
@@ -37,6 +38,7 @@ import { SEASON } from '../data/season';
         <button type="button" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Teams &amp; captains</span> <span class="count" data-count="teams"></span></button>
         <button type="button" role="tab" id="tab-matches" aria-controls="pane-matches" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Matches</span> <span class="count" data-count="matches"></span></button>
         <button type="button" role="tab" id="tab-stats" aria-controls="pane-stats" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button>
+        <button type="button" role="tab" id="tab-history" aria-controls="pane-history" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/></svg><span>History</span></button>
         <button type="button" role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
       </nav>
 
@@ -122,6 +124,10 @@ import { SEASON } from '../data/season';
         <h2 class="sub">Results</h2>
         <div class="match-list" id="st-results"></div>
       </div>
+      <div role="tabpanel" id="pane-history" aria-labelledby="tab-history" hidden>
+        <p class="hint">Past seasons, as players see them on <a href="/history/">the History page</a>.</p>
+        <div id="history"><p class="hs-empty">Loading…</p></div>
+      </div>
       <div role="tabpanel" id="pane-settings" aria-labelledby="tab-settings" hidden>
         <form id="settings" class="settings" novalidate>
           <div class="field">
@@ -148,6 +154,10 @@ import { SEASON } from '../data/season';
             </div>
           </div>
           <p class="hint">Empty "max overs per bowler" = overs ÷ 5, rounded up (international rule; 2 for a 6-over game). A team with fewer players than "players per side" is all out when one batter is left.</p>
+          <div class="field">
+            <label for="s-starts_on" class="label">Match day</label>
+            <input id="s-starts_on" type="date" required />
+          </div>
           <div class="field">
             <label for="s-reg_closes_at" class="label">Registration closes</label>
             <input id="s-reg_closes_at" type="datetime-local" required />

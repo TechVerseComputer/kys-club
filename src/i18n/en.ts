@@ -4,10 +4,10 @@ import { SEASON as S } from '../data/season';
 
 export default {
   meta: {
-    title: 'KYS Club — Season 2 Society Cricket Tournament · 26 Jan',
-    description: `KYS Club Season 2: our society cricket tournament on 26 Jan 2027. Captain ₹${S.captainFee} per team, player ₹${S.playerFee} with T-shirt. Live score, ball by ball.`,
+    title: 'KYS Club — Season 2 Society Cricket Tournament · 31 Jan',
+    description: `KYS Club Season 2: our society cricket tournament on 31 Jan 2027. Captain ₹${S.captainFee} per team, player ₹${S.playerFee} with T-shirt. Live score, ball by ball.`,
   },
-  nav: { fees: 'Fees', how: 'How it works', live: 'Live score', faq: 'Questions', register: 'Register', skip: 'Skip to content', lang: 'Choose language', menu: 'Main' },
+  nav: { fees: 'Fees', how: 'How it works', live: 'Live score', history: 'History', faq: 'Questions', register: 'Register', skip: 'Skip to content', lang: 'Choose language', menu: 'Main' },
   app: {
     install: 'Get the app',
     title: 'Install the KYS Club app',
@@ -26,17 +26,17 @@ export default {
     days: 'days to go',
     day: 'day to go',
     today: 'Match day!',
-    date: `Tuesday, ${S.startLabel} · Republic Day`,
+    date: `Sunday, ${S.startLabel}`,
   },
   facts: {
     title: 'At a glance',
-    items: [`Season 2 · ${S.startLabel}`, 'One day · 3 teams', '7–8 players per team', `Captain ₹${S.captainFee}`, `Player ₹${S.playerFee} + T-shirt`, 'Society members only', 'Live score, ball by ball', 'Group A · B · C'],
+    items: [`Season 2 · ${S.startLabel}`, 'One day · 4 teams', '7–8 players per team', `Captain ₹${S.captainFee}`, `Player ₹${S.playerFee} + T-shirt`, 'Society members only', 'Live score, ball by ball', 'Group A · B · C'],
   },
   fees: {
     eyebrow: 'Registration',
     h2a: 'Two ways',
     h2b: 'to join.',
-    sub: `One day: ${S.startLabel}. 3 teams, 7–8 players each. Register by ${S.regBy}. Pay by ${S.payBy}.`,
+    sub: `One day: ${S.startLabel}. 4 teams, 7–8 players each. Register by ${S.regBy}. Pay by ${S.payBy}.`,
     per: { team: 'per team', player: 'per player' },
     captain: {
       who: 'Captain',
@@ -94,10 +94,10 @@ export default {
     six: 'Six!',
   },
   matchday: {
-    eyebrow: 'Match day · 26 Jan',
-    h2a: 'Three teams.',
+    eyebrow: 'Match day · 31 Jan',
+    h2a: 'Four teams.',
     h2b: 'One champion.',
-    sub: 'Every team plays the other two. The top two meet in the final. 6 overs a side, all on one day.',
+    sub: 'Every team plays the other three. The top two meet in the final. 6 overs a side, all on one day.',
     league: 'League',
     final: 'Final',
     champion: 'Champion',
@@ -138,7 +138,7 @@ export default {
       { q: 'Can I get my money back?', a: 'No. Both fees are non-refundable. The player fee pays for your T-shirt.' },
       { q: 'How are groups A, B and C decided?', a: 'All captains sit together and rate each player from 1 to 10 for batting, bowling and fielding. 7.5 and above is Group A, 5 to 7.4 is Group B, below 5 is Group C. Then the lucky draw shares each group equally between the teams.' },
       { q: 'What are the important dates?', a: `Register by ${S.regBy}. Pay by ${S.payBy}. Player selection (rating + lucky draw): ${S.selection}. We will tell registered players and captains the place. Matches: ${S.startLabel}.` },
-      { q: 'When are the matches?', a: `All matches are on one day: Tuesday, ${S.startLabel} (Republic Day). 3 teams, 7–8 players each. You can see the live score here.` },
+      { q: 'When are the matches?', a: `All matches are on one day: Sunday, ${S.startLabel}. 4 teams, 7–8 players each. You can see the live score here.` },
     ],
   },
   join: {

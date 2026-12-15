@@ -1,8 +1,11 @@
 ---
 import { langOf, t } from '../i18n';
+import { roundRobin } from '../lib/admin';
 const T = t(langOf(Astro.currentLocale)).matchday;
 // Same plan the admin "Create league fixtures" button uses: 8 AM, 75 min apart, final 90 min after the last league start.
-const league = [['1', '2', '8:00 AM'], ['2', '3', '9:15 AM'], ['3', '1', '10:30 AM']];
+const clock = (min: number) => new Date(Date.UTC(2000, 0, 1, 8, min)).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
+const league = roundRobin(['1', '2', '3', '4']).map(([a, b], i) => [a, b, clock(i * 75)]);
+const finalAt = clock((league.length - 1) * 75 + 90);
 ---
 <section id="matchday" class="wrap section">
   <div class="section-head reveal">
@@ -26,7 +29,7 @@ const league = [['1', '2', '8:00 AM'], ['2', '3', '9:15 AM'], ['3', '1', '10:30 
     <li class="stage">
       <h3>{T.final}</h3>
       <div class="m fin">
-        <span class="time num">12:00 PM</span>
+        <span class="time num">{finalAt}</span>
         <span class="vs"><b>{T.top2}</b></span>
       </div>
     </li>
@@ -55,6 +58,7 @@ const league = [['1', '2', '8:00 AM'], ['2', '3', '9:15 AM'], ['3', '1', '10:30 
   .t1 { background: linear-gradient(135deg, #f59e0b, #d97706); }
   .t2 { background: linear-gradient(135deg, #3b82f6, #4338ca); }
   .t3 { background: linear-gradient(135deg, #10b981, #0f766e); }
+  .t4 { background: linear-gradient(135deg, #ec4899, #9d174d); }
   .no { font-size: .75rem; font-weight: 700; color: var(--muted); }
   .fin { background: var(--grad); color: #fff; border: 0; }
   .fin .time { color: #fff; }
