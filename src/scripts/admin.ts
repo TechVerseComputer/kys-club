@@ -493,6 +493,16 @@ $('#s-copy').addEventListener('click', async () => {
 });
 $('#google').addEventListener('click', () =>
   sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/admin/`, queryParams: { prompt: 'select_account' } } }));
-$('[data-signout]').addEventListener('click', async () => { await sb.auth.signOut(); show('signin'); $('[data-signout]').hidden = true; });
+$('[data-signout]').addEventListener('click', async () => {
+  // a stuck saved login can make signOut() hang too, so give it 3 s, then wipe the saved login and start fresh
+  await Promise.race([sb.auth.signOut({ scope: 'local' }).catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
+  Object.keys(localStorage).filter((k) => k.startsWith('sb-')).forEach((k) => localStorage.removeItem(k));
+  location.replace('/admin/');
+});
 
-start().catch((e) => { say(String(e?.message ?? e)); show('signin'); });
+// Never spin forever: if sign-in check or data load stalls (stale saved login, network), say so and offer a way out.
+const stuck = setTimeout(() => {
+  say('This is taking too long. Check your internet and press Refresh, or sign out and sign in again.');
+  $('[data-signout]').hidden = false;
+}, 12000);
+start().catch((e) => { say(String(e?.message ?? e)); show('signin'); }).finally(() => clearTimeout(stuck));
