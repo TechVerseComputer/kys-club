@@ -71,6 +71,10 @@ await expectErr(`select verify_payment((select id from payments where purpose='t
 await db.exec(`insert into teams(tournament_id,name) values (1,'Lions'); select set_team_status(2,'approved');
   insert into team_players values (2,1,'${A}'),(2,1,'${Q1}'),(2,1,'${Q2}');`);
 await expectErr(`insert into teams(tournament_id,name) values (1,'Bears')`, 'full');
+await db.exec(`update tournaments set max_teams=10 where id=1`);
+await as(C); await expectErr(`insert into teams(tournament_id,name) values (1,'Second')`, 'already have a team');
+await as(P1); await expectErr(`insert into teams(tournament_id,name) values (1,'Sneaky')`, 'already registered as a player');
+await as(A); await db.exec(`update tournaments set max_teams=2 where id=1`);
 
 // match
 await db.exec(`insert into matches(tournament_id,team_a,team_b) values (1,1,2)`);
@@ -122,7 +126,12 @@ await expectErr(`select verify_payment(1,true)`, 'Admins only');
 await db.exec(`update profiles set full_name='Player Two', phone='+919876500000', photo_url='x', flat_no='A-101', tshirt_size='M', terms_accepted_at=now() where id='${P2}'`);
 await expectErr(`insert into payments(purpose,amount,status) values ('player_registration',1,'verified')`, 'row-level security');
 await db.exec(`insert into payments(purpose,amount) values ('player_registration',1)`);
+await db.exec(`delete from payments where payer_id='${P2}'`);
+ok((await q(`select * from payments`)).length === 0, 'player can cancel an unpaid payment');
+await db.exec(`insert into payments(purpose,amount) values ('player_registration',1)`);
 await db.exec(`update payments set utr='123456789012' where payer_id='${P2}'`);
+await db.exec(`delete from payments where payer_id='${P2}'`);
+ok((await q(`select * from payments`)).length === 1, "can't cancel a payment once the UTR is in");
 await expectErr(`update payments set status='verified' where payer_id='${P2}'`, 'permission denied');
 ok((await q(`select * from payments`)).length === 1, 'player sees only own payments');
 await asRole('anon');

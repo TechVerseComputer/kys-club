@@ -1,4 +1,4 @@
-// Player registration flow: sign in → profile → pay (UPI + UTR) → wait for admin → done.
+// Registration flow: sign in → details → choose player (₹299) or captain (₹999 + team) → pay (UPI + UTR) → wait → done.
 // Every rule is also enforced by the database (docs/03-schema.sql); checks here are for friendly messages.
 import qrcode from 'qrcode-generator';
 import { sb } from '../lib/supabase';
@@ -6,16 +6,22 @@ import { compressPhoto } from '../lib/photo';
 import { normalizePhone, normalizeUtr, payRef, profileComplete, upiLink } from '../lib/register';
 
 type Row = Record<string, any>;
-const STEP = { loading: 0, signin: 0, profile: 1, pay: 2, wait: 2, blocked: 2, done: 3 } as const;
+const STEP = { loading: 0, signin: 0, profile: 1, choose: 2, pay: 2, wait: 2, blocked: 2, done: 3 } as const;
 type View = keyof typeof STEP;
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const setText = (sel: string, text: string) => document.querySelectorAll(sel).forEach((e) => (e.textContent = text));
 const alertBox = $('#alert');
 
+// "Register your team" on the home page links here with ?as=captain. Kept in sessionStorage because the
+// Google redirect only returns to the exact allowed URL (no query string).
+if (new URLSearchParams(location.search).get('as') === 'captain') sessionStorage.setItem('kys-as', 'captain');
+
 let uid = '';
 let profile: Row = {};
 let settings: Row = {};
+let tournament: Row | null = null; // the open season, needed to create a team
+let team: Row | null = null;       // set when this user is a captain
 let payment: Row | null = null;
 let newPhoto: Blob | null = null;
 
@@ -51,29 +57,40 @@ function busy(btn: HTMLButtonElement, on: boolean, label: string) {
   btn.textContent = on ? label : btn.dataset.label;
 }
 
+function blocked(title: string, text: string) {
+  setText('[data-blocked-title]', title);
+  setText('[data-blocked-text]', text);
+  show('blocked');
+}
+
 // ── Router: decides the step from what's in the database ──
 async function route() {
   const { data: { session } } = await sb.auth.getSession();
   uid = session?.user.id ?? '';
   if (!session) return show('signin');
 
-  const [p, s] = await Promise.all([
+  const [p, s, t, tm] = await Promise.all([
     sb.from('profiles').select('*').eq('id', uid).single(),
     sb.from('club_settings').select('club_name, upi_vpa').single(),
+    sb.from('tournaments').select('id, name').eq('status', 'open').order('starts_on').limit(1).maybeSingle(),
+    sb.from('teams').select('*').eq('captain_id', uid).neq('status', 'rejected').order('id', { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (p.error || !p.data) { say('Could not load your profile. Please refresh the page.'); return show('signin'); }
   profile = p.data;
   settings = s.data ?? {};
+  tournament = t.data;
+  team = tm.data;
   setText('[data-email]', profile.email);
 
   if (profile.reg_paid) return showDone();
   if (!profileComplete(profile)) return showProfile();
 
-  const { data: pays } = await sb.from('payments').select('*')
-    .eq('purpose', 'player_registration').order('id', { ascending: false });
+  const purpose = team ? 'team_entry' : 'player_registration';
+  const { data: pays } = await sb.from('payments').select('*').eq('purpose', purpose).order('id', { ascending: false });
   const open = pays?.find((x) => x.status !== 'rejected') ?? null;
   const rejected = pays?.find((x) => x.status === 'rejected');
   if (open?.utr) return showWait(open);
+  if (!team && !open && !rejected) return showChoose();
   return showPay(open, rejected);
 }
 
@@ -171,22 +188,50 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
+// ── 3a · Choose player or captain ──
+const chooseForm = $<HTMLFormElement>('#choose-form');
+const asCaptain = () => chooseForm.querySelector<HTMLInputElement>('[name=as]:checked')?.value === 'captain';
+
+function showChoose() {
+  if (sessionStorage.getItem('kys-as') === 'captain') chooseForm.querySelector<HTMLInputElement>('[value=captain]')!.checked = true;
+  $('#team-field').hidden = !asCaptain();
+  show('choose');
+}
+
+chooseForm.addEventListener('change', () => ($('#team-field').hidden = !asCaptain()));
+
+chooseForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  say(null);
+  sessionStorage.removeItem('kys-as');
+  if (!asCaptain()) return showPay(null);
+
+  const name = $<HTMLInputElement>('#team_name').value.trim().replace(/\s+/g, ' ');
+  fieldError('team_name', name.length < 2 ? 'Enter a team name (2–40 characters).' : '');
+  if (name.length < 2) return $('#team_name').focus();
+  if (!tournament) return fieldError('team_name', "Team registration isn't open yet. Please check back soon.");
+
+  const btn = $<HTMLButtonElement>('#choose-save');
+  busy(btn, true, 'Creating team…');
+  const { data, error } = await sb.from('teams').insert({ tournament_id: tournament.id, name }).select().single();
+  busy(btn, false, '');
+  if (error?.code === '23505') return fieldError('team_name', 'That team name is already taken. Try another.');
+  if (error) return say(error.message);
+  team = data;
+  await showPay(null);
+});
+
 // ── 3 · Pay ──
 async function showPay(open: Row | null, rejected?: Row) {
   if (!settings.upi_vpa || settings.upi_vpa === 'change-me@upi') {
-    setText('[data-blocked-title]', 'Payments open soon');
-    setText('[data-blocked-text]', "Your details are saved. We'll switch on payments shortly — come back to this page to pay.");
-    return show('blocked');
+    return blocked('Payments open soon', "Your details are saved. We'll switch on payments shortly — come back to this page to pay.");
   }
   payment = open;
   if (!payment) {
-    // amount is set by the database trigger from club_settings, never by the browser
-    const { data, error } = await sb.from('payments').insert({ purpose: 'player_registration' }).select().single();
-    if (error) {
-      setText('[data-blocked-title]', 'Payment not needed');
-      setText('[data-blocked-text]', friendly(error.message));
-      return show('blocked');
-    }
+    // amount is set by the database trigger, never by the browser
+    const row = team ? { purpose: 'team_entry', team_id: team.id } : { purpose: 'player_registration' };
+    const { data, error } = await sb.from('payments').insert(row).select().single();
+    if (error) return blocked('Payment not needed', friendly(error.message));
     payment = data;
   }
   const rej = $('#rejected');
@@ -196,6 +241,8 @@ async function showPay(open: Row | null, rejected?: Row) {
   const amount = Number(payment!.amount);
   const ref = payRef(payment!.id, payment!.purpose);
   const link = upiLink(settings.upi_vpa, settings.club_name ?? 'KYS Club', amount, ref);
+  setText('[data-pay-for]', team ? `Team entry for ${team.name}. Covers your own registration.` : 'Includes your Season 2 T-shirt.');
+  setText('[data-other]', team ? 'player' : 'captain');
   setText('[data-amount]', String(amount));
   setText('[data-vpa]', settings.upi_vpa);
   setText('[data-ref]', ref);
@@ -205,8 +252,26 @@ async function showPay(open: Row | null, rejected?: Row) {
   qr.make();
   $('#qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   $<HTMLInputElement>('#utr').value = payment!.utr ?? '';
+  $('#switch').hidden = !!payment!.utr;
   show('pay');
 }
+
+// Undo the unpaid choice (payment, and the team if captain) and go back to choosing.
+$('#switch').addEventListener('click', async () => {
+  say(null);
+  if (payment && !payment.utr) {
+    const { error } = await sb.from('payments').delete().eq('id', payment.id);
+    if (error) return say(error.message);
+    payment = null;
+  }
+  if (team) {
+    const { error } = await sb.from('teams').delete().eq('id', team.id);
+    if (error) return say('Could not remove your team — please contact the organisers.');
+    team = null;
+  }
+  $<HTMLInputElement>('#team_name').value = '';
+  showChoose();
+});
 
 $('#copy-vpa').addEventListener('click', async (e) => {
   await navigator.clipboard?.writeText(settings.upi_vpa);
@@ -241,6 +306,8 @@ function showDone() {
   $<HTMLImageElement>('[data-photo]').src = profile.photo_url ?? '';
   setText('[data-name]', profile.full_name);
   setText('[data-size]', profile.tshirt_size ?? '—');
+  setText('[data-role-line]', team ? `Captain · ${team.name}` : 'Registered');
+  if (team) setText('[data-done-next]', 'Your squad is filled by the online lucky draw after the captains’ rating meeting.');
   show('done');
 }
 
@@ -251,8 +318,6 @@ if (oauthError) {
   say(friendly(oauthError));
   history.replaceState(null, '', location.pathname);
 }
-// Supabase calls this on load (INITIAL_SESSION), after Google redirects back, and on sign-out.
-// Run route() outside the callback, as supabase-js recommends.
 // Token refreshes also fire events — only re-route when the signed-in user actually changes.
 let routedFor: string | null = null;
 sb.auth.onAuthStateChange((event, session) => {

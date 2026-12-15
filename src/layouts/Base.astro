@@ -1,10 +1,11 @@
 ---
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; noindex?: boolean }
 const {
   title = 'KYS Club — Season 2 Society Cricket Tournament · From 26 Jan',
   description = 'KYS Club Season 2 — our society cricket tournament. Captain entry ₹999 per team, player registration ₹299 with T-shirt. Matches from 26 Jan 2027, scored live ball by ball.',
+  noindex = false,
 } = Astro.props;
 ---
 <!doctype html>
@@ -16,6 +17,7 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0f14" />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={title} />

@@ -108,6 +108,13 @@ begin
   if (select count(*) from teams where tournament_id = t.id and status <> 'rejected') >= t.max_teams then
     raise exception 'Tournament is full';
   end if;
+  if exists (select 1 from teams where tournament_id = t.id and captain_id = new.captain_id and status <> 'rejected') then
+    raise exception 'You already have a team in this tournament';
+  end if;
+  -- a registered player can't also become a captain (they'd pay ₹299 + ₹999)
+  if exists (select 1 from payments where payer_id = new.captain_id and purpose = 'player_registration' and status <> 'rejected') then
+    raise exception 'You''ve already registered as a player, so you can''t also register a team';
+  end if;
   return new;
 end $$;
 create trigger teams_check before insert on teams for each row execute function check_team();
@@ -501,7 +508,7 @@ grant select on all tables in schema public to anon, authenticated;
 grant insert, update, delete on tournaments, matches to authenticated;
 grant update on club_settings to authenticated;
 grant insert, delete on teams, team_players to authenticated;
-grant insert on payments to authenticated;
+grant insert, delete on payments to authenticated;
 grant execute on function has_role(text) to anon, authenticated;
 grant execute on function profile_complete(uuid), assess_player(uuid, jsonb), set_grade(uuid, text),
   set_role(uuid, text), set_team_status(bigint, text), verify_payment(bigint, boolean, text),
@@ -550,6 +557,7 @@ create policy "own or admin read" on payments for select using (payer_id = auth.
 create policy "own create"        on payments for insert
   with check (payer_id = auth.uid() and status = 'pending' and verified_by is null and method <> 'cash');
 create policy "own submit utr"    on payments for update using (payer_id = auth.uid() and status = 'pending');
+create policy "own cancel unpaid" on payments for delete using (payer_id = auth.uid() and status = 'pending' and utr is null);  -- switch player ↔ captain before paying
 revoke update on payments from anon, authenticated;
 grant update (utr, proof_path) on payments to authenticated;  -- verification only via verify_payment()
 

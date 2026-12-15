@@ -8,7 +8,8 @@ const tickets = [
     fee: SEASON.captainFee,
     per: 'per team',
     note: 'Covers your own player registration too',
-    items: ['Register your team for Season 2', 'No separate ₹' + SEASON.playerFee + ' player fee for the captain', 'Add your squad from registered players', 'Pay by UPI — no gateway charges'],
+    items: ['Register your team for Season 2', 'No separate ₹' + SEASON.playerFee + ' player fee for the captain', 'Squad filled by the online lucky draw, equal A/B/C', 'Pay by UPI — no gateway charges'],
+    cta: { href: '/register/?as=captain', label: 'Register your team' },
   },
   {
     who: 'Player',
@@ -26,7 +27,7 @@ const tickets = [
   <div class="section-head reveal">
     <p class="eyebrow">{SEASON.name} registration</p>
     <h2>Two tickets.<br /><span class="accent">One season.</span></h2>
-    <p class="muted">Matches begin {SEASON.startDay}, {SEASON.startLabel}. Online registration opens soon.</p>
+    <p class="muted">Matches begin {SEASON.startDay}, {SEASON.startLabel}. Register online now.</p>
   </div>
 
   <div class="tickets">

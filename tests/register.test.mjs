@@ -1,6 +1,7 @@
 // Unit tests for src/lib/register.ts. Run: node --experimental-strip-types tests/register.test.mjs (Node 22.6+)
 import assert from 'node:assert/strict';
 import { normalizePhone, normalizeUtr, payRef, upiLink, profileComplete } from '../src/lib/register.ts';
+import { playerStatus, toCsv } from '../src/lib/admin.ts';
 
 assert.equal(normalizePhone('98765 43210'), '+919876543210');
 assert.equal(normalizePhone('+91-98765-43210'), '+919876543210');
@@ -23,4 +24,13 @@ const full = { full_name: 'A', phone: '+919876543210', photo_url: 'x', flat_no: 
 assert.equal(profileComplete(full), true);
 assert.equal(profileComplete({ ...full, photo_url: null }), false);
 
-console.log('register helpers OK');
+// admin helpers
+assert.equal(playerStatus({ ...full, reg_paid: true }, []).label, 'Registered');
+assert.equal(playerStatus(full, [{ status: 'pending', utr: '123456' }]).label, 'To verify');
+assert.equal(playerStatus(full, [{ status: 'pending', utr: null }]).label, 'Paying');
+assert.equal(playerStatus(full, [{ status: 'rejected' }]).label, 'Rejected');
+assert.equal(playerStatus(full, []).label, 'Not paid');
+assert.equal(playerStatus({ ...full, flat_no: null }, []).label, 'Details incomplete');
+assert.equal(toCsv([['a,b', 'say "hi"', '=HYPERLINK(1)', '+919876543210', null]]), '\uFEFF"a,b","say ""hi""",\'=HYPERLINK(1),+919876543210,');
+
+console.log('register + admin helpers OK');

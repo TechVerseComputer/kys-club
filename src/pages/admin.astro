@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import { SEASON } from '../data/season';
+---
+<Base title={`Admin — KYS Club ${SEASON.name}`} description="KYS Club admin" noindex>
+  <header class="top">
+    <div class="wrap top-in">
+      <a href="/" class="logo display">KYS<span>Club</span></a>
+      <span class="tag">Admin</span>
+      <button type="button" class="link" data-signout hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="wrap adm">
+    <p class="alert" id="alert" role="alert" hidden></p>
+
+    <section class="panel center" data-view="loading">
+      <span class="spinner" aria-hidden="true"></span><p class="muted">Loading…</p>
+    </section>
+
+    <section class="panel center" data-view="signin" hidden>
+      <h1 class="h">Admin sign-in</h1>
+      <p class="muted">Sign in with the Gmail account that has admin access.</p>
+      <button type="button" class="btn btn-primary" id="google">Continue with Google</button>
+    </section>
+
+    <section class="panel center" data-view="denied" hidden>
+      <h1 class="h">Admins only</h1>
+      <p class="muted">You're signed in as <b data-email></b>, which doesn't have admin access.</p>
+    </section>
+
+    <section data-view="main" hidden>
+      <div class="head">
+        <h1 class="h">{SEASON.name} dashboard</h1>
+        <button type="button" class="btn btn-ghost btn-sm" id="refresh">Refresh</button>
+      </div>
+
+      <dl class="stats" id="stats"></dl>
+
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tab-pay" aria-controls="pane-pay" aria-selected="true">To verify <span class="count" data-count="pay"></span></button>
+        <button type="button" role="tab" id="tab-players" aria-controls="pane-players" aria-selected="false" tabindex="-1">Players <span class="count" data-count="players"></span></button>
+        <button type="button" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1">Teams <span class="count" data-count="teams"></span></button>
+      </div>
+
+      <div role="tabpanel" id="pane-pay" aria-labelledby="tab-pay">
+        <p class="muted small">Check each UTR in the club's UPI app or bank statement, and the flat number against the society list, before approving.</p>
+        <div id="pay-list" class="pay-list"></div>
+      </div>
+
+      <div role="tabpanel" id="pane-players" aria-labelledby="tab-players" hidden>
+        <div class="bar">
+          <p class="muted small" id="sizes"></p>
+          <button type="button" class="btn btn-ghost btn-sm" id="csv">Download CSV</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Player</th><th scope="col">Flat</th><th scope="col">Mobile</th><th scope="col">T-shirt</th><th scope="col">Joined as</th><th scope="col">Status</th></tr></thead>
+          <tbody id="players"></tbody>
+        </table></div>
+      </div>
+
+      <div role="tabpanel" id="pane-teams" aria-labelledby="tab-teams" hidden>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Team</th><th scope="col">Captain</th><th scope="col">Flat</th><th scope="col">Status</th></tr></thead>
+          <tbody id="teams"></tbody>
+        </table></div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/admin.ts';
+</script>
+
+<style>
+  .top { border-bottom: 1px solid var(--line); background: #0b0f14e6; position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px); }
+  .top-in { display: flex; align-items: center; gap: 1rem; min-height: 64px; }
+  .top .logo { font-size: 1.5rem; text-decoration: none; color: var(--text); }
+  .top .logo span { color: var(--accent); }
+  .top .link { margin-left: auto; }
+  .adm { padding-block: 2rem 5rem; }
+  .h { font-size: clamp(2rem, 6vw, 3rem); margin: 0; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
+  .alert { padding: .9rem 1.1rem; border-radius: 14px; background: #ff4d2e1f; border: 1px solid #ff4d2e66; color: #ffd2c9; margin: 0 0 1rem; }
+  .panel { border: 1px solid var(--line); border-radius: 24px; padding: 2rem; background: #10161d; }
+  .center { text-align: center; display: grid; justify-items: center; gap: .6rem; max-width: 520px; margin: 3rem auto; }
+  .small { font-size: .85rem; }
+  .link { background: none; border: 0; padding: .3rem 0; color: var(--accent); font: inherit; font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 36px; }
+  .btn-sm { min-height: 44px; padding: .55rem 1rem; font-size: .9rem; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .8rem; margin: 0 0 1.6rem; }
+  .stats :global(div) { border: 1px solid var(--line); border-radius: 16px; padding: .9rem 1rem; background: #10161d; }
+  .stats :global(dt) { font-size: .78rem; color: var(--muted); font-weight: 650; }
+  .stats :global(dd) { margin: .2rem 0 0; font-family: var(--display); font-size: 1.8rem; }
+
+  .tabs { display: flex; gap: .4rem; border-bottom: 1px solid var(--line); margin-bottom: 1.2rem; overflow-x: auto; }
+  .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: inherit; font-weight: 650; padding: .8rem 1rem; cursor: pointer; min-height: 48px; white-space: nowrap; }
+  .tabs button[aria-selected='true'] { color: var(--text); border-color: var(--accent); }
+  .tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .count { display: inline-grid; place-items: center; min-width: 1.6rem; padding: 0 .4rem; border-radius: 999px; background: #ffffff14; font-size: .78rem; margin-left: .3rem; }
+
+  .pay-list { display: grid; gap: .8rem; }
+  .pay-list :global(.pay) { display: grid; grid-template-columns: 72px 1fr; gap: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 18px; background: #10161d; }
+  .pay-list :global(.pay img) { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; background: #ffffff10; }
+  .pay-list :global(.pay h3) { margin: 0; font-size: 1.05rem; }
+  .pay-list :global(.meta) { margin: .3rem 0 0; color: #c3ccd5; font-size: .88rem; line-height: 1.7; }
+  .pay-list :global(.meta b) { color: var(--text); }
+  .pay-list :global(.utr) { font-family: ui-monospace, monospace; font-size: 1rem; letter-spacing: .04em; color: var(--accent); }
+  .pay-list :global(.acts) { grid-column: 1 / -1; display: flex; gap: .6rem; flex-wrap: wrap; }
+  .pay-list :global(.btn-reject) { background: transparent; color: #ff9a85; border: 1px solid #ff4d2e66; }
+  @media (min-width: 720px) { .pay-list :global(.pay) { grid-template-columns: 72px 1fr auto; align-items: center; } .pay-list :global(.acts) { grid-column: auto; } }
+  .pay-list :global(.empty) { padding: 2rem; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 18px; }
+
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: #10161d; }
+  tbody :global(tr:last-child td) { border-bottom: 0; }
+  tbody :global(.who) { display: flex; align-items: center; gap: .6rem; }
+  tbody :global(.who img) { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #ffffff10; }
+  :global(.st) { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #ffffff14; color: #c3ccd5; }
+  :global(.st-ok) { background: #c6ff0026; color: var(--accent); }
+  :global(.st-wait) { background: #ffc83d26; color: #ffd166; }
+  :global(.st-bad) { background: #ff4d2e26; color: #ff9a85; }
+</style>
