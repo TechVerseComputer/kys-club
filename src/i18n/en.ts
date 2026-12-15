@@ -20,11 +20,6 @@ export default {
     day: 'day to go',
     today: 'Match day!',
     date: `Tuesday, ${S.startLabel} · Republic Day`,
-    cards: [
-      { name: 'The Spinner', role: 'Bowler' },
-      { name: 'The Opener', role: 'Batter' },
-      { name: 'Your name here', role: 'All-rounder' },
-    ],
   },
   ticker: {
     items: [`Season 2 · ${S.startLabel}`, 'One day · 3 teams', '7–8 players per team', `Captain ₹${S.captainFee}`, `Player ₹${S.playerFee} + T-shirt`, 'Society members only', 'Live score', 'Group A · B · C'],
