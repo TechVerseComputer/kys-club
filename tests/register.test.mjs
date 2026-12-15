@@ -29,6 +29,7 @@ assert.equal(profileComplete({ ...full, photo_url: null }), false);
 assert.equal(playerStatus({ ...full, reg_paid: true }, []).label, 'Registered');
 assert.equal(playerStatus(full, [{ status: 'pending', utr: '123456' }]).label, 'To verify');
 assert.equal(playerStatus(full, [{ status: 'pending', utr: null }]).label, 'Paying');
+assert.equal(playerStatus(full, [{ status: 'pending', utr: null, pay_by: '2027-01-10' }]).label, 'Pays by 10 Jan');
 assert.equal(playerStatus(full, [{ status: 'rejected' }]).label, 'Rejected');
 assert.equal(playerStatus(full, []).label, 'Not paid');
 assert.equal(playerStatus({ ...full, flat_no: null }, []).label, 'Details incomplete');

@@ -25,11 +25,36 @@ const links = [
         ))}
       </div>
     )}
+    <button type="button" class="install" data-install aria-label={T.app.install}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg><span>{T.app.install}</span>
+    </button>
     <a href={path(lang, '/register/')} class="btn btn-gold nav-cta">{T.nav.register}</a>
   </nav>
+
+<dialog class="install-help" id="install-help" aria-labelledby="install-title">
+  <img src="/icons/icon-192.png" alt="" width="64" height="64" />
+  <h2 id="install-title">{T.app.title}</h2>
+  <p>{T.app.android}</p>
+  <p>{T.app.ios}</p>
+  <form method="dialog"><button class="btn btn-primary">{T.app.close}</button></form>
+</dialog>
 </header>
 
 <script>
+  // "Get the app": the browser's own install prompt when it offers one (Chrome, Edge, Android), otherwise how-to steps (iPhone).
+  let prompt: any = null;
+  const installs = document.querySelectorAll<HTMLElement>('[data-install]');
+  const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
+  if (installed()) installs.forEach((b) => (b.hidden = true));
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; });
+  addEventListener('appinstalled', () => installs.forEach((b) => (b.hidden = true)));
+  installs.forEach((b) => b.addEventListener('click', async () => {
+    if (!prompt) return document.querySelector<HTMLDialogElement>('#install-help')?.showModal();
+    prompt.prompt();
+    await prompt.userChoice;
+    prompt = null;
+  }));
+
   // Remember the chosen language (Base.astro sends returning visitors to it).
   document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
     a.addEventListener('click', () => { try { localStorage.setItem('kys-lang', a.dataset.lang!); } catch {} }));
@@ -61,6 +86,16 @@ const links = [
   .langs { display: flex; padding: 3px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); }
   .langs a { display: grid; place-items: center; min-width: 40px; min-height: 36px; padding: 0 .55rem; border-radius: 999px; font-size: .8rem; font-weight: 750; text-decoration: none; color: inherit; }
   .langs a[aria-current] { background: #fff; color: var(--brand); box-shadow: 0 4px 12px -6px rgb(0 0 0 / .35); }
+  .install { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 .9rem; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); background: none; color: inherit; font: inherit; font-size: .9rem; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .install:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  .install svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 1100px) { .install span { display: none; } .install { padding: 0; } }
+  .install-help { max-width: min(420px, 100% - 2rem); border: 0; border-radius: 20px; padding: 1.6rem; box-shadow: var(--shadow-lg); color: var(--text); text-align: center; }
+  .install-help::backdrop { background: #17132a99; backdrop-filter: blur(3px); }
+  .install-help img { margin: 0 auto .8rem; border-radius: 16px; }
+  .install-help h2 { font-size: 1.3rem; margin-bottom: .8rem; }
+  .install-help p { margin: 0 0 .7rem; color: var(--muted); font-size: .95rem; }
+  .install-help .btn { margin-top: .6rem; width: 100%; }
   .nav-cta { padding: .65rem 1.05rem; min-height: 44px; font-size: .9rem; white-space: nowrap; }
   @media (max-width: 520px) { .nav-cta { display: none; } }
   @media (min-width: 980px) { .links { display: flex; } }

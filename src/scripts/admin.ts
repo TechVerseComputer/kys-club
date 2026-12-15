@@ -459,6 +459,7 @@ function fillSettings() {
   input('bowler_overs').value = season.bowler_overs ?? '';
   ['reg_closes_at', 'pay_closes_at', 'selection_at'].forEach((k) => (input(k).value = toIstInput(season![k])));
   input('selection_venue').value = season.selection_venue ?? '';
+  sb.from('club_settings').select('upi_vpa').single().then(({ data }) => (input('upi_vpa').value = data?.upi_vpa === 'change-me@upi' ? '' : data?.upi_vpa ?? ''));
 }
 $<HTMLFormElement>('#settings').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -472,13 +473,18 @@ $<HTMLFormElement>('#settings').addEventListener('submit', async (e) => {
   if (!(pps >= 2 && pps <= 11)) return say('Players per side must be 2 to 11.');
   if (bo && !(Number(bo) >= 1)) return say('Max overs per bowler must be at least 1, or empty.');
   if (!input('reg_closes_at').value) return say('Set when registration closes.');
+  const vpa = input('upi_vpa').value.trim();
+  if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(vpa)) return say('Enter a valid UPI ID, like name@okaxis.');
   const row: Row = { max_teams: max, overs: ov, players_per_side: pps, bowler_overs: bo ? Number(bo) : null, selection_venue: input('selection_venue').value.trim() || null };
   ['reg_closes_at', 'pay_closes_at', 'selection_at'].forEach((k) => (row[k] = fromIstInput(input(k).value)));
   const btn = $<HTMLButtonElement>('#s-save');
   btn.disabled = true;
-  const { data, error } = await sb.from('tournaments').update(row).eq('id', season.id).select().single();
+  const [{ data, error }, upi] = await Promise.all([
+    sb.from('tournaments').update(row).eq('id', season.id).select().single(),
+    sb.from('club_settings').update({ upi_vpa: vpa }).eq('id', 1),
+  ]);
   btn.disabled = false;
-  if (error) return say(error.message);
+  if (error || upi.error) return say((error ?? upi.error)!.message);
   say(null);
   season = data;
   $('#s-msg').textContent = 'Saved. Overs apply to matches created from now on.';

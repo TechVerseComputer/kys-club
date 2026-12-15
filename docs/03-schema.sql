@@ -210,6 +210,7 @@ create table payments (
   amount      numeric(10,2) not null check (amount > 0),       -- set by trigger, never trusted from client
   method      text not null default 'upi_manual' check (method in ('upi_manual','razorpay','cash')),
   utr         text check (utr ~ '^[A-Za-z0-9]{6,35}$'),
+  pay_by      date,                                           -- "skip for now": the day the payer says they'll pay (≤ deadline)
   proof_path  text,                                            -- Storage path in 'proofs' bucket
   status      text not null default 'pending' check (status in ('pending','verified','rejected')),
   verified_by uuid references profiles,
@@ -267,6 +268,12 @@ declare s tournaments := current_season();
 begin
   if new.utr is distinct from old.utr and now() > s.pay_closes_at then
     raise exception 'The payment deadline (%) has passed', to_char(s.pay_closes_at at time zone 'Asia/Kolkata', 'DD Mon');
+  end if;
+  if new.pay_by is distinct from old.pay_by and new.pay_by is not null then
+    if new.pay_by < (now() at time zone 'Asia/Kolkata')::date then raise exception 'Pick today or a later date'; end if;
+    if new.pay_by > (coalesce(s.pay_closes_at, s.reg_closes_at) at time zone 'Asia/Kolkata')::date then
+      raise exception 'Pick a date on or before %', to_char(coalesce(s.pay_closes_at, s.reg_closes_at) at time zone 'Asia/Kolkata', 'DD Mon');
+    end if;
   end if;
   return new;
 end $$;
@@ -626,7 +633,7 @@ create policy "own create"        on payments for insert
 create policy "own submit utr"    on payments for update using (payer_id = auth.uid() and status = 'pending');
 create policy "own cancel unpaid" on payments for delete using (payer_id = auth.uid() and status = 'pending' and utr is null);  -- switch player ↔ captain before paying
 revoke update on payments from anon, authenticated;
-grant update (utr, proof_path) on payments to authenticated;  -- verification only via verify_payment()
+grant update (utr, proof_path, pay_by) on payments to authenticated;  -- verification only via verify_payment()
 
 -- Admin creates fixtures, assigns scorers, abandons matches; live scoring only via start_match / record_ball / undo_last_ball.
 create policy "public read" on matches    for select using (true);

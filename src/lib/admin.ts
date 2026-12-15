@@ -9,6 +9,7 @@ export function playerStatus(p: Row, pays: Row[]): Status {
   if (p.reg_paid) return { label: 'Registered', tone: 'ok' };
   const open = pays.find((x) => x.status === 'pending');
   if (open?.utr) return { label: 'To verify', tone: 'wait' };
+  if (open?.pay_by) return { label: `Pays by ${new Date(`${String(open.pay_by).slice(0, 10)}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`, tone: '' };
   if (open) return { label: 'Paying', tone: '' };
   if (pays[0]?.status === 'rejected') return { label: 'Rejected', tone: 'bad' };
   return profileComplete(p) ? { label: 'Not paid', tone: '' } : { label: 'Details incomplete', tone: '' };

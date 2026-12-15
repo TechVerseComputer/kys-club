@@ -84,6 +84,7 @@ async function route() {
     sb.from('teams').select('*').eq('captain_id', uid).neq('status', 'rejected').order('id', { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (p.error || !p.data) { say(L.loadFail); return show('signin'); }
+  if (t.error) return blocked(L.seasonFail, t.error.message); // don't call a failed load "registration closed"
   profile = p.data;
   settings = s.data ?? {};
   tournament = t.data;
@@ -282,8 +283,49 @@ async function showPay(open: Row | null, rejected?: Row) {
   $('#qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   $<HTMLInputElement>('#utr').value = payment!.utr ?? '';
   $('#switch').hidden = !!payment!.utr;
+  showLater();
   show('pay');
 }
+
+// ── Pay later: the player picks a date, from today up to the payment deadline ──
+const istDay = (ms: number) => new Date(ms + 5.5 * 3600e3).toISOString().slice(0, 10); // YYYY-MM-DD in India
+const dayLabel = (d: string) => new Date(`${String(d).slice(0, 10)}T00:00:00+05:30`).toLocaleDateString(`${lang}-IN`, { day: 'numeric', month: 'short', year: 'numeric' });
+const lastPayDay = () => { const end = tournament?.pay_closes_at ?? tournament?.reg_closes_at; return end ? istDay(Date.parse(end)) : ''; };
+
+function showLater() {
+  const input = $<HTMLInputElement>('#pay_by');
+  input.min = istDay(Date.now());
+  input.max = lastPayDay();
+  input.value = payment?.pay_by ? String(payment.pay_by).slice(0, 10) : '';
+  const note = $('#later-note');
+  note.hidden = !payment?.pay_by;
+  if (payment?.pay_by) note.textContent = L.payBySet(dayLabel(payment.pay_by));
+  $('#later-form').hidden = true;
+  $('#later-btn').hidden = !!payment?.utr;
+}
+
+$('#later-btn').addEventListener('click', () => {
+  $('#later-btn').hidden = true;
+  $('#later-form').hidden = false;
+  $('#pay_by').focus();
+});
+
+$<HTMLFormElement>('#later-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  say(null);
+  const input = $<HTMLInputElement>('#pay_by');
+  const d = input.value;
+  const ok = !!d && d >= input.min && (!input.max || d <= input.max);
+  fieldError('pay_by', ok ? '' : L.payByErr(input.max ? dayLabel(input.max) : '—'));
+  if (!ok || !payment) return;
+  const btn = $<HTMLButtonElement>('#later-save');
+  busy(btn, true, L.saving);
+  const { data, error } = await sb.from('payments').update({ pay_by: d }).eq('id', payment.id).select().single();
+  busy(btn, false, '');
+  if (error) return say(friendly(error.message));
+  payment = data;
+  showLater();
+});
 
 // Undo the unpaid choice (payment, and the team if captain) and go back to choosing.
 $('#switch').addEventListener('click', async () => {

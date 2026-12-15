@@ -162,6 +162,11 @@ await expectErr(`select verify_payment(1,true)`, 'Admins only');
 await db.exec(`update profiles set full_name='Player Two', phone='+919876500000', photo_url='x', flat_no='A-101', tshirt_size='M', terms_accepted_at=now() where id='${P2}'`);
 await expectErr(`insert into payments(purpose,amount,status) values ('player_registration',1,'verified')`, 'row-level security');
 await db.exec(`insert into payments(purpose,amount) values ('player_registration',1)`);
+// "skip for now": pay-by date must be today … deadline (no deadline set here, so registration close)
+await db.exec(`update payments set pay_by = current_date where payer_id='${P2}'`);
+ok((await q(`select pay_by from payments where payer_id='${P2}'`))[0].pay_by !== null, 'pay-by date saved');
+await expectErr(`update payments set pay_by = current_date - 1 where payer_id='${P2}'`, 'today or a later');
+await expectErr(`update payments set pay_by = current_date + 400 where payer_id='${P2}'`, 'on or before');
 await db.exec(`delete from payments where payer_id='${P2}'`);
 ok((await q(`select * from payments`)).length === 0, 'player can cancel an unpaid payment');
 await db.exec(`insert into payments(purpose,amount) values ('player_registration',1)`);

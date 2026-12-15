@@ -28,6 +28,8 @@ const base = basePath(Astro.url.pathname);
     <meta name="theme-color" content="#be185d" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-180.png" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     {translated && LANGS.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(path(l.code, base), Astro.site)} />)}
     <meta property="og:title" content={title} />
@@ -36,5 +38,9 @@ const base = basePath(Astro.url.pathname);
   </head>
   <body>
     <slot />
+    <script is:inline>
+      // installable web app (see public/sw.js)
+      if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    </script>
   </body>
 </html>

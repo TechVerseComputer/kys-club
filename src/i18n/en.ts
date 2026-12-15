@@ -8,6 +8,13 @@ export default {
     description: `KYS Club Season 2: our society cricket tournament on 26 Jan 2027. Captain ₹${S.captainFee} per team, player ₹${S.playerFee} with T-shirt. Live score, ball by ball.`,
   },
   nav: { fees: 'Fees', how: 'How it works', live: 'Live score', faq: 'Questions', register: 'Register', skip: 'Skip to content', lang: 'Choose language', menu: 'Main' },
+  app: {
+    install: 'Get the app',
+    title: 'Install the KYS Club app',
+    ios: 'On iPhone: tap the Share button in Safari, then “Add to Home Screen”.',
+    android: 'On Android: open the ⋮ menu in Chrome, then “Install app” or “Add to Home screen”.',
+    close: 'Close',
+  },
   card: { tiers: { A: 'Elite', B: 'Contender', C: 'Rising' }, group: 'Group' },
   hero: {
     badge: `Season 2 · One-day tournament · ${S.startLabel}`,
@@ -21,10 +28,9 @@ export default {
     today: 'Match day!',
     date: `Tuesday, ${S.startLabel} · Republic Day`,
   },
-  ticker: {
-    items: [`Season 2 · ${S.startLabel}`, 'One day · 3 teams', '7–8 players per team', `Captain ₹${S.captainFee}`, `Player ₹${S.playerFee} + T-shirt`, 'Society members only', 'Live score', 'Group A · B · C'],
-    pause: 'Pause moving text',
-    play: 'Play moving text',
+  facts: {
+    title: 'At a glance',
+    items: [`Season 2 · ${S.startLabel}`, 'One day · 3 teams', '7–8 players per team', `Captain ₹${S.captainFee}`, `Player ₹${S.playerFee} + T-shirt`, 'Society members only', 'Live score, ball by ball', 'Group A · B · C'],
   },
   fees: {
     eyebrow: 'Registration',
@@ -193,6 +199,9 @@ export default {
     utr: 'UTR / transaction ID',
     utrPh: 'e.g. 418312345692',
     submit: 'Submit payment',
+    skip: 'Skip for now — pay later',
+    payBy: 'I will pay by',
+    payBySave: 'Save date',
     switchTo: 'Change: join as a',
     switchEnd: 'instead',
     waitH: 'Payment sent',
@@ -210,6 +219,9 @@ export default {
     js: {
       gmailOnly: 'Only Gmail accounts (@gmail.com) can register. Please sign in with your Gmail.',
       loadFail: 'Could not load your details. Please refresh the page.',
+      payByErr: (last: string) => `Pick a date from today up to ${last}.`,
+      payBySet: (d: string) => `Saved: you will pay by ${d}. Come back here any time before then to pay.`,
+      seasonFail: 'Could not load the season details. Please refresh the page or tell the organisers.',
       photoErr: 'Please add a clear photo of your face.',
       nameErr: 'Type your full name.',
       phoneErr: 'Type a valid 10-digit mobile number.',

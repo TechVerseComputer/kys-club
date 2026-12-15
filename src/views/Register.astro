@@ -152,6 +152,18 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
         </div>
         <button type="submit" class="btn btn-primary" id="utr-save">{R.submit}</button>
       </form>
+      <div class="later">
+        <p class="note ok" id="later-note" hidden></p>
+        <button type="button" class="btn btn-ghost btn-wide" id="later-btn">{R.skip}</button>
+        <form id="later-form" class="utr" novalidate hidden>
+          <div class="field">
+            <label for="pay_by" class="label">{R.payBy}</label>
+            <input id="pay_by" type="date" required aria-describedby="err-pay_by" />
+            <p class="err" id="err-pay_by"></p>
+          </div>
+          <button type="submit" class="btn btn-primary" id="later-save">{R.payBySave}</button>
+        </form>
+      </div>
       <p class="small muted switch"><button type="button" class="link" id="switch">{R.switchTo} <span data-other></span> {R.switchEnd}</button></p>
     </section>
 
@@ -207,6 +219,8 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
   .note { margin: 1.4rem 0 0; padding: .9rem 1.1rem; border-radius: 14px; background: #fff7e0; border: 1px solid #ffd98a; font-size: .92rem; color: #5a3a06; }
   .note strong { color: #92400e; }
   .note.warn { margin: 0 0 1.2rem; }
+  .note.ok { margin: 0 0 1rem; background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+  .later { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
   .link { background: none; border: 0; padding: .3rem 0; color: var(--accent); font: inherit; font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 
   .btn-google { margin-top: 1.4rem; background: #fff; color: #1f2933; border-color: var(--line); box-shadow: var(--shadow); font-weight: 650; }

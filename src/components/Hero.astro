@@ -5,12 +5,12 @@ import { SEASON, daysToStart } from '../data/season';
 import { langOf, path, t } from '../i18n';
 const lang = langOf(Astro.currentLocale);
 const T = t(lang).hero;
+const A = t(lang).app;
 const days = daysToStart(); // build-time fallback; motion.ts refreshes it in the browser
 ---
 <section class="hero">
   <div class="scene" aria-hidden="true">
     <i class="blob b1"></i><i class="blob b2"></i>
-    <span class="watermark">KYS</span>
     <div class="pitch"><i class="crease c1"></i><i class="crease c2"></i><i class="strip"></i></div>
   </div>
 
@@ -29,6 +29,10 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
         <a class="btn btn-glass" href="#journey">{T.cta2}</a>
+        <button type="button" class="btn btn-glass" data-install>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+          {A.install}
+        </button>
       </div>
       <ul class="trust">
         {T.trust.map((x) => (
@@ -43,7 +47,7 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
 
     <div class="stage" aria-hidden="true">
       <div class="art" data-tilt>
-        <Image src={players} alt="" widths={[360, 560, 660]} sizes="(min-width: 1024px) 560px, 88vw" loading="eager" fetchpriority="high" />
+        <Image src={players} alt="" widths={[400, 660]} sizes="(min-width: 1024px) 720px, 92vw" loading="eager" fetchpriority="high" />
       </div>
     </div>
   </div>
@@ -51,19 +55,18 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
 
 <style>
   .hero {
-    position: relative; isolation: isolate; overflow: clip; color: #fff;
+    position: relative; isolation: isolate; color: #fff; /* not clipped: the illustration pops out of the bottom edge */
     padding: 110px 0 6rem; min-height: min(100svh, 900px); display: grid; align-items: center;
     background: var(--grad);
     border-radius: 0 0 clamp(28px, 6vw, 64px) clamp(28px, 6vw, 64px);
   }
   /* ── Scene ── */
-  .scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: clip; border-radius: inherit; }
   .scene::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(120deg, #ffffff0a 0 2px, transparent 2px 46px); }
   .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
   .b1 { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: #ff6a3d; animation: drift 14s ease-in-out infinite alternate; }
   .b2 { width: 40vw; height: 40vw; right: -10vw; bottom: -12vw; background: #4f46e5; animation: drift 18s ease-in-out infinite alternate-reverse; }
   @keyframes drift { to { transform: translate(6vw, 4vw) scale(1.1); } }
-  .watermark { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font: 800 40vw/.8 var(--display); color: transparent; -webkit-text-stroke: 1.5px #ffffff1c; white-space: nowrap; }
   .pitch {
     position: absolute; left: 50%; bottom: -10%; width: 170vw; height: 58%;
     transform: translateX(-50%) perspective(700px) rotateX(64deg); transform-origin: 50% 100%;
@@ -79,8 +82,8 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
   .badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 0 1.5rem; padding: .45rem 1rem .45rem .8rem; border: 1px solid #ffffff40; border-radius: 999px; background: #ffffff1a; backdrop-filter: blur(8px); font-size: .88rem; font-weight: 650; animation: fade .8s var(--ease) both; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 0 #ffc83d99; animation: ping 2s infinite; }
   @keyframes ping { 70% { box-shadow: 0 0 0 9px #ffc83d00; } }
-  h1 { font-size: clamp(3.6rem, 13vw, 8rem); line-height: .92; }
-  :lang(hi) h1, :lang(mr) h1 { font-size: clamp(3rem, 11vw, 6.4rem); line-height: 1.15; }
+  h1 { font-size: clamp(2.8rem, 7vw, 5.2rem); line-height: 1; letter-spacing: -.04em; }
+  :lang(hi) h1, :lang(mr) h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.2; }
   .line { display: block; overflow: hidden; padding-bottom: .06em; }
   :lang(hi) .line, :lang(mr) .line { overflow: visible; }
   .line > span { display: block; animation: up 1s var(--ease) both; }
@@ -101,18 +104,24 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
   .countdown strong { color: var(--brand); text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
 
   /* ── Hero illustration ── */
-  .stage { perspective: 1100px; display: grid; place-items: center; padding: 2rem 14% 1rem; }
+  .stage { display: grid; place-items: center; padding: 1rem 4% 0; }
   .art {
     --rx: 0deg; --ry: 0deg;
-    position: relative; width: min(560px, 88vw); margin-inline: auto;
+    position: relative; z-index: 2; width: min(760px, 100%); margin-inline: auto;
     transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform .3s var(--ease); animation: pop 1s var(--ease) both;
   }
   /* soft gold glow behind the players so the sticker sits on the gradient */
   .art::before { content: ''; position: absolute; inset: 12% 10% 6%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, #ffd84d88, transparent); filter: blur(30px); }
-  .art :global(img) { width: 100%; height: auto; filter: drop-shadow(0 26px 30px #3a063366); animation: float 7s 1s ease-in-out infinite; }
+  .art :global(img) { width: 100%; height: auto; filter: drop-shadow(0 30px 34px #3a063377); animation: float 7s 1s ease-in-out infinite; transition: scale .4s var(--ease); }
+  .art:hover :global(img) { scale: 1.04; }
   @keyframes pop { from { opacity: 0; transform: perspective(900px) translateY(40px) scale(.92); } }
   @keyframes float { 50% { translate: 0 -12px; } }
 
-  @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.15fr 1fr; } }
+  @media (min-width: 1024px) {
+    .hero-grid { grid-template-columns: 1fr 1.15fr; }
+    .stage { padding: 0; margin-right: -4%; }
+    /* pop-out: the players break through the curved bottom edge of the banner */
+    .art { translate: 0 20%; }
+  }
 </style>

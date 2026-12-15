@@ -125,6 +125,11 @@ import { SEASON } from '../data/season';
       <div role="tabpanel" id="pane-settings" aria-labelledby="tab-settings" hidden>
         <form id="settings" class="settings" novalidate>
           <div class="field">
+            <label for="s-upi_vpa" class="label">UPI ID for payments</label>
+            <input id="s-upi_vpa" maxlength="60" autocomplete="off" spellcheck="false" placeholder="e.g. name@okaxis" />
+            <p class="hint">Players pay here. The registration page makes a QR with the exact fee and a reference number, so check this ID carefully.</p>
+          </div>
+          <div class="field">
             <label for="s-max_teams" class="label">Maximum teams (captains)</label>
             <input id="s-max_teams" type="number" min="2" max="20" required />
           </div>
@@ -181,6 +186,7 @@ import { SEASON } from '../data/season';
 <style>
   .top { border-bottom: 1px solid var(--line); background: #ffffffeb; position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px); }
   .top-in { display: flex; align-items: center; gap: 1rem; min-height: 64px; }
+  .top .wrap { width: min(1400px, 100% - 2.5rem); } /* same edges as the dashboard below */
   .top .logo { font-size: 1.5rem; text-decoration: none; color: var(--text); }
   .top .logo span { color: var(--accent); }
   .top .link { margin-left: auto; }
