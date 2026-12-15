@@ -181,14 +181,20 @@ ok((await q(`select * from profiles`)).length === 0, 'visitor sees no private pr
 await expectErr(`insert into teams(tournament_id,name) values (1,'Ghost')`, 'permission denied');
 await db.exec('reset role');
 
-// Demo Season 1 (docs/migrations/009): 4 teams x 7, 6 league games + final, all scored; running it again does nothing.
+// Demo Season 1 (docs/migrations/009): 4 teams x 7, 6 group games + Eliminator (2nd v 3rd) + Final (1st v its winner), all scored; running it again does nothing.
 const cur = (await one(`select id from current_season()`)).id;
 const demo = readFileSync(new URL('../docs/migrations/009-demo-season-1.sql', import.meta.url), 'utf8');
 await db.exec(demo); await db.exec(demo);
 const s1 = await one(`select id, status from tournaments where name = 'Season 1'`);
 ok(s1.status === 'completed', 'demo season completed');
 ok((await one(`select count(*)::int n from team_players where tournament_id = ${s1.id}`)).n === 28, 'demo squads 4 x 7');
-ok((await one(`select count(*)::int n from matches where tournament_id = ${s1.id} and status = 'completed' and result is not null`)).n === 7, 'demo 7 matches decided');
+ok((await one(`select count(*)::int n from matches where tournament_id = ${s1.id} and status = 'completed' and result is not null`)).n === 8, 'demo 8 matches decided');
+const tbl = (await q(`select team_id from standings where tournament_id = ${s1.id} order by pts desc, nrr desc nulls last`)).map((r) => Number(r.team_id));
+const el = await one(`select * from matches where tournament_id = ${s1.id} and round = 'Eliminator'`);
+const fi = await one(`select * from matches where tournament_id = ${s1.id} and round = 'Final'`);
+ok(Number(el.team_a) === tbl[1] && Number(el.team_b) === tbl[2], 'demo Eliminator is 2nd v 3rd');
+ok(Number(fi.team_a) === tbl[0] && [el.team_a, el.team_b].map(Number).includes(Number(fi.team_b)), 'demo Final is 1st v Eliminator side');
+console.log('demo:', (await q(`select m.round, a.name a, b.name b, m.result from matches m join teams a on a.id=m.team_a join teams b on b.id=m.team_b where m.tournament_id = ${s1.id} order by m.id`)).map((r) => `${r.round}: ${r.a} v ${r.b} — ${r.result}`).join('\n'));
 ok((await q(`select played from standings where tournament_id = ${s1.id}`)).every((r) => Number(r.played) === 3), 'demo final not in the table');
 ok((await one(`select id from current_season()`)).id === cur, 'demo season does not replace the current season');
 await db.exec(`delete from tournaments where name = 'Season 1'; delete from auth.users where email like 'kysdemo.%@gmail.com'`);

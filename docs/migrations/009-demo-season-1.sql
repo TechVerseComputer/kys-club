@@ -1,5 +1,6 @@
 -- Demo "Season 1" (26 Jan 2025) so the History page has something to show.
--- 4 superhero teams × 7 players, 6 league matches + a final, scored ball by ball (made-up, repeatable).
+-- 4 superhero teams × 7 players, same format as Season 2: 6 group games from 9:00 AM (65 min apart),
+-- Eliminator 2nd v 3rd at 3:30 PM, Final 1st v Eliminator winner at 4:45 PM, scored ball by ball (made-up, repeatable).
 -- Run in Supabase → SQL editor, after 005–008. Running it again does nothing.
 -- The demo players are sign-in-less accounts named kysdemo.…@gmail.com; nobody can log in as them.
 -- To remove everything again:
@@ -68,8 +69,8 @@ declare
   roles text[] := array['batter','all_rounder','batter','all_rounder','bowler','wicket_keeper','bowler'];
   grades text[] := array['A','A','B','B','B','C','C'];
   pairs int[][] := array[[1,2],[3,4],[1,3],[2,4],[1,4],[2,3]];
-  uid uuid; top bigint[];
-  start timestamptz := '2025-01-26 08:00+05:30';
+  uid uuid; top bigint[]; e matches; ew bigint;
+  start timestamptz := '2025-01-26 09:00+05:30';
 begin
   if exists (select 1 from tournaments where name = 'Season 1') then
     raise notice 'Season 1 already exists, nothing to do'; return;
@@ -105,16 +106,23 @@ begin
 
   for i in 1..6 loop
     insert into matches (tournament_id, round, team_a, team_b, overs, venue, starts_at)
-      values (tid, 'League', team_ids[pairs[i][1]], team_ids[pairs[i][2]], 6, 'Society ground',
-              start + (i - 1) * interval '75 minutes')
+      values (tid, 'Group', team_ids[pairs[i][1]], team_ids[pairs[i][2]], 6, 'Society ground',
+              start + (i - 1) * interval '65 minutes')
       returning id into mid;
     perform pg_temp.demo_play(mid);
   end loop;
 
   select array_agg(team_id) into top from (
-    select team_id from standings where tournament_id = tid order by pts desc, nrr desc nulls last limit 2) s;
+    select team_id from standings where tournament_id = tid order by pts desc, nrr desc nulls last limit 3) s;
   insert into matches (tournament_id, round, team_a, team_b, overs, venue, starts_at)
-    values (tid, 'Final', top[1], top[2], 6, 'Society ground', start + interval '7 hours 45 minutes')
+    values (tid, 'Eliminator', top[2], top[3], 6, 'Society ground', start + interval '390 minutes')
+    returning id into mid;
+  perform pg_temp.demo_play(mid);
+  -- winner; a tie goes to the side that lost fewer wickets (same rule as the app), then the higher-placed team
+  select * into e from matches where id = mid;
+  ew := coalesce(e.winner, case when e.wkts_b < e.wkts_a then e.team_b else e.team_a end);
+  insert into matches (tournament_id, round, team_a, team_b, overs, venue, starts_at)
+    values (tid, 'Final', top[1], ew, 6, 'Society ground', start + interval '465 minutes')
     returning id into mid;
   perform pg_temp.demo_play(mid);
 
