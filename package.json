@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test:db": "node tests/schema.test.mjs",
-    "test": "node tests/register.test.mjs && node tests/score.test.mjs && node tests/schema.test.mjs"
+    "test": "node tests/register.test.mjs && node tests/score.test.mjs && node tests/schema.test.mjs",
+    "test:series": "node tests/series.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-devanagari": "^5.3.2",
