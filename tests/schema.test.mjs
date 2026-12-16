@@ -364,9 +364,10 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   await as(K);
   const tid = (await one(`insert into teams(tournament_id, name, captain_id) values ((select id from current_season()), 'Removable XI', '${K}') returning id`)).id;
   await db.exec(`insert into payments(payer_id, purpose, team_id, amount) values ('${K}', 'team_entry', ${tid}, 1)`);
+  await db.exec(`insert into payments(payer_id, purpose, team_id, amount, utr, status) values ('${K}', 'team_entry', ${tid}, 1, 'REJ123456', 'rejected')`);
   await expectErr(`select remove_team(${tid})`, 'Admins only');
   await as(A); await db.exec(`select remove_team(${tid})`);
-  ok(!(await one(`select count(*)::int n from teams where id = ${tid}`)).n && !(await one(`select count(*)::int n from payments where team_id = ${tid}`)).n, 'pending team and its unpaid payment removed');
+  ok(!(await one(`select count(*)::int n from teams where id = ${tid}`)).n && !(await one(`select count(*)::int n from payments where team_id = ${tid}`)).n, 'pending team removed, with its unpaid and rejected payments');
   await db.exec(`update tournaments set max_teams = ${mt} where id = (select id from current_season())`);
   await db.exec(`delete from auth.users where id = '${K}'`);
 }

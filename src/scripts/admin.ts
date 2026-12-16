@@ -360,7 +360,7 @@ function renderTeams() {
           <p class="muted small"><b>${members.length}</b>${season ? ` / ${season.max_squad}` : ''} players · ${mix}</p>
           ${short ? `<p class="warn-text">Needs at least ${season!.min_squad} players.</p>` : ''}
           ${!capIn && t.status === 'approved' ? `<button type="button" class="btn btn-ghost btn-sm" data-addcap="${t.id}" data-cap="${t.captain_id}">Add captain to the squad</button>` : ''}
-          ${t.status !== 'approved' && !(pay && (pay.status === 'verified' || pay.utr)) ? `<button type="button" class="btn btn-ghost btn-sm" data-rmteam="${t.id}">Remove team</button>` : ''}
+          ${t.status !== 'approved' && !payments.some((x) => x.team_id === t.id && (x.status === 'verified' || (x.status === 'pending' && x.utr))) ? `<button type="button" class="btn btn-ghost btn-sm" data-rmteam="${t.id}">Remove team</button>` : ''}
           <ul>${members.map((m) => `<li><span class="g g-${esc(m.grade ?? '')}">${esc(m.grade ?? '?')}</span>${esc(m.full_name)}${m.id === t.captain_id ? ' <span class="muted small">(c)</span>' : ''}</li>`).join('') || '<li class="muted">No players yet — the lucky draw fills squads.</li>'}</ul>
         </article>`;
       }).join('')
