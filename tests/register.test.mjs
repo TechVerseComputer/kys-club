@@ -32,7 +32,8 @@ assert.equal(playerStatus(full, [{ status: 'pending', utr: null }]).label, 'Payi
 assert.equal(playerStatus(full, [{ status: 'pending', utr: null, pay_by: '2027-01-10' }]).label, 'Pays by 10 Jan');
 assert.equal(playerStatus(full, [{ status: 'rejected' }]).label, 'Rejected');
 assert.equal(playerStatus(full, []).label, 'Not paid');
-assert.equal(playerStatus({ ...full, flat_no: null }, []).label, 'Details incomplete');
+assert.equal(playerStatus({ ...full, tshirt_size: null }, []).label, 'Details incomplete');
+assert.equal(playerStatus({ ...full, flat_no: null }, []).label, 'Not paid'); // flat no. is optional
 assert.equal(toCsv([['a,b', 'say "hi"', '=HYPERLINK(1)', '+919876543210', null]]), '\uFEFF"a,b","say ""hi""",\'=HYPERLINK(1),+919876543210,');
 
 assert.equal(toIstInput('2027-01-05T18:29:00Z'), '2027-01-05T23:59');

@@ -1,6 +1,6 @@
 ---
 // The signed-in player's or captain's home: status, next match, my team, tournament table, then links to everything else.
-// The installed app opens here (manifest start_url). Signed-out visitors go to the home page.
+// The installed app opens here (manifest start_url). Signed-out visitors choose: sign in, register, or watch as a guest.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import '../styles/scores.css';
@@ -10,6 +10,28 @@ import '../styles/scores.css';
   <main class="wrap lv me">
     <p class="alert" id="alert" role="alert" hidden></p>
     <section data-view="loading" class="center"><span class="spinner" aria-hidden="true"></span></section>
+
+    <section data-view="signin" class="welcome" hidden>
+      <p class="eyebrow">Kalika Mata Yuva Sports Club · Season 2</p>
+      <h1>Welcome<span class="accent">.</span></h1>
+      <div class="opts">
+        <article>
+          <h2>Already registered?</h2>
+          <p>Sign in with the same Gmail you registered with to see your team, matches and payment.</p>
+          <button type="button" class="btn btn-primary" id="me-google">Sign in with Google</button>
+        </article>
+        <article>
+          <h2>New player or captain?</h2>
+          <p>Register for Season 2. Only for society members.</p>
+          <a class="btn btn-gold" href="/register/">Register</a>
+        </article>
+        <article>
+          <h2>Just watching?</h2>
+          <p>Follow live scores, the lucky draw and past seasons. No sign-in needed.</p>
+          <button type="button" class="btn btn-ghost" id="me-guest">Continue as guest</button>
+        </article>
+      </div>
+    </section>
 
     <div data-view="home" hidden>
       <section class="hello" aria-labelledby="me-name">
@@ -87,6 +109,13 @@ import '../styles/scores.css';
   .me .stats span { font-size: .75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
   .me tr.mine td { background: color-mix(in srgb, var(--brand) 9%, transparent); }
   .me .more-link { display: inline-block; margin-top: .8rem; font-weight: 700; color: var(--brand); }
+  .me .welcome h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin: .2rem 0 1.2rem; }
+  .me .welcome .accent { color: var(--brand); }
+  .me .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+  .me .opts article { display: grid; gap: .6rem; align-content: start; padding: 1.2rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .me .opts h2 { margin: 0; font-size: 1.15rem; }
+  .me .opts p { margin: 0; color: var(--muted); }
+  .me .opts .btn { justify-content: center; }
   .me .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .6rem; }
   .me .tiles > * { display: grid; gap: .2rem; padding: 1rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); text-decoration: none; color: inherit; text-align: left; font: inherit; cursor: pointer; min-height: 48px; }
   .me .tiles span { font-size: .82rem; color: var(--muted); }

@@ -295,7 +295,7 @@ $('#off-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const v = (id: string) => $<HTMLInputElement>(id).value.trim();
   const phone = normalizePhone(v('#off-phone'));
-  if (v('#off-name').length < 2 || !v('#off-flat') || !v('#off-size')) return say('Fill in the name, flat number and T-shirt size.');
+  if (v('#off-name').length < 2 || !v('#off-size')) return say('Fill in the name and T-shirt size.');
   if (!phone) return say('Enter a 10-digit Indian mobile number.');
   if (!$<HTMLInputElement>('#off-terms').checked) return say('The player must agree to the terms first.');
   const { data: id, error } = await sb.rpc('add_offline_player', { p_name: v('#off-name'), p_phone: phone, p_flat: v('#off-flat'), p_tshirt: v('#off-size'), p_terms_ok: true });

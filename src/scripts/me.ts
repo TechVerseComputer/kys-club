@@ -10,10 +10,19 @@ const day = (d: string) => new Date(`${String(d).slice(0, 10)}T00:00:00+05:30`).
 const over = (m: Row) => m.status === 'completed' || m.status === 'abandoned';
 
 let uid = '';
+const GUEST = 'kys-guest';
+$('#me-google').addEventListener('click', () =>
+  sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/me/`, queryParams: { prompt: 'select_account' } } }).then(({ error }) => error && say(error.message)));
+$('#me-guest').addEventListener('click', () => { localStorage.setItem(GUEST, '1'); location.href = '/live/'; });
 
 async function load() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return location.replace('/');
+  if (!session) {
+    // a guest who chose "just watching" goes straight to the scores; ?signin always shows the choices
+    if (localStorage.getItem(GUEST) && !new URLSearchParams(location.search).has('signin')) return location.replace('/live/');
+    return show('signin');
+  }
+  localStorage.removeItem(GUEST);
   uid = session.user.id;
 
   const [p, t, pays, cap] = await Promise.all([

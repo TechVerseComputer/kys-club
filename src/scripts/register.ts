@@ -188,7 +188,6 @@ form.addEventListener('submit', async (e) => {
     ['photo', !newPhoto && !profile.photo_url ? L.photoErr : ''],
     ['full_name', name.length < 3 ? L.nameErr : ''],
     ['phone', !phone ? L.phoneErr : ''],
-    ['flat_no', !flat ? L.flatErr : ''],
     ['tshirt_size', !size ? L.sizeErr : ''],
     ['terms', !terms ? L.termsErr : ''],
   ];
@@ -208,7 +207,7 @@ form.addEventListener('submit', async (e) => {
       newPhoto = null;
     }
     const { error } = await sb.from('profiles').update({
-      full_name: name, phone, flat_no: flat, tshirt_size: size, photo_url,
+      full_name: name, phone, flat_no: flat || null, tshirt_size: size, photo_url,
       terms_accepted_at: profile.terms_accepted_at ?? new Date().toISOString(),
     }).eq('id', uid);
     if (error) throw new Error(error.message);
@@ -279,6 +278,11 @@ async function showPay(open: Row | null, rejected?: Row) {
   setText('[data-vpa]', settings.upi_vpa);
   setText('[data-ref]', ref);
   $<HTMLAnchorElement>('#upi-btn').href = link;
+  // the same payment, opened straight in a named app (same UPI ID, amount and reference)
+  const qs = link.slice(link.indexOf('?') + 1), ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  $<HTMLAnchorElement>('#upi-gpay').href = ios ? `gpay://upi/pay?${qs}` : `tez://upi/pay?${qs}`;
+  $<HTMLAnchorElement>('#upi-phonepe').href = `phonepe://pay?${qs}`;
+  $<HTMLAnchorElement>('#upi-paytm').href = `paytmmp://pay?${qs}`;
   const qr = qrcode(0, 'M');
   qr.addData(link);
   qr.make();

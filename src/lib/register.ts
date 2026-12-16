@@ -25,7 +25,7 @@ export function upiLink(vpa: string, name: string, amount: number, note: string)
 /** Players an admin added without Gmail (docs/migrations/015): they can't sign in, and the photo is optional. */
 export const isOffline = (p: Record<string, unknown>) => String(p.email ?? '').endsWith('@kysc.invalid');
 export const profileComplete = (p: Record<string, unknown>) =>
-  ['full_name', 'phone', 'photo_url', 'flat_no', 'tshirt_size', 'terms_accepted_at'].every((k) => !!p[k] || (k === 'photo_url' && isOffline(p)));
+  ['full_name', 'phone', 'photo_url', 'tshirt_size', 'terms_accepted_at'] /* flat no. is optional */.every((k) => !!p[k] || (k === 'photo_url' && isOffline(p)));
 
 /** A moment shown in India time, e.g. "Sun, 24 Jan, 7:00 pm". */
 export const istWhen = (iso: string, locale = 'en-IN') =>

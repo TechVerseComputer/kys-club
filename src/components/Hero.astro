@@ -34,6 +34,7 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
           {A.install}
         </button>
       </div>
+      <p class="member">{T.member} <a href="/me/?signin">{t(lang).nav.signin}</a></p>
       <ul class="trust">
         {T.trust.map((x) => (
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{x}</li>
@@ -54,6 +55,8 @@ const days = daysToStart(); // build-time fallback; motion.ts refreshes it in th
 </section>
 
 <style>
+  .member { margin: .9rem 0 0; font-weight: 600; }
+  .member a { color: var(--gold); font-weight: 800; text-underline-offset: 3px; }
   .hero {
     position: relative; isolation: isolate; color: #fff; /* not clipped: the illustration pops out of the bottom edge */
     padding: 110px 0 6rem; min-height: min(100svh, 900px); display: grid; align-items: center;

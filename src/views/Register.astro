@@ -142,7 +142,14 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
             <li>{R.how2} <b>₹<span data-amount></span></b> {R.how2b}</li>
             <li>{R.how3}</li>
           </ol>
-          <a class="btn btn-primary" id="upi-btn" href="#">{R.upiBtn}</a>
+          <div class="upi-apps">
+            <p class="upi-h">{R.upiApps}</p>
+            <a class="btn btn-primary upi-app" id="upi-gpay" href="#">Google Pay</a>
+            <a class="btn btn-primary upi-app" id="upi-phonepe" href="#">PhonePe</a>
+            <a class="btn btn-primary upi-app" id="upi-paytm" href="#">Paytm</a>
+            <a class="btn btn-ghost upi-app" id="upi-btn" href="#">{R.upiBtn}</a>
+            <p class="hint">{R.upiHint}</p>
+          </div>
           <p class="small muted vpa">{R.upiId} <b data-vpa></b> <button type="button" class="link" id="copy-vpa">{R.copy}</button><br />{R.ref} <b data-ref></b></p>
         </div>
       </div>
@@ -227,6 +234,12 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 </script>
 
 <style>
+  .upi-apps { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 1rem 0 .6rem; }
+  .upi-apps .upi-h { grid-column: 1 / -1; margin: 0; font-weight: 700; }
+  .upi-apps .hint { grid-column: 1 / -1; margin: 0; }
+  .upi-apps .btn { justify-content: center; min-height: 48px; }
+  /* UPI apps only open on a phone; on a computer the QR code is the way */
+  @media (hover: hover) and (pointer: fine) { .upi-apps { display: none; } }
   .reg { max-width: 760px; padding-block: 120px 5rem; }
   .later-actions { display: flex; justify-content: center; margin: 1.2rem 0; }
   .explore-label { margin: 1.4rem 0 .5rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }

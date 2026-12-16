@@ -18,6 +18,7 @@ await db.exec(readFileSync(new URL('../docs/migrations/011-super-over.sql', impo
 await db.exec(readFileSync(new URL('../docs/migrations/013-lucky-draw.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/014-ledger.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/015-offline-players.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/016-flat-optional.sql', import.meta.url), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -325,6 +326,18 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   ok((await one(`select reg_paid from profiles where id = '${oid}'`)).reg_paid === true, 'no-Gmail player pays cash and is registered');
   ok((await one(`select count(*)::int n from profiles where email = 'u03@gmail.com'`)).n === 1, 'Gmail profiles unchanged');
   await db.exec(`delete from payments where payer_id = '${oid}'; delete from auth.users where id = '${oid}'`);
+}
+
+// flat number is optional
+{
+  const F = '00000000-0000-0000-0000-000000000961';
+  await db.exec(`insert into auth.users(id,email) values ('${F}','noflat@gmail.com');
+    update profiles set full_name='No Flat', phone='+919800096100', photo_url='x', tshirt_size='S', terms_accepted_at=now() where id='${F}'`);
+  ok((await one(`select profile_complete('${F}') ok`)).ok === true, 'profile complete without a flat number');
+  await as(A);
+  const nf = (await one(`select add_offline_player('Flatless Guy', '+919800096101', '', 'M', true) id`)).id;
+  ok((await one(`select flat_no from profiles where id = '${nf}'`)).flat_no === null, 'no-Gmail player without flat');
+  await db.exec(`delete from auth.users where id in ('${F}', '${nf}')`);
 }
 
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

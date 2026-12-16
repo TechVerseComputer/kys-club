@@ -32,9 +32,10 @@ const links = [
     <button type="button" class="install" data-install aria-label={T.app.install}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg><span>{T.app.install}</span>
     </button>
+    <a href="/me/?signin" class="nav-signin">{T.nav.signin}</a>
     <a href={path(lang, '/register/')} class="btn btn-gold nav-cta" data-me={T.nav.me}>{T.nav.register}</a>
     <script is:inline>
-      try { if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) { const a = document.currentScript.previousElementSibling; a.href = '/me/'; a.textContent = a.dataset.me; } } catch {}
+      try { if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) { const a = document.currentScript.previousElementSibling; a.href = '/me/'; a.textContent = a.dataset.me; a.previousElementSibling.hidden = true; } } catch {}
     </script>
   </nav>
 
@@ -109,6 +110,8 @@ const links = [
   .install-help p { margin: 0 0 .7rem; color: var(--muted); font-size: .95rem; }
   .install-help .btn { margin-top: .6rem; width: 100%; }
   .nav-cta { padding: .65rem 1.05rem; min-height: 44px; font-size: .9rem; white-space: nowrap; }
-  @media (max-width: 520px) { .nav-cta { display: none; } }
+  .nav-signin { font-weight: 700; font-size: .9rem; color: inherit; text-decoration: none; padding: .6rem .4rem; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
+  .nav-signin:hover { text-decoration: underline; }
+  @media (max-width: 520px) { .nav-cta, .nav-signin { display: none; } }
   @media (min-width: 980px) { .links { display: flex; } }
 </style>

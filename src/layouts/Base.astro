@@ -55,7 +55,8 @@ const tabs = [
     )}
     {remind && (
       <template id="pay-remind" data-title={T.remind.title} data-due={T.remind.due} data-over={T.remind.over} data-soon={T.remind.soon}
-        data-pay={T.remind.pay} data-later={T.remind.later} data-href={path(lang, '/register/?pay=1')}></template>
+        data-pay={T.remind.pay} data-later={T.remind.later} data-href={path(lang, '/register/?pay=1')}
+        data-ftitle={T.remind.finishTitle} data-finish={T.remind.finish} data-fbtn={T.remind.finishBtn} data-fhref={path(lang, '/register/')}></template>
     )}
     {remind && (
       // Load the reminder only for signed-in visitors (Supabase keeps the session in localStorage).
