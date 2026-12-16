@@ -3,6 +3,7 @@ import { sb } from '../lib/supabase';
 import { compressPhoto } from '../lib/photo';
 import { esc } from '../lib/scoreboard';
 import { isOffline, payRef } from '../lib/register';
+import { pushSupported, needsInstall, pushState, pushOn, pushOff } from '../lib/push';
 
 type Row = Record<string, any>;
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel)!;
@@ -25,7 +26,7 @@ async function load() {
   if (!session) return location.replace('/me/?signin');
   uid = session.user.id;
   const [p, pays] = await Promise.all([
-    sb.from('profiles').select('full_name, email, phone, flat_no, tshirt_size, photo_url, reg_paid, terms_accepted_at, created_at').eq('id', uid).single(),
+    sb.from('profiles').select('full_name, email, photo_url, reg_paid').eq('id', uid).single(),
     sb.from('payments').select('id, purpose, amount, method, utr, status, pay_by, note, created_at, verified_at').eq('payer_id', uid).order('id', { ascending: false }),
   ]);
   if (p.error) { say(`Could not load your profile: ${p.error.message}`); return show('home'); }
@@ -35,14 +36,16 @@ async function load() {
   $('#pf-email').textContent = isOffline(me) ? 'No Gmail · added by the committee' : (session.user.email ?? me.email ?? '');
   setPhoto(me.photo_url, name);
 
-  const rows: [string, string][] = [
-    ['Status', me.reg_paid ? '✓ Registered' : 'Not registered yet'],
-    ['Mobile', me.phone ?? '—'],
-    ['Flat', me.flat_no ?? '—'],
-    ['T-shirt', me.tshirt_size ?? '—'],
-    ['Member since', me.created_at ? day(me.created_at) : '—'],
-  ];
-  $('#pf-details').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  const list0: Row[] = pays.data ?? [];
+  const open = list0.find((x) => x.status === 'pending');
+  const chip = $('#pf-chip') as HTMLAnchorElement;
+  if (me.reg_paid) { chip.textContent = '✓ Registered'; chip.className = 'chip ok'; }
+  else if (open?.utr) { chip.textContent = 'Payment being checked'; chip.href = '#transactions'; }
+  else if (open) { chip.textContent = `Pay ₹${Number(open.amount)} to confirm`; chip.href = '/register/?pay=1'; }
+  else chip.textContent = 'Finish registration';
+  // the club ledger is for paid members (the database refuses others too)
+  const led = $('#pf-ledger');
+  if (!me.reg_paid) { led.classList.add('locked'); led.querySelector('small')!.textContent = 'Open once your payment is approved'; }
 
   const list: Row[] = pays.data ?? [];
   const what = (x: Row) => (x.purpose === 'team_entry' ? 'Team entry fee' : 'Player fee');
@@ -54,8 +57,12 @@ async function load() {
     ? `<ul class="pays">${list.map((x) => `<li><b>${what(x)}</b><span class="amt">₹${Number(x.amount)}</span>
         <span class="meta">${tag(x)} ${day(x.verified_at ?? x.created_at)} · ${how(x)} · Ref ${esc(payRef(x.id, x.purpose))}${x.utr ? ` · UTR ${esc(x.utr)}` : ''}${x.status === 'rejected' && x.note ? ` · ${esc(x.note)}` : ''}</span></li>`).join('')}</ul>`
     : '<p class="empty">No payments yet. <a href="/register/">Register</a></p>';
-  show('home');
+  route();
 }
+
+// #transactions opens the payment list in place; the back link (or the phone's back button) returns to the menu
+function route() { show(location.hash === '#transactions' ? 'transactions' : 'home'); scrollTo(0, 0); }
+addEventListener('hashchange', route);
 
 $('#pf-file').addEventListener('change', async (e) => {
   const input = e.target as HTMLInputElement, file = input.files?.[0];
@@ -80,5 +87,26 @@ $('#pf-file').addEventListener('change', async (e) => {
 });
 
 $('#pf-signout').addEventListener('click', async () => { await sb.auth.signOut(); location.href = '/'; });
+
+// ── Notifications ──
+async function notifyUi() {
+  const btn = $('#pf-notify') as HTMLButtonElement, msg = $('#pf-notify-msg');
+  if (!pushSupported()) { btn.hidden = true; msg.textContent = needsInstall() ? 'On iPhone: Share → Add to Home Screen, then open the app' : 'This browser cannot show notifications'; return; }
+  if (needsInstall()) { btn.hidden = true; msg.textContent = 'On iPhone: Share → Add to Home Screen, then open the app'; return; }
+  const st = await pushState();
+  btn.hidden = st === 'blocked';
+  btn.textContent = st === 'on' ? 'Turn off' : 'Turn on';
+  btn.className = `btn btn-sm ${st === 'on' ? 'btn-ghost' : 'btn-primary'}`;
+  msg.textContent = st === 'on' ? 'On: payment updates and club news' : st === 'blocked' ? 'Blocked. Allow notifications for this site in your phone settings.' : 'Payment updates and club news';
+}
+$('#pf-notify').addEventListener('click', async (e) => {
+  const btn = e.currentTarget as HTMLButtonElement;
+  btn.disabled = true;
+  try { (await pushState()) === 'on' ? await pushOff() : await pushOn(); }
+  catch (err: any) { if (err?.message !== 'blocked') say(`Could not change notifications: ${err?.message ?? err}`); }
+  btn.disabled = false;
+  notifyUi();
+});
+notifyUi().catch(() => {});
 
 load().catch((e) => { say(String(e?.message ?? e)); show('home'); });

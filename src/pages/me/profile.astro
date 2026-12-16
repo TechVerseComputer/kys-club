@@ -1,42 +1,72 @@
 ---
-// My profile: photo (change it here), details, the Gmail you signed in with, and every payment you made.
+// My profile: a menu like a phone app's "Me" screen: activity, tournament, settings, rules and help.
+// The member's own payments open in place (#transactions). Everything else links to its page.
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import '../../styles/scores.css';
 ---
-<Base title="My profile — Kalika Mata Yuva Sports Club" description="Your photo, details and payments." noindex>
+<Base title="My profile — Kalika Mata Yuva Sports Club" description="Your photo, details, payments and everything else." noindex>
   <Nav solid translated={false} />
   <main class="wrap lv pf">
     <p class="alert" id="alert" role="alert" hidden></p>
     <section data-view="loading" class="center"><span class="spinner" aria-hidden="true"></span></section>
 
     <div data-view="home" hidden>
-      <section class="card head" aria-labelledby="pf-name">
-        <div class="ph">
-          <img id="pf-photo" alt="Your photo" width="112" height="112" hidden />
+      <section class="head" aria-labelledby="pf-name">
+        <label class="ph" for="pf-file" title="Change photo">
+          <img id="pf-photo" alt="Your photo" width="88" height="88" hidden />
           <span id="pf-initial" aria-hidden="true"></span>
-        </div>
-        <div>
+          <span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></svg></span>
+        </label>
+        <input type="file" id="pf-file" accept="image/*" class="sr-only" />
+        <div class="who">
           <h1 id="pf-name"></h1>
-          <p id="pf-email" class="muted"></p>
-          <label class="btn btn-ghost btn-sm" for="pf-file">Change photo</label>
-          <input type="file" id="pf-file" accept="image/*" class="sr-only" />
-          <p id="pf-photo-msg" class="muted small" role="status"></p>
+          <p id="pf-email"></p>
+          <a id="pf-chip" class="chip" href="/register/"></a>
         </div>
       </section>
+      <p id="pf-photo-msg" class="muted small" role="status"></p>
 
-      <section aria-labelledby="h-details">
-        <h2 id="h-details">My details</h2>
-        <dl class="card details" id="pf-details"></dl>
-        <a class="more-link" href="/register/">Edit my details →</a>
-      </section>
+      <h2>Your activity</h2>
+      <nav class="menu" aria-label="Your activity">
+        <a class="row" href="/me/#team"><span class="ic orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l9-9M13 11l3-3 4 4-3 3zM6 6a2 2 0 1 0 0-.01" /></svg></span><span class="tx"><b>My matches and results</b><small>Your team, fixtures and stats</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="#transactions"><span class="ic blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2" /></svg></span><span class="tx"><b>Transactions</b><small>Your payments and receipts</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="/register/"><span class="ic violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" /></svg></span><span class="tx"><b>My details</b><small>Name, mobile, flat, T-shirt size</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <label class="row" for="pf-file"><span class="ic pink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></svg></span><span class="tx"><b>Change photo</b></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></label>
+      </nav>
 
-      <section aria-labelledby="h-pays">
-        <h2 id="h-pays">My payments</h2>
-        <div id="pf-pays"></div>
-      </section>
+      <h2>Tournament</h2>
+      <nav class="menu" aria-label="Tournament">
+        <a class="row" href="/me/ledger/"  id="pf-ledger"><span class="ic green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3" /></svg></span><span class="tx"><b>Club ledger</b><small>Every payment and expense</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="/draw/"><span class="ic orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0" /></svg></span><span class="tx"><b>Lucky draw</b><small>Watch the teams being picked</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="/live/"><span class="ic red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5 8c4 2 10 2 14 0M5 16c4-2 10-2 14 0" /></svg></span><span class="tx"><b>Live scores</b><small>Every match, ball by ball</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="/history/"><span class="ic gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" /></svg></span><span class="tx"><b>History</b><small>Past seasons and champions</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+      </nav>
 
-      <button type="button" class="btn btn-ghost" id="pf-signout">Sign out</button>
+      <h2>Settings</h2>
+      <div class="menu">
+        <div class="row"><span class="ic pink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" /></svg></span><span class="tx"><b>Notifications</b><small id="pf-notify-msg">Payment updates and match news</small></span><button type="button" class="btn btn-primary btn-sm" id="pf-notify">Turn on</button></div>
+      </div>
+
+      <h2>Rules and help</h2>
+      <nav class="menu" aria-label="Rules and help">
+        <a class="row" href="/#matchday"><span class="ic gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" /></svg></span><span class="tx"><b>Tournament rules</b><small>Format, overs, super over</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="/#journey"><span class="ic orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z" /></svg></span><span class="tx"><b>How it works</b><small>Register, pay, lucky draw, play</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="/#faq"><span class="ic blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01" /></svg></span><span class="tx"><b>Questions</b><small>Fees, dates, ties</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="/guide/"><span class="ic violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7" /></svg></span><span class="tx"><b>User guide</b><small>How the app works, with pictures</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="https://wa.me/918898047257" target="_blank" rel="noopener"><span class="ic green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.5-4A8 8 0 1 1 9 19.5zM9 10h.01M12 10h.01M15 10h.01" /></svg></span><span class="tx"><b>Help on WhatsApp</b><small>88980 47257</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="tel:+918898047257"><span class="ic blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></span><span class="tx"><b>Call the committee</b><small>88980 47257</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        <a class="row" href="/terms/"><span class="ic grey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6" /></svg></span><span class="tx"><b>Terms and conditions</b></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+      </nav>
+
+      <button type="button" class="signout" id="pf-signout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9" /></svg>Sign out</button>
+      <p class="foot muted small">Kalika Mata Yuva Sports Club · Season 2 · Society members only</p>
+    </div>
+
+    <div data-view="transactions" hidden>
+      <a class="back" href="#">‹ Profile</a>
+      <h1>Transactions</h1>
+      <div id="pf-pays"></div>
     </div>
   </main>
 </Base>
@@ -46,19 +76,46 @@ import '../../styles/scores.css';
 </script>
 
 <style is:global>
-  .pf { display: grid; gap: 1.4rem; padding-bottom: 7rem; }
-  .pf .card { padding: 1.1rem 1.2rem; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
-  .pf .head { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; }
-  .pf .head h1 { margin: 0; font-size: clamp(1.5rem, 5.5vw, 2rem); overflow-wrap: anywhere; }
-  .pf .head p { margin: .15rem 0 .6rem; overflow-wrap: anywhere; }
-  .pf .ph { position: relative; width: 112px; height: 112px; border-radius: 28px; overflow: hidden; background: var(--grad); display: grid; place-items: center; }
+  .pf { display: grid; gap: .6rem; padding-bottom: 7rem; max-width: 640px; }
+  .pf [data-view="home"]:not([hidden]) { display: grid; gap: .6rem; }
+  .pf h2 { margin: .8rem 0 0 .3rem; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .pf .head { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; padding: 1.3rem; border-radius: 26px; color: #fff; background: var(--grad); box-shadow: var(--shadow-lg); overflow: hidden; }
+  .pf .ph { position: relative; width: 88px; height: 88px; border-radius: 24px; overflow: hidden; background: #ffffff33; border: 2px solid #ffffff66; display: grid; place-items: center; cursor: pointer; }
   .pf .ph img { width: 100%; height: 100%; object-fit: cover; }
-  .pf .ph span { font: 800 2.6rem/1 var(--display); color: #fff; }
-  .pf .head label { cursor: pointer; }
-  .pf .head input:focus-visible + * , .pf .head label:focus-within { outline: 3px solid var(--brand); }
-  .pf .details { display: grid; grid-template-columns: auto 1fr; gap: .55rem 1rem; margin: 0; }
-  .pf .details dt { color: var(--muted); font-weight: 650; }
-  .pf .details dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .pf .ph > span:not(.cam) { font: 800 2.4rem/1 var(--display); }
+  .pf .cam { position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .pf .cam svg { width: 16px; height: 16px; fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; }
+  .pf .ph:focus-within, .pf #pf-file:focus-visible + .who { outline: 3px solid #fff; }
+  .pf .who { min-width: 0; }
+  .pf .who h1 { margin: 0; font-size: clamp(1.35rem, 5.5vw, 1.9rem); overflow-wrap: anywhere; }
+  .pf .who p { margin: .1rem 0 .55rem; color: #ffffffd0; overflow-wrap: anywhere; font-size: .92rem; }
+  .pf .chip { display: inline-flex; align-items: center; min-height: 32px; padding: .2rem .8rem; border-radius: 999px; background: #fff; color: var(--brand); font-weight: 800; font-size: .85rem; text-decoration: none; }
+  .pf .chip.ok { color: #15803d; pointer-events: none; }
+  .pf #pf-photo-msg:empty { display: none; }
+  .pf .menu { display: grid; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+  .pf .row { display: flex; align-items: center; gap: .9rem; min-height: 64px; padding: .6rem 1rem; color: var(--text); text-decoration: none; cursor: pointer; }
+  .pf .row + .row { border-top: 1px solid var(--line); }
+  .pf a.row:hover, .pf label.row:hover { background: color-mix(in srgb, var(--brand) 5%, transparent); }
+  .pf .row:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+  .pf .ic { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; }
+  .pf .ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .pf .orange { background: #fff1e6; color: #ea580c; } .pf .blue { background: #e8f1ff; color: #2563eb; }
+  .pf .violet { background: #f1ebff; color: #7c3aed; } .pf .pink { background: #ffe8f1; color: #db2777; }
+  .pf .green { background: #e6f8ee; color: #16a34a; } .pf .red { background: #ffe9e9; color: #dc2626; }
+  .pf .gold { background: #fff6dc; color: #b45309; } .pf .grey { background: #f0f0f3; color: #52525b; }
+  .pf .tx { flex: 1; min-width: 0; display: grid; }
+  .pf .tx b { font-size: 1.02rem; }
+  .pf .tx small { color: var(--muted); font-size: .85rem; }
+  .pf .chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pf .row .btn { flex: none; }
+  .pf .row.locked { opacity: .6; }
+  .pf .signout { width: 100%; display: flex; justify-content: center; align-items: center; gap: .5rem; margin-top: 1.2rem; min-height: 56px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: #dc2626; font: 800 1.05rem var(--font, inherit); cursor: pointer; box-shadow: var(--shadow); }
+  .pf .signout svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pf .foot { text-align: center; margin: .8rem 0 0; }
+  .pf .back { justify-self: start; font-weight: 800; color: var(--brand); text-decoration: none; padding: .5rem 0; }
+  .pf [data-view="transactions"] { display: grid; gap: .6rem; }
+  .pf [data-view="transactions"][hidden] { display: none; }
+  .pf [data-view="transactions"] h1 { margin: 0; }
   .pf .pays { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
   .pf .pays li { display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem; padding: .9rem 1rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
   .pf .pays b { font-size: 1.05rem; }
@@ -68,5 +125,4 @@ import '../../styles/scores.css';
   .pf .tag.ok { background: #16a34a22; color: #15803d; }
   .pf .tag.wait { background: #f59e0b22; color: #b45309; }
   .pf .tag.no { background: #dc262622; color: #b91c1c; }
-  .pf #pf-signout { justify-self: start; }
 </style>

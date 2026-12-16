@@ -21,6 +21,8 @@ await db.exec(readFileSync(new URL('../docs/migrations/015-offline-players.sql',
 await db.exec(readFileSync(new URL('../docs/migrations/016-flat-optional.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/017-ledger-summary.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/018-remove-team.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/019-ledger-book.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/020-push.sql', import.meta.url), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -351,6 +353,9 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   await as(Y); const s = (await one('select ledger_summary() s')).s;
   ok(s && 'spent' in s && Array.isArray(s.expenses) && !JSON.stringify(s).includes('@'), 'paid member sees totals, no emails');
   await as(A); ok((await one('select ledger_summary() s')).s, 'admin sees summary');
+  await as(N); await expectErr('select ledger_book()', 'Only members who have paid');
+  await as(Y); const book = (await one('select ledger_book() b')).b;
+  ok(Array.isArray(book) && !JSON.stringify(book).match(/@|\+91/), 'ledger book: no emails or phones');
   await db.exec(`delete from auth.users where id in ('${N}','${Y}')`);
 }
 

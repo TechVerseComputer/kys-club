@@ -972,3 +972,38 @@ begin
 end $$;
 revoke all on function remove_team(bigint) from public, anon;
 grant execute on function remove_team(bigint) to authenticated;
+
+-- ───────────────────────── Club ledger page (same as docs/migrations/019) ─────────────────────────
+create or replace function ledger_book() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (has_role('admin') or exists (select 1 from profiles where id = auth.uid() and reg_paid)) then
+    raise exception 'Only members who have paid can see the club ledger';
+  end if;
+  return coalesce((select jsonb_agg(x order by x->>'at', x->>'k') from (
+    select jsonb_build_object('at', coalesce(p.verified_at, p.created_at), 'k', 'a' || p.id, 'in', p.amount, 'out', 0,
+      'what', case when p.purpose = 'team_entry' then 'Team entry' else 'Player fee' end,
+      'who', pr.full_name, 'team', t.name, 'how', case when p.method = 'cash' then 'Cash' else 'UPI' end) x
+      from payments p join profiles pr on pr.id = p.payer_id left join teams t on t.id = p.team_id
+      where p.status = 'verified'
+    union all
+    select jsonb_build_object('at', e.spent_on::timestamptz + interval '12 hours', 'k', 'b' || e.id, 'in', 0, 'out', e.amount,
+      'what', e.item, 'who', e.paid_to, 'team', null, 'how', null)
+      from expenses e
+  ) s), '[]'::jsonb);
+end $$;
+revoke all on function ledger_book() from public, anon;
+grant execute on function ledger_book() to authenticated;
+
+-- ───────────────────────── Phone notifications (same as docs/migrations/020) ─────────────────────────
+create table if not exists push_subscriptions (
+  endpoint   text primary key,
+  user_id    uuid not null default auth.uid() references profiles on delete cascade,
+  p256dh     text not null,
+  auth       text not null,
+  created_at timestamptz not null default now()
+);
+alter table push_subscriptions enable row level security;
+drop policy if exists "own" on push_subscriptions;
+create policy "own" on push_subscriptions for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on push_subscriptions to authenticated;

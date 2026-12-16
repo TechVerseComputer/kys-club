@@ -6,6 +6,7 @@ import { dayPlan, flowStages, fromIstInput, playerStatus, roundRobin, toCsv, toI
 import { exactNrr, goesThrough, overs, rankTable } from '../lib/score';
 import { nrrText } from '../lib/scoreboard';
 import { loadHistory } from '../lib/history';
+import { notify } from '../lib/push';
 
 type Row = Record<string, any>;
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -555,6 +556,10 @@ $('#pay-list').addEventListener('click', async (e) => {
   btn.disabled = true;
   const { error } = await sb.rpc('verify_payment', { p_id: id, p_ok: ok, p_note: note || null });
   if (error) { btn.disabled = false; return say(error.message); }
+  // tell the payer on their phone (only if they turned notifications on; never blocks approving)
+  notify([x.payer_id], ok ? 'Payment approved ✓' : 'Payment not accepted',
+    ok ? `Your ₹${Number(x.amount)} payment is approved. Your place is confirmed.` : `Reason: ${note || 'see the app'}. Please check and pay again.`,
+    ok ? '/me/' : '/register/?pay=1').catch(() => {});
   await load();
 });
 
@@ -658,3 +663,21 @@ const stuck = setTimeout(() => {
   $('[data-signout]').hidden = false;
 }, 12000);
 start().catch((e) => { say(String(e?.message ?? e)); show('signin'); }).finally(() => clearTimeout(stuck));
+
+// ── Phone notification to everyone ──
+$('#push-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = ($('#push-title') as HTMLInputElement).value.trim(), body = ($('#push-body') as HTMLTextAreaElement).value.trim();
+  if (!title) return say('Write a title for the notification.');
+  if (!confirm(`Send this to every member's phone?\n\n${title}\n${body}`)) return;
+  const out = $('#push-result');
+  out.textContent = 'Sending…';
+  try {
+    const { sent } = await notify('all', title, body);
+    out.textContent = `Sent to ${sent} phone${sent === 1 ? '' : 's'}.`;
+    (e.target as HTMLFormElement).reset();
+  } catch (err: any) {
+    out.textContent = '';
+    say(`Could not send: ${err?.message ?? err}. Is the "notify" function set up in Supabase? (docs/notifications.md)`);
+  }
+});

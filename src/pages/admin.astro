@@ -231,6 +231,14 @@ import '../styles/history.css';
             <span class="muted small" id="s-msg" role="status"></span>
           </div>
         </form>
+        <form id="push-form" class="settings push-form" novalidate>
+          <h2 class="h3">Send a phone notification</h2>
+          <p class="hint">Goes to every member who turned on notifications (My profile → Notifications). Use it for big news only: lucky draw time, match day, rain delay.</p>
+          <div class="field"><label for="push-title" class="label">Title</label><input id="push-title" maxlength="80" required placeholder="Lucky draw tonight at 7 PM" /></div>
+          <div class="field"><label for="push-body" class="label">Message</label><textarea id="push-body" maxlength="300" rows="3" placeholder="Clubhouse. Come and watch, or follow it live in the app."></textarea></div>
+          <button type="submit" class="btn btn-primary">Send to everyone</button>
+          <p class="hint" id="push-result" role="status"></p>
+        </form>
       </div>
       </div>
     </section>

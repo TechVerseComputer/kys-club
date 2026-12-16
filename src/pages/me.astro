@@ -67,20 +67,7 @@ import '../styles/scores.css';
         <p class="muted">Shown only to members who have paid, so everyone can see where the money goes.</p>
         <dl class="money" id="me-money"></dl>
         <div id="me-spent"></div>
-      </section>
-
-      <section aria-labelledby="h-more">
-        <h2 id="h-more">More</h2>
-        <nav class="tiles" aria-labelledby="h-more">
-          <a href="/live/"><b>Live scores</b><span>Every match, ball by ball</span></a>
-          <a href="/draw/"><b>Lucky draw</b><span>Watch the teams being picked</span></a>
-          <a href="/history/"><b>History</b><span>Past seasons and champions</span></a>
-          <a href="/guide/"><b>User guide</b><span>How the app works</span></a>
-          <a href="/#faq"><b>Rules & questions</b><span>Fees, format, ties</span></a>
-          <a href="/me/profile/"><b>My profile</b><span>Photo, details, payments</span></a>
-          <a href="/register/"><b>My registration</b><span>Details and payment</span></a>
-          <button type="button" id="signout"><b>Sign out</b><span>Switch Gmail account</span></button>
-        </nav>
+        <a class="more-link" href="/me/ledger/">Full ledger: every payment and expense →</a>
       </section>
     </div>
   </main>
@@ -139,8 +126,4 @@ import '../styles/scores.css';
   .me .opts h2 { margin: 0; font-size: 1.15rem; }
   .me .opts p { margin: 0; color: var(--muted); }
   .me .opts .btn { justify-content: center; }
-  .me .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .6rem; }
-  .me .tiles > * { display: grid; gap: .2rem; padding: 1rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); text-decoration: none; color: inherit; text-align: left; font: inherit; cursor: pointer; min-height: 48px; }
-  .me .tiles span { font-size: .82rem; color: var(--muted); }
-  .me .tiles > *:hover { border-color: var(--brand); }
 </style>

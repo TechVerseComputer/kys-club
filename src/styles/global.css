@@ -128,7 +128,7 @@ body:has(.pay-bar) { padding-bottom: 5.5rem; } /* the banner never hides the end
 /* App tab bar: phones, signed-in visitors only (html[data-signed-in] is set in Base.astro) */
 .tabbar { display: none; }
 @media (max-width: 899px) {
-  [data-signed-in] .tabbar { position: fixed; z-index: 55; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: .35rem .3rem max(.35rem, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -18px #0004; }
+  [data-signed-in] .tabbar { position: fixed; z-index: 55; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); padding: .35rem .5rem max(.35rem, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -18px #0004; }
   .tabbar a { display: grid; justify-items: center; gap: .15rem; padding: .35rem 0; min-height: 52px; border-radius: 14px; color: var(--muted); text-decoration: none; font-size: .72rem; font-weight: 700; }
   .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .tabbar a[aria-current='page'] { color: var(--brand); background: color-mix(in srgb, var(--brand) 9%, transparent); }

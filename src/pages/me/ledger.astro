@@ -1,0 +1,54 @@
+---
+// Club ledger: a simple cash book for paid members. Money in (credit), money out (debit), running balance.
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import '../../styles/scores.css';
+---
+<Base title="Club ledger — Kalika Mata Yuva Sports Club" description="Every payment and expense of the club." noindex>
+  <Nav solid translated={false} />
+  <main class="wrap lv lg">
+    <a class="back" href="/me/profile/">‹ Profile</a>
+    <h1>Club ledger</h1>
+    <p class="muted">Every rupee in and out, for members who have paid. Only payments the committee has approved are counted.</p>
+    <p class="alert" id="alert" role="alert" hidden></p>
+    <section data-view="loading" class="center"><span class="spinner" aria-hidden="true"></span></section>
+    <div data-view="book" hidden>
+      <dl class="sum" id="lg-sum"></dl>
+      <div class="tbl"><table>
+        <thead><tr><th>Date</th><th>Details</th><th class="r">Credit</th><th class="r">Debit</th><th class="r">Balance</th></tr></thead>
+        <tbody id="lg-rows"></tbody>
+        <tfoot id="lg-foot"></tfoot>
+      </table></div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/ledger.ts';
+</script>
+
+<style is:global>
+  .lg { display: grid; gap: .7rem; padding-bottom: 7rem; }
+  .lg > * { min-width: 0; }
+  .lg h1 { margin: 0; }
+  .lg .back { justify-self: start; font-weight: 800; color: var(--brand); text-decoration: none; padding: .5rem 0 0; }
+  .lg .sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 0; }
+  .lg .sum div { min-width: 0; padding: .75rem .8rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .lg .sum dt { font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .lg .sum dd { margin: .2rem 0 0; font: 800 clamp(.95rem, 4.2vw, 1.35rem)/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lg .sum div { padding: .7rem .65rem; }
+  .lg .sum .in dd { color: #15803d; } .lg .sum .out dd { color: #b91c1c; }
+  .lg .sum .bal { background: var(--grad-dark); color: #fff; } .lg .sum .bal dt { color: #ffffffb0; }
+  .lg .tbl { overflow-x: auto; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .lg table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .lg th, .lg td { padding: .6rem .55rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .lg th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .lg .r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lg table td.d { white-space: nowrap; color: var(--muted); }
+  .lg table td:nth-child(2) { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+  .lg table th:nth-child(2) { text-align: left; }
+  .lg td small { display: block; color: var(--muted); }
+  .lg .cr { color: #15803d; font-weight: 700; } .lg .db { color: #b91c1c; font-weight: 700; }
+  .lg tfoot td { font-weight: 800; border-bottom: 0; background: color-mix(in srgb, var(--brand) 5%, transparent); }
+  @media (max-width: 560px) { .lg th:nth-child(5), .lg td:nth-child(5) { display: none; } }
+</style>

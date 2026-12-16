@@ -128,7 +128,6 @@ async function load() {
   return ms.some((m) => m.status === 'live');
 }
 
-$('#signout').addEventListener('click', async () => { await sb.auth.signOut(); location.replace('/'); });
 
 // While a match is live, refresh every 30 s (only when the app is on screen).
 let timer = 0;
