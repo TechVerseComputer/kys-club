@@ -360,12 +360,22 @@ function renderTeams() {
           <p class="muted small"><b>${members.length}</b>${season ? ` / ${season.max_squad}` : ''} players · ${mix}</p>
           ${short ? `<p class="warn-text">Needs at least ${season!.min_squad} players.</p>` : ''}
           ${!capIn && t.status === 'approved' ? `<button type="button" class="btn btn-ghost btn-sm" data-addcap="${t.id}" data-cap="${t.captain_id}">Add captain to the squad</button>` : ''}
+          ${t.status !== 'approved' && !(pay && (pay.status === 'verified' || pay.utr)) ? `<button type="button" class="btn btn-ghost btn-sm" data-rmteam="${t.id}">Remove team</button>` : ''}
           <ul>${members.map((m) => `<li><span class="g g-${esc(m.grade ?? '')}">${esc(m.grade ?? '?')}</span>${esc(m.full_name)}${m.id === t.captain_id ? ' <span class="muted small">(c)</span>' : ''}</li>`).join('') || '<li class="muted">No players yet — the lucky draw fills squads.</li>'}</ul>
         </article>`;
       }).join('')
     : '<p class="empty">No teams yet.</p>';
 }
 $('#teams').addEventListener('click', async (e) => {
+  const rm = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-rmteam]');
+  if (rm) {
+    const t = teams.find((x) => x.id === Number(rm.dataset.rmteam))!;
+    if (!confirm(`Remove the team "${t.name}" (captain ${byId(t.captain_id).full_name})?\n\nThe team and its unpaid entry-fee request are deleted. This cannot be undone. The captain keeps their account and can register again as a player.`)) return;
+    rm.disabled = true;
+    const { error } = await sb.rpc('remove_team', { p_team: t.id });
+    if (error) { rm.disabled = false; return say(error.message); }
+    return load();
+  }
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-addcap]');
   if (!b) return;
   b.disabled = true;

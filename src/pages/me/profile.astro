@@ -1,0 +1,72 @@
+---
+// My profile: photo (change it here), details, the Gmail you signed in with, and every payment you made.
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import '../../styles/scores.css';
+---
+<Base title="My profile — Kalika Mata Yuva Sports Club" description="Your photo, details and payments." noindex>
+  <Nav solid translated={false} />
+  <main class="wrap lv pf">
+    <p class="alert" id="alert" role="alert" hidden></p>
+    <section data-view="loading" class="center"><span class="spinner" aria-hidden="true"></span></section>
+
+    <div data-view="home" hidden>
+      <section class="card head" aria-labelledby="pf-name">
+        <div class="ph">
+          <img id="pf-photo" alt="Your photo" width="112" height="112" hidden />
+          <span id="pf-initial" aria-hidden="true"></span>
+        </div>
+        <div>
+          <h1 id="pf-name"></h1>
+          <p id="pf-email" class="muted"></p>
+          <label class="btn btn-ghost btn-sm" for="pf-file">Change photo</label>
+          <input type="file" id="pf-file" accept="image/*" class="sr-only" />
+          <p id="pf-photo-msg" class="muted small" role="status"></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-details">
+        <h2 id="h-details">My details</h2>
+        <dl class="card details" id="pf-details"></dl>
+        <a class="more-link" href="/register/">Edit my details →</a>
+      </section>
+
+      <section aria-labelledby="h-pays">
+        <h2 id="h-pays">My payments</h2>
+        <div id="pf-pays"></div>
+      </section>
+
+      <button type="button" class="btn btn-ghost" id="pf-signout">Sign out</button>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/profile.ts';
+</script>
+
+<style is:global>
+  .pf { display: grid; gap: 1.4rem; padding-bottom: 7rem; }
+  .pf .card { padding: 1.1rem 1.2rem; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .pf .head { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; }
+  .pf .head h1 { margin: 0; font-size: clamp(1.5rem, 5.5vw, 2rem); overflow-wrap: anywhere; }
+  .pf .head p { margin: .15rem 0 .6rem; overflow-wrap: anywhere; }
+  .pf .ph { position: relative; width: 112px; height: 112px; border-radius: 28px; overflow: hidden; background: var(--grad); display: grid; place-items: center; }
+  .pf .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .pf .ph span { font: 800 2.6rem/1 var(--display); color: #fff; }
+  .pf .head label { cursor: pointer; }
+  .pf .head input:focus-visible + * , .pf .head label:focus-within { outline: 3px solid var(--brand); }
+  .pf .details { display: grid; grid-template-columns: auto 1fr; gap: .55rem 1rem; margin: 0; }
+  .pf .details dt { color: var(--muted); font-weight: 650; }
+  .pf .details dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .pf .pays { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .pf .pays li { display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem; padding: .9rem 1rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .pf .pays b { font-size: 1.05rem; }
+  .pf .pays .amt { font: 800 1.15rem/1.2 var(--display); text-align: right; }
+  .pf .pays .meta { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+  .pf .tag { display: inline-block; margin-right: .3rem; padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 800; }
+  .pf .tag.ok { background: #16a34a22; color: #15803d; }
+  .pf .tag.wait { background: #f59e0b22; color: #b45309; }
+  .pf .tag.no { background: #dc262622; color: #b91c1c; }
+  .pf #pf-signout { justify-self: start; }
+</style>

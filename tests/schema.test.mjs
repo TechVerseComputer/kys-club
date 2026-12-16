@@ -20,6 +20,7 @@ await db.exec(readFileSync(new URL('../docs/migrations/014-ledger.sql', import.m
 await db.exec(readFileSync(new URL('../docs/migrations/015-offline-players.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/016-flat-optional.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/017-ledger-summary.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/018-remove-team.sql', import.meta.url), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -351,6 +352,23 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   ok(s && 'spent' in s && Array.isArray(s.expenses) && !JSON.stringify(s).includes('@'), 'paid member sees totals, no emails');
   await as(A); ok((await one('select ledger_summary() s')).s, 'admin sees summary');
   await db.exec(`delete from auth.users where id in ('${N}','${Y}')`);
+}
+
+// admin removes a pending, unpaid team (its unpaid payment request goes too)
+{
+  const K = '00000000-0000-0000-0000-000000000981';
+  await db.exec(`insert into auth.users(id,email) values ('${K}','kap@gmail.com');
+    update profiles set full_name='Kap', phone='+919800098100', photo_url='x', tshirt_size='M', terms_accepted_at=now(), reg_paid=false where id='${K}'`);
+  const mt = (await one('select max_teams m from current_season()')).m;
+  await db.exec('update tournaments set max_teams = 99 where id = (select id from current_season())');
+  await as(K);
+  const tid = (await one(`insert into teams(tournament_id, name, captain_id) values ((select id from current_season()), 'Removable XI', '${K}') returning id`)).id;
+  await db.exec(`insert into payments(payer_id, purpose, team_id, amount) values ('${K}', 'team_entry', ${tid}, 1)`);
+  await expectErr(`select remove_team(${tid})`, 'Admins only');
+  await as(A); await db.exec(`select remove_team(${tid})`);
+  ok(!(await one(`select count(*)::int n from teams where id = ${tid}`)).n && !(await one(`select count(*)::int n from payments where team_id = ${tid}`)).n, 'pending team and its unpaid payment removed');
+  await db.exec(`update tournaments set max_teams = ${mt} where id = (select id from current_season())`);
+  await db.exec(`delete from auth.users where id = '${K}'`);
 }
 
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);
