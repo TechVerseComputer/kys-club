@@ -210,7 +210,7 @@ export default {
     how2: 'Check the amount is',
     how2b: 'and pay.',
     how3: 'Copy the 12-digit UTR / transaction ID from the receipt and type it below.',
-    upiBtn: 'Any other UPI app',
+    upiBtn: 'Other UPI app',
     upiApps: 'Pay directly in your UPI app',
     upiHint: 'The app opens with our UPI ID and the exact amount filled in. If it does not open, scan the QR code or copy the UPI ID.',
     upiId: 'UPI ID',
