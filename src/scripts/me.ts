@@ -15,6 +15,23 @@ $('#me-google').addEventListener('click', () =>
   sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/me/`, queryParams: { prompt: 'select_account' } } }).then(({ error }) => error && say(error.message)));
 $('#me-guest').addEventListener('click', () => { localStorage.setItem(GUEST, '1'); location.href = '/live/'; });
 
+// Club money: paid members only (the database refuses everyone else). Totals and spending, no names of payers.
+async function money() {
+  const { data: m, error } = await sb.rpc('ledger_summary');
+  if (error || !m) return;
+  const rs = (n: number) => `${n < 0 ? '−' : ''}₹${Math.abs(Number(n)).toLocaleString('en-IN')}`;
+  const many = (k: number, w: string) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  const got = Number(m.upi) + Number(m.cash);
+  $('#me-money').innerHTML = [
+    ['Collected', rs(got), `${many(m.players, 'player')} · ${many(m.teams, 'team')}`], ['Spent', rs(m.spent), ''], ['Balance in hand', rs(got - Number(m.spent)), ''],
+  ].map(([k, v, x], i) => `<div${i === 2 ? ' class="bal"' : ''}><dt>${k}</dt><dd>${v}</dd>${x ? `<dt>${x}</dt>` : ''}</div>`).join('');
+  const ex: Row[] = m.expenses ?? [];
+  $('#me-spent').innerHTML = ex.length
+    ? `<table class="spent"><thead><tr><th>Date</th><th>Spent on</th><th class="r">Amount</th></tr></thead><tbody>${ex.map((e) => `<tr><td class="d">${new Date(`${e.on}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td><td>${esc(e.item)}${e.paid_to ? ` <span class="muted">· ${esc(e.paid_to)}</span>` : ''}</td><td class="r">${rs(e.amount)}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="empty">Nothing spent yet.</p>';
+  $('#money').hidden = false;
+}
+
 async function load() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
@@ -107,6 +124,7 @@ async function load() {
   $('#me-road').innerHTML = roadHtml(ms, teams);
   $('#me-table').innerHTML = tableHtml(st?.data ?? [], ms, teamId);
   show('home');
+  if (me.reg_paid) money().catch(() => {}); // extra card; never blocks the dashboard
   return ms.some((m) => m.status === 'live');
 }
 

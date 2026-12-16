@@ -19,6 +19,7 @@ await db.exec(readFileSync(new URL('../docs/migrations/013-lucky-draw.sql', impo
 await db.exec(readFileSync(new URL('../docs/migrations/014-ledger.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/015-offline-players.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/016-flat-optional.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/017-ledger-summary.sql', import.meta.url), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -338,6 +339,18 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   const nf = (await one(`select add_offline_player('Flatless Guy', '+919800096101', '', 'M', true) id`)).id;
   ok((await one(`select flat_no from profiles where id = '${nf}'`)).flat_no === null, 'no-Gmail player without flat');
   await db.exec(`delete from auth.users where id in ('${F}', '${nf}')`);
+}
+
+// club money summary: paid members and admins only
+{
+  const N = '00000000-0000-0000-0000-000000000971', Y = '00000000-0000-0000-0000-000000000972';
+  await db.exec(`insert into auth.users(id,email) values ('${N}','unpaid@gmail.com'), ('${Y}','paidup@gmail.com');
+    update profiles set reg_paid = (id = '${Y}') where id in ('${N}','${Y}')`);
+  await as(N); await expectErr('select ledger_summary()', 'Only members who have paid');
+  await as(Y); const s = (await one('select ledger_summary() s')).s;
+  ok(s && 'spent' in s && Array.isArray(s.expenses) && !JSON.stringify(s).includes('@'), 'paid member sees totals, no emails');
+  await as(A); ok((await one('select ledger_summary() s')).s, 'admin sees summary');
+  await db.exec(`delete from auth.users where id in ('${N}','${Y}')`);
 }
 
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);
