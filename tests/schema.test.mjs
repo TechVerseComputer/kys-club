@@ -23,6 +23,7 @@ await db.exec(readFileSync(new URL('../docs/migrations/017-ledger-summary.sql', 
 await db.exec(readFileSync(new URL('../docs/migrations/018-remove-team.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/019-ledger-book.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../docs/migrations/020-push.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../docs/migrations/021-phone-flat-limits.sql', import.meta.url), 'utf8'));
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const q = (s) => db.query(s).then(r => r.rows);
@@ -375,6 +376,16 @@ ok((await one(`select count(*)::int n from profiles where email like 'kysdemo.%'
   ok(!(await one(`select count(*)::int n from teams where id = ${tid}`)).n && !(await one(`select count(*)::int n from payments where team_id = ${tid}`)).n, 'pending team removed, with its unpaid and rejected payments');
   await db.exec(`update tournaments set max_teams = ${mt} where id = (select id from current_season())`);
   await db.exec(`delete from auth.users where id = '${K}'`);
+}
+
+// mobile exactly 10 digits, flat at most 6
+{
+  const M = '00000000-0000-0000-0000-000000000991';
+  await db.exec(`insert into auth.users(id,email) values ('${M}','limits@gmail.com')`);
+  await expectErr(`update profiles set phone = '+9198765432' where id = '${M}'`, 'profiles_phone_check');
+  await expectErr(`update profiles set flat_no = 'B-7020A' where id = '${M}'`, 'profiles_flat_no_check');
+  await db.exec(`update profiles set phone = '+919800099100', flat_no = 'B-702' where id = '${M}'`);
+  await db.exec(`delete from auth.users where id = '${M}'`);
 }
 
 console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

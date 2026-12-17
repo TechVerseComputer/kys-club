@@ -116,8 +116,8 @@ import '../styles/history.css';
             <p class="hint">They can't sign in to the app, but they play like everyone else: group, lucky draw, scorecards. Check their flat number against the society list first.</p>
             <div class="field"><label for="off-name" class="label">Full name</label><input id="off-name" maxlength="80" required autocomplete="off" /></div>
             <div class="row3">
-              <div class="field"><label for="off-phone" class="label">Mobile</label><input id="off-phone" type="tel" inputmode="tel" required autocomplete="off" /></div>
-              <div class="field"><label for="off-flat" class="label">Flat no. (optional)</label><input id="off-flat" maxlength="20" autocomplete="off" /></div>
+              <div class="field"><label for="off-phone" class="label">Mobile</label><input id="off-phone" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required autocomplete="off" /></div>
+              <div class="field"><label for="off-flat" class="label">Flat no. (optional)</label><input id="off-flat" maxlength="6" autocomplete="off" /></div>
               <div class="field"><label for="off-size" class="label">T-shirt</label><select id="off-size" required><option value="">—</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>3XL</option></select></div>
             </div>
             <label class="chk"><input type="checkbox" id="off-terms" /> The player has read and agreed to the terms &amp; conditions</label>

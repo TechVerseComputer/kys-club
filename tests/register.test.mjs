@@ -1,6 +1,6 @@
 // Unit tests for src/lib/register.ts. Run: node --experimental-strip-types tests/register.test.mjs (Node 22.6+)
 import assert from 'node:assert/strict';
-import { normalizePhone, normalizeUtr, payRef, upiLink, profileComplete } from '../src/lib/register.ts';
+import { normalizePhone, normalizeUtr, phoneDigits, payRef, upiLink, profileComplete } from '../src/lib/register.ts';
 import { playerStatus, toCsv, toIstInput, fromIstInput } from '../src/lib/admin.ts';
 import { istWhen } from '../src/lib/register.ts';
 
@@ -10,6 +10,10 @@ assert.equal(normalizePhone('09876543210'), '+919876543210');
 assert.equal(normalizePhone('919876543210'), '+919876543210');
 assert.equal(normalizePhone('5876543210'), null, 'Indian mobiles start 6-9');
 assert.equal(normalizePhone('98765'), null);
+assert.equal(phoneDigits('+91 98765 43210'), '9876543210');
+assert.equal(phoneDigits('09876543210'), '9876543210');
+assert.equal(phoneDigits('98765-432101234'), '9876543210');
+assert.equal(phoneDigits('98a76'), '9876');
 
 assert.equal(normalizeUtr(' 4183 1234 5692 '), '418312345692');
 assert.equal(normalizeUtr('abc'), null);

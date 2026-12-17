@@ -1,7 +1,7 @@
 // Admin dashboard: overview + flow chart, payments, players, teams & captains, matches & scorers, stats, settings.
 // Access is enforced by RLS and the admin-only RPCs; this page only shows what the admin may already read.
 import { sb } from '../lib/supabase';
-import { isOffline, istWhen, normalizePhone, payRef, profileComplete } from '../lib/register';
+import { isOffline, istWhen, normalizePhone, payRef, phoneDigits, profileComplete } from '../lib/register';
 import { dayPlan, flowStages, fromIstInput, playerStatus, roundRobin, toCsv, toIstInput } from '../lib/admin';
 import { exactNrr, goesThrough, overs, rankTable } from '../lib/score';
 import { nrrText } from '../lib/scoreboard';
@@ -681,3 +681,5 @@ $('#push-form').addEventListener('submit', async (e) => {
     say(`Could not send: ${err?.message ?? err}. Is the "notify" function set up in Supabase? (docs/notifications.md)`);
   }
 });
+
+$('#off-phone').addEventListener('input', (e) => { const i = e.target as HTMLInputElement; i.value = phoneDigits(i.value); });

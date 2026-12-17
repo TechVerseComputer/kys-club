@@ -1007,3 +1007,9 @@ alter table push_subscriptions enable row level security;
 drop policy if exists "own" on push_subscriptions;
 create policy "own" on push_subscriptions for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 grant select, insert, update, delete on push_subscriptions to authenticated;
+
+-- ───────────────────────── Mobile / flat limits (same as docs/migrations/021) ─────────────────────────
+alter table profiles drop constraint if exists profiles_phone_check;
+alter table profiles add constraint profiles_phone_check check (phone ~ '^\+91[6-9][0-9]{9}$') not valid;
+alter table profiles drop constraint if exists profiles_flat_no_check;
+alter table profiles add constraint profiles_flat_no_check check (length(flat_no) between 1 and 6) not valid;

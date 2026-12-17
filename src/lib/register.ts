@@ -6,6 +6,12 @@ export function normalizePhone(input: string): string | null {
   return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : null;
 }
 
+/** What the mobile box may hold while typing: digits only, at most 10; a pasted +91 / 0 prefix is dropped. */
+export function phoneDigits(input: string): string {
+  const d = input.replace(/\D/g, '');
+  return (d.length > 10 ? d.replace(/^(91|0)/, '') : d).slice(0, 10);
+}
+
 /** UPI transaction ID (UTR): letters/digits only, 6–35 long (matches the DB check). */
 export function normalizeUtr(input: string): string | null {
   const u = input.replace(/\s/g, '').toUpperCase();

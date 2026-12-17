@@ -68,12 +68,12 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
         </div>
         <div class="field">
           <label for="phone" class="label">{R.mobile}</label>
-          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" aria-describedby="err-phone" />
+          <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel-national" placeholder="98765 43210" aria-describedby="err-phone" />
           <p class="err" id="err-phone"></p>
         </div>
         <div class="field">
           <label for="flat_no" class="label">{R.flat}</label>
-          <input id="flat_no" name="flat_no" maxlength="20" placeholder="e.g. B-702" aria-describedby="hint-flat err-flat_no" />
+          <input id="flat_no" name="flat_no" maxlength="6" placeholder="e.g. B-702" aria-describedby="hint-flat err-flat_no" />
           <p class="hint" id="hint-flat">{R.flatHint}</p>
           <p class="err" id="err-flat_no"></p>
         </div>

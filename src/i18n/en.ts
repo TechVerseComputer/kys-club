@@ -186,7 +186,7 @@ export default {
     name: 'Full name',
     mobile: 'Mobile number',
     flat: 'Flat / house number (optional)',
-    flatHint: 'Helps the organisers confirm you live in the society.',
+    flatHint: 'Optional, up to 6 characters (e.g. B-702). Helps the organisers confirm you live in the society.',
     tshirt: 'T-shirt size',
     terms1: "I am a member of the society and I accept the",
     termsLink: 'terms & conditions',

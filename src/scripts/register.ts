@@ -3,7 +3,7 @@
 import qrcode from 'qrcode-generator';
 import { sb } from '../lib/supabase';
 import { compressPhoto } from '../lib/photo';
-import { istWhen as ist, normalizePhone, normalizeUtr, payRef, profileComplete, upiLink } from '../lib/register';
+import { istWhen as ist, normalizePhone, normalizeUtr, phoneDigits, payRef, profileComplete, upiLink } from '../lib/register';
 import { langOf, t as dict } from '../i18n';
 
 // Messages in the page's language (/, /hi/register/, /mr/register/).
@@ -32,6 +32,8 @@ let tournament: Row | null = null; // the current season: deadlines, selection d
 let team: Row | null = null;       // set when this user is a captain
 let payment: Row | null = null;
 let newPhoto: Blob | null = null;
+// mobile box: digits only, 10 at most (a pasted +91 is dropped)
+document.querySelector<HTMLInputElement>('#phone')?.addEventListener('input', (e) => { const i = e.target as HTMLInputElement; i.value = phoneDigits(i.value); });
 let qrInfo: { qr: ReturnType<typeof qrcode>; amount: number; ref: string } | null = null;
 
 function show(view: View) {
