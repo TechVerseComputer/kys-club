@@ -277,12 +277,6 @@ async function showPay(open: Row | null, rejected?: Row) {
   setText('[data-amount]', String(amount));
   setText('[data-vpa]', settings.upi_vpa);
   setText('[data-ref]', ref);
-  $<HTMLAnchorElement>('#upi-btn').href = link;
-  // the same payment, opened straight in a named app (same UPI ID, amount and reference)
-  const qs = link.slice(link.indexOf('?') + 1), ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  $<HTMLAnchorElement>('#upi-gpay').href = ios ? `gpay://upi/pay?${qs}` : `tez://upi/pay?${qs}`;
-  $<HTMLAnchorElement>('#upi-phonepe').href = `phonepe://pay?${qs}`;
-  $<HTMLAnchorElement>('#upi-paytm').href = `paytmmp://pay?${qs}`;
   const qr = qrcode(0, 'M');
   qr.addData(link);
   qr.make();
@@ -350,9 +344,30 @@ $('#switch').addEventListener('click', async () => {
   showChoose();
 });
 
-$('#copy-vpa').addEventListener('click', async (e) => {
-  await navigator.clipboard?.writeText(settings.upi_vpa);
-  (e.target as HTMLElement).textContent = R.copied;
+const copyVpa = async () => {
+  await navigator.clipboard?.writeText(settings.upi_vpa).catch(() => {});
+  $('#copy-vpa').textContent = R.copied;
+};
+$('#copy-vpa').addEventListener('click', copyVpa);
+
+// "Open UPI app": copy our UPI ID, then pick the app. Each opens on its own home screen (no payment pre-filled),
+// because some apps refuse pre-filled payments to a personal UPI ID; the member pastes the ID and pays.
+const APPS: Record<string, [pkg: string, ios: string]> = {
+  gpay: ['com.google.android.apps.nbu.paisa.user', 'gpay://'],
+  phonepe: ['com.phonepe.app', 'phonepe://'],
+  paytm: ['net.one97.paytm', 'paytmmp://'],
+};
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+document.querySelectorAll<HTMLAnchorElement>('.upi-app').forEach((a) => {
+  const [pkg, iosUrl] = APPS[a.dataset.app!];
+  a.href = ios ? iosUrl
+    : `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${pkg};S.browser_fallback_url=${encodeURIComponent(`https://play.google.com/store/apps/details?id=${pkg}`)};end`;
+});
+$('#upi-open').addEventListener('click', async () => {
+  await copyVpa();
+  const btn = $('#upi-open'), list = $('#upi-apps');
+  list.hidden = !list.hidden;
+  btn.setAttribute('aria-expanded', String(!list.hidden));
 });
 
 $<HTMLFormElement>('#utr-form').addEventListener('submit', async (e) => {
