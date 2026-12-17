@@ -32,6 +32,7 @@ let tournament: Row | null = null; // the current season: deadlines, selection d
 let team: Row | null = null;       // set when this user is a captain
 let payment: Row | null = null;
 let newPhoto: Blob | null = null;
+let qrInfo: { qr: ReturnType<typeof qrcode>; amount: number; ref: string } | null = null;
 
 function show(view: View) {
   document.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== view));
@@ -280,6 +281,7 @@ async function showPay(open: Row | null, rejected?: Row) {
   const qr = qrcode(0, 'M');
   qr.addData(link);
   qr.make();
+  qrInfo = { qr, amount, ref };
   $('#qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   $<HTMLInputElement>('#utr').value = payment!.utr ?? '';
   $('#switch').hidden = !!payment!.utr;
@@ -342,6 +344,29 @@ $('#switch').addEventListener('click', async () => {
   }
   $<HTMLInputElement>('#team_name').value = '';
   showChoose();
+});
+
+// Save the QR as a picture (QR + amount + reference) so it can be scanned from the gallery inside a UPI app.
+$('#save-qr').addEventListener('click', async () => {
+  if (!qrInfo) return;
+  const { qr, amount, ref } = qrInfo, n = qr.getModuleCount(), cell = 12, pad = 4 * cell, size = n * cell + pad * 2;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size + 90;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(pad + k * cell, pad + r * cell, cell, cell);
+  g.textAlign = 'center';
+  g.font = 'bold 34px sans-serif'; g.fillText(`₹${amount} · ${ref}`, size / 2, size + 20);
+  g.font = '24px sans-serif'; g.fillText(settings.upi_vpa, size / 2, size + 60);
+  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], `${ref}-upi-qr.png`, { type: 'image/png' });
+  // phones: share sheet (Save image, or straight into a UPI app); computers: download
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {});
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 
 const copyVpa = async () => {

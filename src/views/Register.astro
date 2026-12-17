@@ -135,7 +135,10 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
       <p class="note warn" id="rejected" hidden></p>
       <p class="note" data-deadlines hidden></p>
       <div class="pay-grid">
-        <div class="qr" id="qr" role="img" aria-label={R.qrLabel}></div>
+        <div class="qr-col">
+          <div class="qr" id="qr" role="img" aria-label={R.qrLabel}></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="save-qr">{R.saveQr}</button>
+        </div>
         <div>
           <ol class="howto">
             <li>{R.how1}</li>
@@ -322,6 +325,7 @@ const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 
   /* pay */
   .pay-grid { display: grid; gap: 1.6rem; margin-top: 1.4rem; align-items: start; }
+  .qr-col { display: grid; gap: .6rem; justify-items: center; }
   .qr { width: min(280px, 100%); justify-self: center; background: #fff; border-radius: 16px; padding: 8px; box-shadow: var(--shadow); border: 1px solid var(--line); }
   .qr :global(svg) { width: 100%; height: auto; display: block; }
   .howto { margin: 0 0 1.2rem; padding-left: 1.2rem; display: grid; gap: .5rem; color: var(--muted); }
