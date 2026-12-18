@@ -129,6 +129,15 @@ export default {
       { w: 25, t: 'Fielding', s: '' },
     ],
   },
+  contact: {
+    eyebrow: 'Need help?',
+    h2a: 'Talk to',
+    h2b: 'our team',
+    lead: 'Questions about registration, payment or match day? Call or WhatsApp us.',
+    call: 'Call',
+    wa: 'WhatsApp',
+    people: [['Shrikant', 'Tournament Coordinator'], ['Bhushan', 'Support Contact']],
+  },
   faq: {
     eyebrow: 'Questions',
     h2a: 'Got a',

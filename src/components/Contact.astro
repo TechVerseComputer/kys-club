@@ -1,0 +1,39 @@
+---
+// "Need help?" on the home page: the two people to call or WhatsApp. Numbers are the same in every language.
+import { langOf, t } from '../i18n';
+const T = t(langOf(Astro.currentLocale)).contact;
+const phones = ['8898047257', '8286533488']; // same order as T.people
+---
+<section id="contact" class="wrap section contact">
+  <div class="section-head reveal">
+    <p class="eyebrow">{T.eyebrow}</p>
+    <h2>{T.h2a} <span class="accent">{T.h2b}</span></h2>
+    <p class="lead">{T.lead}</p>
+  </div>
+  <div class="cards reveal">
+    {T.people.map(([name, role], i) => (
+      <article>
+        <span class="av" aria-hidden="true">{name[0]}</span>
+        <div class="who"><b>{name}</b><span>{role}</span><a class="num" href={`tel:+91${phones[i]}`}>{phones[i].replace(/(\d{5})(\d{5})/, '$1 $2')}</a></div>
+        <div class="acts">
+          <a class="btn btn-primary btn-sm" href={`tel:+91${phones[i]}`} aria-label={`${T.call} ${name}`}>{T.call}</a>
+          <a class="btn btn-ghost btn-sm" href={`https://wa.me/91${phones[i]}`} target="_blank" rel="noopener" aria-label={`${T.wa} ${name}`}>{T.wa}</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .contact { display: grid; gap: 1rem; }
+  .lead { color: var(--muted); margin: .4rem 0 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: .8rem; }
+  article { display: grid; grid-template-columns: auto 1fr; gap: .9rem 1rem; align-items: center; padding: 1.1rem 1.2rem; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .av { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--grad); color: #fff; font: 800 1.4rem/1 var(--display); }
+  .who { display: grid; min-width: 0; }
+  .who b { font-size: 1.15rem; }
+  .who span { color: var(--muted); font-weight: 650; font-size: .9rem; }
+  .num { color: var(--text); font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .acts .btn { justify-content: center; min-height: 44px; }
+</style>
