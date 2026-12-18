@@ -25,12 +25,28 @@ const tickets = [
           <p class="price"><span class="cur">₹</span><b class="num">{x.fee}</b><span class="per">{x.per}</span></p>
           <p class="note">{x.note}</p>
           {x.kind === 'player' && (
-            <svg class="shirt" viewBox="0 0 120 110" aria-hidden="true">
-              <defs><linearGradient id="tee" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84d" /><stop offset="1" stop-color="#ff9f1c" /></linearGradient></defs>
-              <path d="M38 6 18 14 2 36l18 12 8-8v64h64V40l8 8 18-12-16-22-20-8c-2 9-11 15-22 15S40 15 38 6z" fill="url(#tee)" />
-              <path d="M38 6c2 9 11 15 22 15s20-6 22-15" fill="none" stroke="#7a1238" stroke-width="3" />
-              <text x="60" y="72" text-anchor="middle" font-family="Plus Jakarta Sans Variable, sans-serif" font-weight="800" font-size="19" fill="#7a1238">KMYSC</text>
-              <text x="60" y="94" text-anchor="middle" font-family="Plus Jakarta Sans Variable, sans-serif" font-weight="800" font-size="16" fill="#7a1238">S2</text>
+            <svg class="shirt" viewBox="0 0 120 112" aria-hidden="true">
+              <defs>
+                <linearGradient id="tee" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84d" /><stop offset="1" stop-color="#ffa41c" /></linearGradient>
+                <clipPath id="tee-body"><path d="M46 8 28 12 5 27l9 21 14-6v62q32 5 64 0V42l14 6 9-21-23-15-18-4z" /></clipPath>
+              </defs>
+              <!-- polo jersey: body, diagonal sash, side panels, striped cuffs -->
+              <path d="M46 8 28 12 5 27l9 21 14-6v62q32 5 64 0V42l14 6 9-21-23-15-18-4z" fill="url(#tee)" />
+              <g clip-path="url(#tee-body)">
+                <path d="M8 34h22l78 78H86z" fill="#7a1238" />
+                <path d="M30 34h5l78 78h-5z" fill="#fff" opacity=".85" />
+                <path d="M28 42v70h6V44zM92 42v70h-6V44z" fill="#000" opacity=".08" />
+                <path d="M5 27l9 21 4-1.7L9 25.6zM115 27l-9 21-4-1.7 9-20.7z" fill="#7a1238" />
+                <path d="M10.4 24.7l8.4 20.3 2.6-1.1-8.4-20.3zM109.6 24.7l-8.4 20.3-2.6-1.1 8.4-20.3z" fill="#fff" />
+              </g>
+              <!-- collar and button placket -->
+              <path d="M46 8q14-5 28 0l-2 4q-12-4-24 0z" fill="#5c0d2a" />
+              <rect x="56.5" y="18" width="7" height="22" rx="2" fill="#7a1238" />
+              <circle cx="60" cy="27" r="1.4" fill="#ffd84d" /><circle cx="60" cy="34" r="1.4" fill="#ffd84d" />
+              <path d="M46 8l14 12-9 9-7-16z" fill="#7a1238" /><path d="M74 8 60 20l9 9 7-16z" fill="#7a1238" />
+              <!-- small chest mark -->
+              <text x="81" y="40" text-anchor="middle" font-family="Plus Jakarta Sans Variable, sans-serif" font-weight="800" font-size="8.5" letter-spacing=".4" fill="#7a1238">KYSC</text>
+              <text x="81" y="49" text-anchor="middle" font-family="Plus Jakarta Sans Variable, sans-serif" font-weight="800" font-size="7" fill="#7a1238">S2</text>
             </svg>
           )}
         </div>
