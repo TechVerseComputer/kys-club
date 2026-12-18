@@ -22,8 +22,9 @@ export function normalizeUtr(input: string): string | null {
 export const payRef = (id: number, purpose: string) => `KYS-${purpose === 'team_entry' ? 'TEAM' : 'REG'}-${id}`;
 
 /** upi:// deep link that opens any UPI app with payee, amount and note filled in. */
-export function upiLink(vpa: string, name: string, amount: number, note: string): string {
-  const q = new URLSearchParams({ pa: vpa, pn: name, am: amount.toFixed(2), cu: 'INR', tn: note });
+/** Open UPI QR: only who to pay. The member types the amount (and the reference in the note) in their app. */
+export function upiLink(vpa: string, name: string): string {
+  const q = new URLSearchParams({ pa: vpa, pn: name, cu: 'INR' });
   return `upi://pay?${q.toString().replace(/\+/g, '%20')}`;
 }
 

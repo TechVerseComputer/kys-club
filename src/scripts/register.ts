@@ -274,7 +274,7 @@ async function showPay(open: Row | null, rejected?: Row) {
 
   const amount = Number(payment!.amount);
   const ref = payRef(payment!.id, payment!.purpose);
-  const link = upiLink(settings.upi_vpa, settings.club_name ?? 'Kalika Mata Yuva Sports Club', amount, ref);
+  const link = upiLink(settings.upi_vpa, settings.club_name ?? 'Kalika Mata Yuva Sports Club');
   setText('[data-pay-for]', team ? L.payForTeam(team.name) : L.payForPlayer);
   setText('[data-other]', team ? L.other.player : L.other.captain);
   setText('[data-amount]', String(amount));

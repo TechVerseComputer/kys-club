@@ -22,8 +22,8 @@ assert.equal(normalizeUtr('T2412-3'), null);
 assert.equal(payRef(42, 'player_registration'), 'KYS-REG-42');
 assert.equal(payRef(7, 'team_entry'), 'KYS-TEAM-7');
 
-const link = upiLink('kysclub@okaxis', 'KYS Club', 299, 'KYS-REG-42');
-assert.equal(link, 'upi://pay?pa=kysclub%40okaxis&pn=KYS%20Club&am=299.00&cu=INR&tn=KYS-REG-42');
+const link = upiLink('kysclub@okaxis', 'KYS Club');
+assert.equal(link, 'upi://pay?pa=kysclub%40okaxis&pn=KYS%20Club&cu=INR', 'open QR: no amount, member types it');
 
 const full = { full_name: 'A', phone: '+919876543210', photo_url: 'x', flat_no: 'B-1', tshirt_size: 'L', terms_accepted_at: 'now' };
 assert.equal(profileComplete(full), true);
